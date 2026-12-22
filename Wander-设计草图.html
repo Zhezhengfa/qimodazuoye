@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wander 环球漫游手册 · 设计草图 v0.1</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700;900&display=swap">
+<style>
+:root{
+  --ink:#1c1a17;
+  --paper:#f4f1e8;
+  --paper2:#fffdf7;
+  --gray:#8a8578;
+  --line:#ddd8c9;
+  --line2:#c9c3b3;
+  --accent:#c0432c;
+  --accent2:#2f5d50;
+  --sans:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --serif:"Noto Serif SC",Georgia,"Songti SC",serif;
+  --mono:ui-monospace,"SF Mono",Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:14px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(rgba(0,0,0,.035) 1px, transparent 1px);
+  background-size:22px 22px;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px 96px}
+
+/* ===== 顶部 ===== */
+.top{padding:64px 0 28px;border-bottom:2px solid var(--ink)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase;margin-bottom:18px}
+.top h1{font-family:var(--serif);font-size:46px;font-weight:900;line-height:1.15;letter-spacing:-.5px}
+.top h1 em{font-style:normal;color:var(--accent)}
+.sub{margin-top:14px;color:var(--gray);font-size:14px;max-width:620px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.chip{border:1px solid var(--line2);border-radius:100px;padding:5px 12px;font-size:11px;font-family:var(--mono);letter-spacing:.06em;background:var(--paper2)}
+.chip.solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip.dash{border-style:dashed;color:var(--gray)}
+
+/* ===== 通用小节 ===== */
+.sec{padding-top:56px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line2);padding-bottom:10px;margin-bottom:26px}
+.num{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.15em}
+.sec-head h2{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:.02em}
+.sec-head .note{margin-left:auto;font-size:11px;color:var(--gray);font-family:var(--mono)}
+.lead{color:#4a463c;max-width:820px;margin-bottom:26px}
+
+/* ===== 图例 ===== */
+.legend{display:flex;flex-wrap:wrap;gap:22px;margin-top:26px;font-size:12px;color:var(--gray)}
+.lg{display:flex;align-items:center;gap:8px}
+.lg .sw{width:26px;height:14px;border:1px solid var(--ink);border-radius:3px;background:var(--paper2)}
+.lg .sw.d{border:1px dashed var(--line2);background:repeating-linear-gradient(45deg,#f6f3ea,#f6f3ea 3px,#ece8dc 3px,#ece8dc 6px)}
+.lg .sw.g{background:#e7e3d6;border-color:var(--line2)}
+.lg .sw.a{border-color:var(--accent);background:#f6e3de}
+
+/* ===== 信息架构 ===== */
+.navmap{position:relative;padding-top:52px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.navmap::before{content:"";position:absolute;top:26px;left:10%;right:10%;height:1px;background:var(--line2)}
+.root{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-size:12px;padding:6px 18px;border-radius:100px;font-family:var(--mono);letter-spacing:.08em;white-space:nowrap}
+.navcol{position:relative;background:var(--paper2);border:1px solid var(--line2);border-radius:10px;padding:14px 14px 8px;box-shadow:3px 3px 0 rgba(28,26,23,.05)}
+.navcol::before{content:"";position:absolute;top:-26px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--ink);border:2px solid var(--paper)}
+.navcol h3{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;padding-bottom:8px;border-bottom:1px dashed var(--line);margin-bottom:10px}
+.navcol h3 i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--gray)}
+.nitem{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#423e35;padding:3px 0}
+.nitem b{font-weight:500}
+.nitem .dotline{flex:0 0 8px;height:1px;background:var(--line2);margin-top:13px}
+.nitem.ext{color:#9c9584;font-style:italic}
+.nitem.ext::after{content:"扩展";font-family:var(--mono);font-size:9px;border:1px dashed var(--line2);border-radius:3px;padding:0 4px;margin-left:4px;align-self:center}
+
+/* ===== 视觉基调 ===== */
+.mood{display:grid;grid-template-columns:1.1fr 1.6fr;gap:26px}
+.palette{display:flex;gap:10px;flex-wrap:wrap}
+.col{flex:1 1 82px;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:var(--paper2)}
+.col .fill{height:58px}
+.col .lab{padding:6px 8px;font-family:var(--mono);font-size:10px;color:var(--gray);line-height:1.5}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px}
+.spec{border-top:1px solid var(--line);padding-top:8px}
+.spec dt{font-size:11px;color:var(--gray);font-family:var(--mono);letter-spacing:.1em}
+.spec dd{font-size:13px;margin-top:2px}
+
+/* ===== 手机框 ===== */
+.screens{display:grid;grid-template-columns:repeat(5,1fr);gap:34px 26px}
+.screen{display:flex;flex-direction:column;gap:12px}
+.pf{
+  width:100%;aspect-ratio:9/19.2;
+  background:var(--paper2);border:1.5px solid var(--ink);border-radius:24px;
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:5px 5px 0 rgba(28,26,23,.07);
+  position:relative;font-size:9px;color:var(--ink);
+}
+.status{height:18px;display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-size:7px;color:#a9a393;font-family:var(--mono)}
+.appbar{padding:5px 12px 7px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:10px;font-weight:700;flex:0 0 auto}
+.appbar span{white-space:nowrap}
+.appbar .ico{color:var(--gray);font-weight:400;font-family:var(--mono);font-size:8px}
+.body{flex:1;padding:9px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.tabbar{height:34px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;flex:0 0 auto;background:#faf8f1}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:6.5px;color:#a9a393}
+.tabbar div b{width:5px;height:5px;border-radius:50%;background:#cfc9b9}
+.tabbar div.on{color:var(--accent)}
+.tabbar div.on b{background:var(--accent)}
+
+/* 线框零件 */
+.ph{border:1px solid var(--line2);border-radius:6px;background:#e8e4d7;display:flex;align-items:center;justify-content:center;color:#a49d8b;font-size:7px;letter-spacing:.12em}
+.ph.ink{border-color:var(--ink)}
+.tl{height:3px;border-radius:2px;background:#dbd6c7}
+.tl.dk{background:#c3bcaa}
+.tl.w90{width:90%}.tl.w70{width:70%}.tl.w55{width:55%}.tl.w40{width:40%}.tl.w100{width:100%}
+.box{border:1px solid var(--line2);border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:4px;background:#fdfbf4}
+.box.solid{border-color:var(--ink)}
+.row{display:flex;gap:6px;align-items:center}
+.colf{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.btn{height:20px;border:1px solid var(--ink);border-radius:100px;display:flex;align-items:center;justify-content:center;font-size:7px;background:var(--paper2);white-space:nowrap}
+.btn.fill{background:var(--ink);color:var(--paper)}
+.btn.soft{border-color:var(--line2);color:#8a8578}
+.tag{border:1px solid var(--line2);border-radius:100px;padding:1px 6px;font-size:6.5px;color:#6f6a5d;white-space:nowrap;background:#fbf9f2}
+.tag.a{border-color:var(--accent);color:var(--accent);background:#fbeeea}
+.sec-t{font-size:8px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.sec-t i{font-style:normal;font-size:6.5px;color:var(--gray);font-weight:400}
+.ext{border:1px dashed var(--line2);border-radius:6px;background:repeating-linear-gradient(45deg,#f7f4eb,#f7f4eb 4px,#efebde 4px,#efebde 8px);color:#9c9584;font-size:7px;display:flex;align-items:center;justify-content:center;gap:3px;padding:6px;text-align:center}
+.ext b{font-family:var(--mono);font-weight:400}
+.dot{border:1.5px solid var(--accent);border-radius:50%;width:9px;height:9px;display:inline-flex;align-items:center;justify-content:center;font-size:6px;color:var(--accent);background:#fff}
+.cap h4{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:7px}
+.cap h4 em{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.05em}
+.cap ul{list-style:none;margin-top:5px}
+.cap li{font-size:11px;color:#5c574a;line-height:1.65;padding-left:11px;position:relative}
+.cap li::before{content:"·";position:absolute;left:2px;color:var(--line2)}
+.cap li.x{color:#9c9584}
+.cap li.x::before{content:"+";color:var(--accent);font-family:var(--mono)}
+
+/* ===== 组件 ===== */
+.comp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.comp{border:1px solid var(--line2);border-radius:10px;padding:14px;background:var(--paper2);display:flex;flex-direction:column;gap:8px}
+.comp h4{font-size:12px;font-weight:600}
+.comp p{font-size:11px;color:var(--gray);line-height:1.6}
+.demo{border:1px dashed var(--line);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:5px;align-items:stretch;min-height:52px;justify-content:center;background:#fbf9f1}
+
+/* ===== 可扩展 ===== */
+.grow{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.gcard{border-left:3px solid var(--accent);padding:6px 0 6px 16px}
+.gcard h4{font-size:13.5px;font-weight:700;margin-bottom:4px}
+.gcard h4 span{font-family:var(--mono);font-size:10px;color:var(--gray);font-weight:400;margin-left:8px}
+.gcard p{font-size:12px;color:#4a463c}
+
+/* ===== 路线 ===== */
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:8px}
+.rstep{position:relative;padding:26px 18px 0 0}
+.rstep::before{content:"";position:absolute;top:9px;left:0;right:0;height:2px;background:var(--line2)}
+.rstep:last-child::before{right:50%}
+.rstep .knob{position:absolute;top:3px;left:0;width:14px;height:14px;border-radius:50%;background:var(--paper2);border:2px solid var(--ink)}
+.rstep.now .knob{background:var(--accent);border-color:var(--accent)}
+.rstep h4{font-size:12px;font-weight:700;margin-bottom:6px;font-family:var(--mono);letter-spacing:.04em}
+.rstep ul{list-style:none}
+.rstep li{font-size:11px;color:#5c574a;line-height:1.7;padding-left:10px;position:relative}
+.rstep li::before{content:"–";position:absolute;left:0;color:var(--line2)}
+.rstep .scope{font-size:10px;color:var(--accent);font-family:var(--mono);margin-left:4px}
+
+/* ===== 表 ===== */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;font-family:var(--mono);letter-spacing:.1em;color:var(--gray);font-weight:400;border-bottom:1.5px solid var(--ink)}
+td b{font-weight:600}
+code{font-family:var(--mono);font-size:11px;background:#ebe6d7;padding:1px 5px;border-radius:3px;color:#3b372d}
+
+.foot{margin-top:64px;border-top:2px solid var(--ink);padding-top:18px;display:flex;justify-content:space-between;gap:20px;font-size:11px;color:var(--gray);font-family:var(--mono)}
+
+@media (max-width:1080px){
+  .screens{grid-template-columns:repeat(3,1fr)}
+  .comp-grid{grid-template-columns:repeat(2,1fr)}
+  .mood{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .wrap{padding:0 18px 60px}
+  .top h1{font-size:32px}
+  .screens{grid-template-columns:repeat(2,1fr);gap:24px 14px}
+  .navmap{grid-template-columns:1fr 1fr}
+  .road{grid-template-columns:1fr 1fr}
+  .grow{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== 头部 ===== -->
+<header class="top">
+  <div class="eyebrow">Final Project · Design Sketch v0.1</div>
+  <h1>Wander<br><em>环球漫游手册</em></h1>
+  <p class="sub">一个离线优先、双语随行的旅行手边工具。以下草图按「单体 8 天可交付」绘制：实线是必做，虚线是留给后面时间的扩展位。</p>
+  <div class="meta">
+    <span class="chip solid">Flutter 3.x · Android</span>
+    <span class="chip">3 城市包</span>
+    <span class="chip">中 / 英 双语</span>
+    <span class="chip">全离线 · 无后端</span>
+    <span class="chip dash">9 个页面 · 1 个引导</span>
+  </div>
+</header>
+
+<div class="legend">
+  <div class="lg"><span class="sw"></span><span>实线框 = 必做，红线圈内</span></div>
+  <div class="lg"><span class="sw d"></span><span>虚线框 = 扩展位，后面填进去</span></div>
+  <div class="lg"><span class="sw g"></span><span>灰色块 = 图片 / 内容占位</span></div>
+  <div class="lg"><span class="sw a"></span><span>朱红 = 可点击的主操作</span></div>
+</div>
+
+<!-- ===== 01 信息架构 ===== -->
+<section class="sec" id="ia">
+  <div class="sec-head">
+    <span class="num">01</span>
+    <h2>信息架构：四个 Tab 撑起全部</h2>
+    <span class="note">Navigation Map</span>
+  </div>
+  <p class="lead">只有一个层级原则：<b>任何功能都能在两次点击内到达</b>。四个 Tab 是常驻骨架，后面加功能不需要动骨架，只在对应 Tab 里多一个入口。</p>
+
+  <div class="navmap">
+    <div class="root">Wander App</div>
+
+    <div class="navcol">
+      <h3>探索 <i>Tab 1</i></h3>
+      <div class="nitem"><span class="dotline"></span><b>首页（城市包列表）</b></div>
+      <div class="nitem"><span class="dotline"></span><b>城市详情</b></div>
+      <div class="nitem"><span class="dotline"></span><b>点位详情</b></div>
+      <div class="nitem"><span class="dotline"></span><b>短语卡</b></div>
+      <div class="nitem ext"><span class="dotline"></span>行程编排</div>
+    </div>
+
+    <div class="navcol">
+      <h3>地图 <i>Tab 2</i></h3>
+      <div class="nitem"><span class="dotline"></span><b>手绘城市图</b></div>
+      <div class="nitem"><span class="dotline"></span><b>点位筛选</b></div>
+      <div class="nitem"><span class="dotline"></span><b>底部点位抽屉</b></div>
+      <div class="nitem ext"><span class="dotline"></span>图层 / 路线</div>
+    </div>
+
+    <div class="navcol">
+      <h3>工具 <i>Tab 3</i></h3>
+      <div class="nitem"><span class="dotline"></span><b>汇率换算</b></div>
+      <div class="nitem"><span class="dotline"></span><b>时区对照</b></div>
+      <div class="nitem"><span class="dotline"></span><b>小费 / 单位</b></div>
+      <div class="nitem ext"><span class="dotline"></span>AA 记账</div>
+    </div>
+
+    <div class="navcol">
+      <h3>我的 <i>Tab 4</i></h3>
+      <div class="nitem"><span class="dotline"></span><b>收藏夹</b></div>
+      <div class="nitem"><span class="dotline"></span><b>离线包管理</b></div>
+      <div class="nitem"><span class="dotline"></span><b>语言 / 主题</b></div>
+      <div class="nitem ext"><span class="dotline"></span>成就 / 导出</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 02 视觉基调 ===== -->
+<section class="sec" id="style">
+  <div class="sec-head">
+    <span class="num">02</span>
+    <h2>视觉基调：纸、墨、与一点朱红</h2>
+    <span class="note">Visual Tone</span>
+  </div>
+  <p class="lead">不做通用 Material 蓝紫渐变。整体走「旅行手账」质感：米白纸底、墨黑线条、朱红只用于当前可点的那个动作。这套基调的好处是——<b>任何新页面套进来都不会违和</b>，不管后面加多少功能。</p>
+
+  <div class="mood">
+    <div class="palette">
+      <div class="col"><div class="fill" style="background:#f4f1e8"></div><div class="lab">Paper<br>#F4F1E8</div></div>
+      <div class="col"><div class="fill" style="background:#fffdf7;border-bottom:1px solid #ddd8c9"></div><div class="lab">Surface<br>#FFFDF7</div></div>
+      <div class="col"><div class="fill" style="background:#1c1a17"></div><div class="lab">Ink<br>#1C1A17</div></div>
+      <div class="col"><div class="fill" style="background:#c0432c"></div><div class="lab">Accent<br>#C0432C</div></div>
+      <div class="col"><div class="fill" style="background:#2f5d50"></div><div class="lab">Support<br>#2F5D50</div></div>
+    </div>
+
+    <div class="specs">
+      <div class="spec"><dt>TYPEFACE</dt><dd>标题 衬线（思源宋体）/ 正文 无衬线；数字与标注用等宽字体</dd></div>
+      <div class="spec"><dt>RADIUS</dt><dd>卡片 12 / 按钮全圆角 / 图片 8，不用 4px 以下的小圆角</dd></div>
+      <div class="spec"><dt>SPACING</dt><dd>8 的倍数：8 / 16 / 24 / 32，页面左右留 20</dd></div>
+      <div class="spec"><dt>MOTION</dt><dd>200ms ease-out 为主；页面转场用共享轴位移，不要淡入淡出</dd></div>
+      <div class="spec"><dt>ICON</dt><dd>细线 1.5px，24×24，同一套线性图标，选中态填充</dd></div>
+      <div class="spec"><dt>GRAIN</dt><dd>背景叠 3% 网点噪点，避免大面积纯色显得廉价</dd></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 03 页面草图 ===== -->
+<section class="sec" id="screens">
+  <div class="sec-head">
+    <span class="num">03</span>
+    <h2>页面草图：10 屏跑完整个闭环</h2>
+    <span class="note">Wireframes · 9:19.2</span>
+  </div>
+  <p class="lead">这 10 屏连起来就是一条完整的使用链：<b>启动 → 选城市 → 看地图 → 查点位 → 用工具 → 存收藏</b>。每一屏右侧的虚线块都是预先留好的空位，扩功能时是「填空」，不是「重排」。</p>
+
+  <div class="screens">
+
+    <!-- 01 引导 -->
+    <div class="screen">
+      <div class="pf">
+        <div class="status"><span>9:41</span><span>● ▮▮</span></div>
+        <div class="body" style="padding:0;gap:0">
+          <div class="ph" style="flex:1;border:0;border-radius:0;background:#e8e4d7;position:relative">
+            <span style="position:absolute;top:14px;right:14px;font-size:7px;color:#8a8578">跳过</span>
+            <span style="font-size:8px;color:#9c9584;letter-spacing:.1em">插画占位 · 手绘世界地图</span>
+          </div>
+          <div style="padding:16px 16px 20px;display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--line)">
+            <div class="row" style="gap:4px;justify-content:center">
+              <span style="width:14px;height:3px;background:var(--accent);border-radius:2px"></span>
+              <span style="width:5px;height:3px;background:#dbd6c7;border-radius:2px"></span>
+              <span style="width:5px;height:3px;background:#dbd6c7;border-radius:2px"></span>
+            </div>
+            <div style="font-size:11px;font-weight:700;line-height:1.4">没网，也走得下去</div>
+            <div class="tl w90"></div><div class="tl w70"></div>
+            <div class="row" style="margin-top:6px">
+              <span class="tag">中文</span><span class="tag a">English</span>
+            </div>
+            <div class="btn fill" style="margin-top:8px;height:24px">开始使用</div>
+            <div style="font-size:6.5px;color:#a9a393;text-align:center">无需登录 · 数据只存本地</div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">
+        <h4><em>00</em>引导与首启动</h4>
+        <ul>
+          <li>3 屏横滑，最后一屏选语言 + 选城市</li>
+          <li>明确承诺「无需登录、数据只存本地」，这是加分叙事</li>
+          <li class="x">多语言增到日/法，只加 ARB 文件</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 02 探索首页 -->
+    <div class="screen">
+      <div class="pf">
+        <div class="status"><span>9:41</span><span>● ▮▮</span></div>
+        <div class="appbar"><span>探索</span><span class="ico">⌕　☰</span></div>
+        <div class="body">
+          <div class="box" style="flex-direction:row;align-items:center;gap:5px;border-radius:100px;padding:5px 9px">
+            <span style="font-size:7px;color:#a9a393">⌕</span>
+            <span style="font-size:7px;color:#a9a393">搜索城市 / 点位 / 短语</span>
+          </div>
+          <div class="ph" style="height:64px;position:relative;align-items:flex-end;justify-content:flex-start;padding:6px">
+            <span style="position:absolute;left:6px;bottom:6px;color:#fff;font-size:8px;font-weight:700">我的城市 · 东京</span>
+            <span style="position:absolute;right:6px;top:6px;font-size:6px;background:rgba(255,255,255,.85);color:#3b372d;padding:1px 5px;border-radius:100px">已离线</span>
+          </div>
+          <div class="sec-t"><span>城市包</span><span><i>3 个 · 管理</i></span></div>
+          <div class="row" style="gap:6px">
+
+            <div class="box" style="padding:0;overflow:hidden;flex:1">
+              <div class="ph" style="height:34px;border:0;border-radius:0"></div>
+              <div style="padding:4px 5px 5px;display:flex;flex-direction:column;gap:2px">
+                <span style="font-size:7px;font-weight:700">京都</span>
+                <span style="font-size:6px;color:#a9a393">日 · JPY</span>
+              </div>
+            </div>
+            <div class="box" style="padding:0;overflow:hidden;flex:1">
+              <div class="ph" style="height:34px;border:0;border-radius:0"></div>
+              <div style="padding:4px 5px 5px;display:flex;flex-direction:column;gap:2px">
+                <span style="font-size:7px;font-weight:700">巴黎</span>
+                <span style="font-size:6px;color:#a9a393">法 · EUR</span>
+              </div>
+            </div>
+            <div class="box" style="padding:0;overflow:hidden;flex:1;border-style:dashed;justify-content:center;align-items:center">
+              <span style="font-size:6.5px;color:#a9a393">＋城市</span>
+            </div>
+          </div>
+          <div class="ext"><b>扩展位 A</b> 本周专题 / 编辑推荐</div>
+        </div>
+        <div class="tabbar">
+          <div class="on"><b></b><span>探索</span></div><div><b></b><span>地图</span></div><div><b></b><span>工具</span></div><div><b></b><span>我的</span></div>
+        </div>
+      </div>
+      <div class="cap">
+        <h4><em>01</em>探索 · 首页</h4>
+        <ul>
+          <li>顶部搜索是摆设也能用：本地全文匹配即可</li>
+          <li>城市卡三要素＝封面 / 名字 / 语言币种</li>
+          <li class="x">扩展位 A：专题位、推荐位做成 Section 数组</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 03 城市详情 -->
+    <div class="screen">
+      <div class="pf">
+        <div class="status"><span>9:41</span><span>● ▮▮</span></div>
+        <div class="ph" style="height:88px;border:0;border-radius:0;position:relative;align-items:flex-start;justify-content:flex-start;padding:8px">
+          <span style="color:#8a8578;font-size:9px">←</span>
+          <span style="position:absolute;right:8px;top:8px;font-size:9px;color:var(--accent)">☆</span>
+          <span style="position:absolute;left:8px;bottom:7px;color:#5c574a;font-size:12px;font-weight:800">东京</span>
+          <span style="position:absolute;left:8px;bottom:-2px;color:#9c9584;font-size:6.5px">TOKYO · とうきょう</span>
+        </div>
+        <div class="body" style="padding-top:12px">
+          <div class="row" style="gap:4px">
+            <span class="tag">日本語</span><span class="tag">UTC+9</span><span class="tag">JPY</span><span class="tag a">离线 42MB</span>
+          </div>
+          <div class="row" style="gap:5px;margin-top:2px">
+            <div class="btn" style="flex:1">地图</div>
+            <div class="btn" style="flex:1">短语</div>
+            <div class="btn" style="flex:1">工具</div>
+          </div>
+          <div class="sec-t" style="margin-top:4px"><span>必去 · 6</span><span><i>全部 ›</i></span></div>
+          <div class="box" style="flex-direction:row;gap:6px;padding:5px;align-items:center">
+            <div class="ph" style="width:26px;height:26px;flex:0 0 26px"></div>
+            <div class="colf"><div class="tl dk w70"></div><div class="tl w55"></div><div class="row"><span class="tag">寺庙</span><span class="tag">¥0</span></div></div>
+          </div>
+          <div class="box" style="flex-direction:row;gap:6px;padding:5px;align-items:center">
+            <div class="ph" style="width:26px;height:26px;flex:0 0 26px"></div>
+            <div class="colf"><div class="tl dk w70"></div><div class="tl w55"></div><div class="row"><span class="tag">市集</span><span class="tag">早市</span></div></div>
+          </div>
+          <div class="ext"><b>扩展位 B</b> 我的行程（按天编排）</div>
+        </div>
+      </div>
+      <div class="cap">
+        <h4><em>02</em>城市详情</h4>
+        <ul>
+          <li>头图用 <code>SliverAppBar</code> 折叠，滚上去收成小标题栏</li>
+          <li>信息条只放四项：语言 / 时区 / 币种 / 离线体积</li>
+          <li class="x">扩展位 B：行程只做「列表 + 天」，不碰地图路径</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 04 地图 -->
+    <div class="screen">
+      <div class="pf">
+        <div class="status"><span>9:41</span><span>● ▮▮</span></div>
+        <div class="appbar"><span>地图 · 东京</span><span class="ico">图层</span></div>
+        <div class="body" style="padding:0;position:relative">
+          <div style="flex:1;position:relative;background:#efece1;border-bottom:1px solid var(--line)">
+            <div style="position:absolute;inset:0;background-image:linear-gradient(#ddd8c9 1px,transparent 1px),linear-gradient(90deg,#ddd8c9 1px,transparent 1px);background-size:34px 34px;opacity:.5"></div>
+            <div style="position:absolute;left:14px;top:22px;width:60px;height:90px;border:1px solid #cfc9b9;transform:rotate(-6deg);background:#f7f4ea"></div>
+            <div style="position:absolute;right:30px;top:40px;width:44px;height:44px;border-radius:50%;border:1px solid #cfc9b9;background:#f7f4ea"></div>
+            <div class="dot" style="position:absolute;left:56px;top:70px;width:11px;height:11px;font-size:7px">1</div>
+            <div class="dot" style="position:absolute;right:56px;top:48px;width:11px;height:11px;font-size:7px">2</div>
+            <div class="dot" style="position:absolute;left:96px;top:132px;width:11px;height:11px;font-size:7px">3</div>
+            <span style="position:absolute;left:10px;bottom:10px;font-size:6.5px;background:#fff;border:1px solid var(--line2);padding:1px 6px;border-radius:100px">离线地图 · 手绘</span>
+            <div style="position:absolute;right:8px;bottom:10px;display:flex;flex-direction:column;gap:3px">
+              <span style="width:16px;height:16px;border:1px solid var(--line2);border-radius:4px;display:flex;align-items:center;justify-content:center;background:#fff;font-size:8px">＋</span>
+              <span style="width:16px;height:16px;border:1px solid var(--line2);border-radius:4px;display:flex;align-items:center;justify-content:center;background:#fff;font-size:8px">－</span>
+            </div>
+          </div>
+          <div style="padding:8px 9px 12px;display:flex;flex-direction:column;gap:6px;background:var(--paper2);border-radius:14px 14px 0 0;border-top:1px solid var(--ink);flex:0 0 auto">
+            <div style="width:26px;height:3px;background:#dbd6c7;border-radius:2px;align-self:center"></div>
+            <div class="row" style="gap:7px">
+              <div class="ph" style="width:38px;height:38px;flex:0 0 38px"></div>
+              <div class="colf">
+                <div style="font-size:8px;font-weight:700">浅草寺</div>
+                <div class="tl w55" style="margin-top:2px"></div>
+                <div class="row" style="margin-top:2px"><span class="tag">步行 9 分</span><span class="tag">免费</span></div>
+              </div>
+            </div>
+            <div class="row" style="gap:5px"><div class="btn fill" style="flex:1">导航过去</div><div class="btn" style="flex:0 0 46px">收藏</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">
+        <h4><em>03</em>地图 · 点位抽屉</h4>
+        <ul>
+          <li>手绘底图 + 百分比坐标，彻底绕开瓦片服务</li>
+          <li>标记点点击 → 底部抽屉上推，不跳页</li>
+          <li class="x">扩展位 C：图层切换、路线连线（自绘贝塞尔）</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 05 点位详情 -->
+    <div class="screen">
+      <div class="pf">
+        <div class="status"><span>9:41</span><span>● ▮▮</span></div>
+        <div class="ph" style="height:92px;border:0;border-radius:0;position:relative;align-items:flex-start;justify-content:flex-start;padding:8px">
+          <span style="color:#8a8578;font-size:9px">←</span>
+          <span style="position:absolute;right:10px;bottom:8px;display:flex;gap:2px">
+            <span style="width:4px;height:4px;border-radius:50%;background:var(--accent)"></span>
+            <span style="width:4px;height:4px;border-radius:50%;background:rgba(0,0,0,.2)"></span>
+            <span style="width:4px;height:4px;border-radius:50%;background:rgba(0,0,0,.2)"></span>
+          </span>
+        </div>
+        <div class="body" style="padding-top:10px;gap:6px">
+          <div style="font-size:11px;font-weight:800">浅草寺</div>
+          <div style="font-size:6.5px;color:#9c9584">せんそうじ · Sensō-ji</div>
+          <div class="row" style="gap:4px;margin-top:2px">
+            <span class="tag a">必去</span><span class="tag">寺庙</span><span class="tag">6:00–17:00</span>
+          </div>
+          <div class="tl w100"></div><div class="tl w90"></div><div class="tl w70"></div>
+          <div class="sec-t" style="margin-top:6px"><span>怎么去</span></div>
+          <div class="box" style="flex-direction:row;gap:6px;align-items:center;padding:5px">
+            <span style="font-size:8px;color:var(--accent2)">◎</span>
+            <div class="colf"><div class="tl dk w70"></div><div class="tl w55"></div></div>
+          </div>
+          <div class="ext"><b>扩展位 D</b> 图片墙 / 他人笔记</div>
+        </div>
+        <div style="border-top:1px solid var(--line);padding:7px 9px;display:flex;gap:6px;background:var(--paper2)">
+          <div class="btn" style="flex:0 0 40px">☆</div>
+          <div class="btn" style="flex:1">加入行程</div>
+          <div class="btn fill" style="flex:1">导航</div>
+        </div>
+      </div>
+      <div class="cap">
+        <h4><em>04</em>点位详情</h4>
+        <ul>
+          <li>三行正文就够，讲清「是什么 + 值不值得去」</li>
+          <li>底部固定操作条：收藏 / 加入行程 / 导航</li>
+          <li class="x">扩展位 D：接入图片墙需要本地缓存策略</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 06 工具中心 -->
+    <div class="screen">
+      <div class="pf">
+        <div class="status"><span>9:41</span><span>● ▮▮</span></div>
+        <div class="appbar"><span>工具</span><span class="ico">东京 ▾</span></div>
+        <div class="body">
+          <div class="sec-t"><span>常用</span><span><i>离线可用</i></span></div>
+          <div class="row" style="gap:6px">
+            <div class="box" style="flex:1;aspect-ratio:1;justify-content:space-between;border-color:var(--ink)">
+              <span style="font-size:10px;color:var(--accent)">¥ ⇄ $</span>
+              <div><div style="font-size:7.5px;font-weight:700">汇率换算</div><div style="font-size:6px;color:#a9a393">CNY · JPY</div></div>
+            </div>
+            <div class="box" style="flex:1;aspect-ratio:1;justify-content:space-between">
+              <span style="font-size:10px;color:var(--accent2)">◷</span>
+              <div><div style="font-size:7.5px;font-weight:700">时区对照</div><div style="font-size:6px;color:#a9a393">+1h</div></div>
+            </div>
+          </div>
+          <div class="row" style="gap:6px">
+            <div class="box" style="flex:1;aspect-ratio:1;justify-content:space-between">
+              <span style="font-size:10px;color:#8a8578">％</span>
+              <div><div style="font-size:7.5px;font-weight:700">小费计算</div><div style="font-size:6px;color:#a9a393">10 / 15%</div></div>
+            </div>
+            <div class="box" style="flex:1;aspect-ratio:1;justify-content:space-between">
+              <span style="font-size:10px;color:#8a8578">↔</span>
+              <div><div style="font-size:7.5px;font-weight:700">单位换算</div><div style="font-size:6px;color:#a9a393">里 / 英里</div></div>
+            </div>
+          </div>
+          <div class="ext" style="flex:1"><b>扩展位 E</b><br>AA 记账 · 翻译 · 紧急电话</div>
+          <div class="sec-t"><span>最近使用</span></div>
+          <div class="row" style="gap:4px;flex-wrap:wrap">
+            <span class="tag">汇率 · 12:40</span><span class="tag">时区 · 昨天</span>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div><b></b><span>探索</span></div><div><b></b><span>地图</span></div><div class="on"><b></b><span>工具</span></div><div><b></b><span>我的</span></div>
+        </div>
+      </div>
+      <div class="cap">
+        <h4><em>05</em>工具中心</h4>
+        <ul>
+          <li>2 列网格，卡片自带「当前币种/时差」小字</li>
+          <li>工具用注册表驱动，加一个只加一条配置</li>
+          <li class="x">扩展位 E：一整块空位，够放三个新工具</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 07 汇率 -->
+    <div class="screen">
+      <div class="pf">
+        <div class="status"><span>9:41</span><span>● ▮▮</span></div>
+        <div class="appbar"><span>汇率换算</span><span class="ico">↻</span></div>
+        <div class="body">
+          <div class="box solid" style="gap:6px;padding:8px">
+            <div class="row" style="justify-content:space-between"><span style="font-size:6.5px;color:#8a8578">从</span><span class="tag">CNY 人民币 ▾</span></div>
+            <div style="font-size:18px;font-weight:800;letter-spacing:-.5px">1,280</div>
+            <div class="tl w40"></div>
+          </div>
+          <div style="text-align:center;font-size:9px;color:var(--accent)">⇅</div>
+          <div class="box" style="gap:6px;padding:8px">
+            <div class="row" style="justify-content:space-between"><span style="font-size:6.5px;color:#8a8578">到</span><span class="tag">JPY 日元 ▾</span></div>
+            <div style="font-size:18px;font-weight:800;letter-spacing:-.5px;color:var(--accent2)">27,420</div>
+            <div class="tl w40"></div>
+          </div>
+          <div class="row" style="justify-content:space-between;font-size:6.5px;color:#a9a393"><span>1 CNY = 21.42 JPY</span><span>更新于 12-01</span></div>
+          <div class="ext" style="flex:1"><b>扩展位 F</b><br>自定义数字键盘（CustomPaint 自绘）</div>
+          <div class="row" style="gap:4px"><span class="tag">最近：200</span><span class="tag">500</span><span class="tag">1000</span></div>
+        </div>
+      </div>
+      <div class="cap">
+        <h4><em>06</em>汇率换算</h4>
+        <ul>
+          <li>上源下目标，中间一个交换按钮</li>
+          <li>汇率写死在 JSON 里，明确标「更新于」，讲缓存策略</li>
+          <li class="x">扩展位 F：键盘自绘，正好用第 10 章 CustomPaint</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 08 时区 -->
+    <div class="screen">
+      <div class="pf">
+        <div class="status"><span>9:41</span><span>● ▮▮</span></div>
+        <div class="appbar"><span>时区对照</span><span class="ico">＋城市</span></div>
+        <div class="body">
+          <div class="box solid" style="align-items:center;padding:12px 8px;gap:2px">
+            <span style="font-size:6.5px;color:#8a8578">昆明 · 现在</span>
+            <span style="font-size:22px;font-weight:800;letter-spacing:-1px">14:20</span>
+            <span style="font-size:6.5px;color:#a9a393">12月2日 周三 · UTC+8</span>
+          </div>
+          <div class="box" style="padding:6px;gap:5px">
+            <div class="row" style="justify-content:space-between;align-items:center">
+              <div class="colf"><span style="font-size:7.5px;font-weight:700">东京</span><span style="font-size:6px;color:#a9a393">UTC+9 · 白天</span></div>
+              <span style="font-size:9px;font-weight:700">15:20</span>
+              <span style="font-size:6px;color:var(--accent)">+1</span>
+            </div>
+            <div class="tl w100"></div>
+            <div class="row" style="justify-content:space-between;align-items:center">
+              <div class="colf"><span style="font-size:7.5px;font-weight:700">巴黎</span><span style="font-size:6px;color:#a9a393">UTC+1 · 清晨</span></div>
+              <span style="font-size:9px;font-weight:700">07:20</span>
+              <span style="font-size:6px;color:var(--accent2)">−7</span>
+            </div>
+          </div>
+          <div style="padding:4px 2px">
+            <div style="height:2px;background:#dbd6c7;border-radius:2px;position:relative">
+              <span style="position:absolute;left:38%;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--accent)"></span>
+            </div>
+            <div class="row" style="justify-content:space-between;font-size:6px;color:#a9a393;margin-top:5px"><span>拖动看同一时刻</span><span>−12h / +12h</span></div>
+          </div>
+          <div class="ext"><b>扩展位 G</b> 找一个大家都能开会的时间</div>
+        </div>
+      </div>
+      <div class="cap">
+        <h4><em>07</em>时区对照</h4>
+        <ul>
+          <li>一张主卡 + 若干对比行，差值直接标在右侧</li>
+          <li>滑块拖动时所有城市时间同步跳动（最容易出效果的一处）</li>
+          <li class="x">扩展位 G：会议窗口是纯计算，不加数据</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 09 短语卡 -->
+    <div class="screen">
+      <div class="pf">
+        <div class="status"><span>9:41</span><span>● ▮▮</span></div>
+        <div class="appbar"><span>短语卡 · 日语</span><span class="ico">⌕</span></div>
+        <div class="body">
+          <div class="row" style="gap:4px">
+            <span class="tag a">点餐</span><span class="tag">问路</span><span class="tag">急诊</span><span class="tag">＋</span>
+          </div>
+          <div class="box" style="gap:4px;padding:7px">
+            <div class="row" style="justify-content:space-between;align-items:flex-start">
+              <div class="colf"><span style="font-size:10px;font-weight:700">これをください</span><span style="font-size:6.5px;color:#a9a393">kore o kudasai</span></div>
+              <span style="font-size:9px;color:var(--accent)">▶</span>
+            </div>
+            <div style="font-size:6.5px;color:#5c574a">请给我这个 · ☆</div>
+          </div>
+          <div class="box" style="gap:4px;padding:7px">
+            <div class="row" style="justify-content:space-between;align-items:flex-start">
+              <div class="colf"><span style="font-size:10px;font-weight:700">お会計お願いします</span><span style="font-size:6.5px;color:#a9a393">okaikei onegai shimasu</span></div>
+              <span style="font-size:9px;color:var(--accent)">▶</span>
+            </div>
+            <div style="font-size:6.5px;color:#5c574a">请结账 · ☆</div>
+          </div>
+          <div class="box" style="gap:4px;padding:7px;opacity:.7">
+            <div class="row" style="justify-content:space-between;align-items:flex-start">
+              <div class="colf"><span style="font-size:10px;font-weight:700">アレルギーがあります</span><span style="font-size:6.5px;color:#a9a393">arerugī ga arimasu</span></div>
+              <span style="font-size:9px;color:var(--accent)">▶</span>
+            </div>
+            <div style="font-size:6.5px;color:#5c574a">我有过敏 · ☆</div>
+          </div>
+          <div class="ext"><b>扩展位 H</b> 跟读录音 + 发音对比</div>
+        </div>
+        <div style="border-top:1px solid var(--line);padding:6px 9px;display:flex;gap:4px;align-items:center;background:var(--paper2)">
+          <span style="font-size:6px;color:#8a8578">语速</span><span class="tag">0.7×</span><span class="tag a">1.0×</span><span class="tag">1.3×</span>
+        </div>
+      </div>
+      <div class="cap">
+        <h4><em>08</em>短语卡</h4>
+        <ul>
+          <li>本地语占视觉主位，中文退到第二行</li>
+          <li>整行可点播放，长按复制，星标收藏</li>
+          <li class="x">扩展位 H：跟读要用录音权限，放二期</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 10 我的 -->
+    <div class="screen">
+      <div class="pf">
+        <div class="status"><span>9:41</span><span>● ▮▮</span></div>
+        <div class="appbar"><span>我的</span><span class="ico">⚙</span></div>
+        <div class="body">
+          <div class="row" style="gap:7px;align-items:center">
+            <div class="ph" style="width:30px;height:30px;border-radius:50%;flex:0 0 30px"></div>
+            <div class="colf"><span style="font-size:8px;font-weight:700">本地档案</span><span style="font-size:6px;color:#a9a393">未登录 · 数据仅存本机</span></div>
+          </div>
+          <div class="row" style="gap:4px">
+            <div class="box" style="flex:1;align-items:center;padding:5px"><span style="font-size:10px;font-weight:800">12</span><span style="font-size:6px;color:#a9a393">收藏</span></div>
+            <div class="box" style="flex:1;align-items:center;padding:5px"><span style="font-size:10px;font-weight:800">3</span><span style="font-size:6px;color:#a9a393">城市包</span></div>
+            <div class="box" style="flex:1;align-items:center;padding:5px"><span style="font-size:10px;font-weight:800">8</span><span style="font-size:6px;color:#a9a393">短语</span></div>
+          </div>
+          <div class="box" style="padding:5px;gap:5px">
+            <div class="row" style="justify-content:space-between"><span style="font-size:7px">语言</span><span class="row" style="gap:3px"><span class="tag a">中文</span><span class="tag">English</span></span></div>
+            <div class="tl w100"></div>
+            <div class="row" style="justify-content:space-between"><span style="font-size:7px">主题</span><span class="row" style="gap:3px"><span class="tag">浅</span><span class="tag">深</span><span class="tag a">跟随</span></span></div>
+            <div class="tl w100"></div>
+            <div class="row" style="justify-content:space-between"><span style="font-size:7px">离线包管理</span><span style="font-size:6px;color:#a9a393">42MB ›</span></div>
+          </div>
+          <div class="ext" style="flex:1"><b>扩展位 I</b> 成就 · 数据导出 · 关于</div>
+        </div>
+        <div class="tabbar">
+          <div><b></b><span>探索</span></div><div><b></b><span>地图</span></div><div><b></b><span>工具</span></div><div class="on"><b></b><span>我的</span></div>
+        </div>
+      </div>
+      <div class="cap">
+        <h4><em>09</em>我的 · 设置</h4>
+        <ul>
+          <li>没有登录，用「本地档案」这个说法化解尴尬</li>
+          <li>语言、主题做成行内分段控件，切换即时生效</li>
+          <li class="x">扩展位 I：成就和导出都只需要本地数据</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== 04 组件与状态 ===== -->
+<section class="sec" id="comp">
+  <div class="sec-head">
+    <span class="num">04</span>
+    <h2>组件与状态：决定「像不像成品」的地方</h2>
+    <span class="note">Components &amp; States</span>
+  </div>
+  <p class="lead">老师打分时最先感知的往往不是功能多少，而是<b>空状态、加载态、错误态有没有做</b>。这四样提前定好，后面每个页面照抄，能省掉大量临场纠结。</p>
+
+  <div class="comp-grid">
+    <div class="comp">
+      <h4>城市 / 点位卡片</h4>
+      <div class="demo">
+        <div class="row" style="gap:6px"><div class="ph" style="width:24px;height:24px;flex:0 0 24px"></div><div class="colf"><div class="tl dk w70"></div><div class="tl w55"></div></div></div>
+      </div>
+      <p>图片 8px 圆角，右侧两行文字 + 一行标签。固定高度 56，列表里节奏才稳。</p>
+    </div>
+    <div class="comp">
+      <h4>空状态</h4>
+      <div class="demo" style="align-items:center">
+        <div style="width:24px;height:24px;border:1px dashed var(--line2);border-radius:50%"></div>
+        <span style="font-size:7px;color:#a9a393">还没有收藏的点位</span>
+        <span class="btn" style="padding:0 10px;height:16px">去探索</span>
+      </div>
+      <p>一句解释 + 一个出口，不要只写「暂无数据」。</p>
+    </div>
+    <div class="comp">
+      <h4>加载与错误</h4>
+      <div class="demo">
+        <div class="tl w70" style="background:#e3ded0;height:6px"></div>
+        <div class="tl w90" style="background:#e3ded0;height:6px"></div>
+        <span style="font-size:7px;color:var(--accent)">离线包校验失败 · 重试</span>
+      </div>
+      <p>骨架屏代替转圈；错误文案必须给出下一步动作。</p>
+    </div>
+    <div class="comp">
+      <h4>底部操作条</h4>
+      <div class="demo" style="flex-direction:row;gap:4px">
+        <span class="btn" style="flex:1;height:18px">☆</span>
+        <span class="btn" style="flex:2;height:18px">次要</span>
+        <span class="btn fill" style="flex:2;height:18px">主要</span>
+      </div>
+      <p>一屏最多一个实心按钮，朱红只给最重要的那个动作。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 05 可扩展 ===== -->
+<section class="sec" id="grow">
+  <div class="sec-head">
+    <span class="num">05</span>
+    <h2>为什么这套草图「能长大」</h2>
+    <span class="note">Extensibility</span>
+  </div>
+  <p class="lead">你要求草图支持后续扩展，关键不在留了多少空位，而在<b>新增内容能不能只加数据、不改界面</b>。下面四条是这套设计的硬约束，写进代码时照着做，扩展才不会变成重写。</p>
+
+  <div class="grow">
+    <div class="gcard">
+      <h4>城市包是数据，不是代码<span>CITY = JSON</span></h4>
+      <p>一个城市一个 JSON：基本信息、点位数组、短语数组、地图底图坐标。加城市＝加一个文件 + 一张图，UI 代码一行不动。字段用可选值，缺了自动隐藏不报错。</p>
+    </div>
+    <div class="gcard">
+      <h4>工具中心是注册表<span>TOOLS = REGISTRY</span></h4>
+      <p>每个工具登记名称、图标、路由、依赖的上下文（当前城市币种/时区）。首页网格由列表渲染，加「AA 记账」只需追加一条配置，不碰布局。</p>
+    </div>
+    <div class="gcard">
+      <h4>首页是 Section 数组<span>HOME = SECTIONS</span></h4>
+      <p>「我的城市」「城市包」「本周专题」都是可插拔的 Section，顺序在配置里定。要加运营位，插一个新 Section 即可，不用重排整个首页。</p>
+    </div>
+    <div class="gcard">
+      <h4>每屏都有命名空位<span>SLOT A–I</span></h4>
+      <p>草图里九个虚线块就是九个插槽，位置、高度、留白都按最终形态预留。扩展时是「填空」，不会出现加一个功能就挤爆布局的情况。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 06 路线 ===== -->
+<section class="sec" id="roadmap">
+  <div class="sec-head">
+    <span class="num">06</span>
+    <h2>四段式落地路线</h2>
+    <span class="note">Roadmap · 按剩余时间选段</span>
+  </div>
+  <p class="lead">只做到第一段，就是一个完整可交付、能答辩的作品；后面三段是加分，不是必需。<b>红线画在第一段末尾</b>——先把闭环跑通，再谈扩展。</p>
+
+  <div class="road">
+    <div class="rstep now">
+      <span class="knob"></span>
+      <h4>D1–D8<span class="scope">必做</span></h4>
+      <ul>
+        <li>引导 + 4 Tab 骨架</li>
+        <li>1–3 个城市包 + 手绘地图</li>
+        <li>点位详情、短语卡、汇率、时区</li>
+        <li>双语、深浅主题、收藏</li>
+        <li>Release APK</li>
+      </ul>
+    </div>
+    <div class="rstep">
+      <span class="knob"></span>
+      <h4>D9–D12<span class="scope">扩展 A</span></h4>
+      <ul>
+        <li>加第 2、3 个城市</li>
+        <li>小费 / 单位工具</li>
+        <li>行程编排（列表式）</li>
+        <li>骨架屏与错误态补齐</li>
+      </ul>
+    </div>
+    <div class="rstep">
+      <span class="knob"></span>
+      <h4>+1 周<span class="scope">扩展 B</span></h4>
+      <ul>
+        <li>自绘数字键盘</li>
+        <li>地图图层与路线连线</li>
+        <li>短语跟读录音</li>
+        <li>成就与数据导出</li>
+      </ul>
+    </div>
+    <div class="rstep">
+      <span class="knob"></span>
+      <h4>长期<span class="scope">扩展 C</span></h4>
+      <ul>
+        <li>城市包在线更新</li>
+        <li>语音识别与实时翻译</li>
+        <li>社区笔记与同行者</li>
+        <li>iOS / Web 同代码发布</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 07 Flutter 对照 ===== -->
+<section class="sec" id="flutter">
+  <div class="sec-head">
+    <span class="num">07</span>
+    <h2>草图 → 代码对照</h2>
+    <span class="note">Wireframe to Widget</span>
+  </div>
+  <p class="lead">答辩时常被问「你这个用了教材哪部分」，这张表就是答案。也顺手标出了每屏的实现难度，方便排期。</p>
+  <table>
+    <thead>
+      <tr><th>页面</th><th>关键 Widget / 依赖</th><th>对应教材</th><th>难度</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><b>引导</b></td><td><span>PageView + 指示点 + 轻量淡入</span></td><td><span>6.7 PageView</span></td><td><span>低</span></td></tr>
+      <tr><td><b>探索首页</b></td><td><span>GridView / Wrap、Hero、Section 列表</span></td><td><span>3.3 图片、6.6 GridView、9.4 Hero</span></td><td><span>低</span></td></tr>
+      <tr><td><b>城市详情</b></td><td><span>CustomScrollView + SliverAppBar + SliverList</span></td><td><span>6.10 CustomScrollView 与 Slivers</span></td><td><span>中</span></td></tr>
+      <tr><td><b>地图</b></td><td><span>Stack + Positioned、DraggableScrollableSheet</span></td><td><span>4.6 层叠布局、8.2 手势</span></td><td><span>中</span></td></tr>
+      <tr><td><b>点位详情</b></td><td><span>Hero、SliverAppBar、固定底栏（bottomNavigationBar）</span></td><td><span>9.4 Hero、5.7 Scaffold</span></td><td><span>低</span></td></tr>
+      <tr><td><b>工具中心</b></td><td><span>GridView + 注册表驱动的卡片</span></td><td><span>6.6 GridView、7.2 数据共享</span></td><td><span>低</span></td></tr>
+      <tr><td><b>汇率 / 时区</b></td><td><span>TextField、Slider、Intl.NumberFormat、时区换算</span></td><td><span>3.5 表单、13.3 Intl 包</span></td><td><span>中</span></td></tr>
+      <tr><td><b>短语卡</b></td><td><span>TabBar + ListView、flutter_tts、长按复制</span></td><td><span>6.9 TabBarView、8.2 手势</span></td><td><span>中</span></td></tr>
+      <tr><td><b>我的 / 设置</b></td><td><span>SegmentedButton、SharedPreferences、主题切换</span></td><td><span>7.4 颜色和主题、13.1 多语言</span></td><td><span>低</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="foot">
+  <span>WANDER · DESIGN SKETCH v0.1 · 2026.12</span>
+  <span>单体项目 · Flutter · 全离线</span>
+</div>
+
+</div>
+</body>
+</html>

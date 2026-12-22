@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wander · 必做精简版开发方案（含 L1/L2 联网与中英韩翻译）</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
+<style>
+:root{
+  --ink:#1c1a17;--paper:#f6f3ea;--paper2:#fffdf7;--gray:#7d786a;
+  --line:#ddd8c9;--line2:#c9c3b3;--accent:#c0432c;--accent2:#2f5d50;
+  --sans:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --serif:"Noto Serif SC",Georgia,"Songti SC",serif;
+  --mono:ui-monospace,"SF Mono",Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.75;
+  background-image:radial-gradient(rgba(0,0,0,.03) 1px,transparent 1px);background-size:22px 22px}
+.layout{max-width:1240px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:206px 1fr;gap:48px}
+.doc{min-width:0;padding-bottom:90px}
+
+/* 目录 */
+aside{padding-top:56px}
+.toc{position:sticky;top:24px;font-size:12px}
+.toc h5{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--gray);margin-bottom:12px}
+.toc a{display:flex;gap:8px;padding:3px 0;color:#4a463c;text-decoration:none;line-height:1.6}
+.toc a:hover{color:var(--accent)}
+.toc a i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--line2);width:16px;flex:0 0 16px}
+.toc hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+
+/* 头部 */
+.head{padding:58px 0 26px;border-bottom:2px solid var(--ink)}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--accent);margin-bottom:14px}
+.head h1{font-family:var(--serif);font-size:38px;font-weight:700;line-height:1.25;letter-spacing:-.3px}
+.head h1 em{font-style:normal;color:var(--accent)}
+.head p{margin-top:12px;color:var(--gray);max-width:720px;font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
+.chip{border:1px solid var(--line2);border-radius:100px;padding:4px 11px;font-size:11px;font-family:var(--mono);background:var(--paper2)}
+.chip.solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip.accent{border-color:var(--accent);color:var(--accent);background:#fbeeea}
+
+/* 小节 */
+section{padding-top:52px;scroll-margin-top:20px}
+.sh{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line2);padding-bottom:9px;margin-bottom:22px}
+.sh .n{font-family:var(--mono);font-size:11px;color:var(--accent)}
+.sh h2{font-family:var(--serif);font-size:22px;font-weight:600}
+.sh .r{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--gray)}
+.lead{font-size:13.5px;color:#4a463c;margin-bottom:18px;max-width:820px}
+.lead b{font-weight:600;color:var(--ink)}
+h3{font-size:15px;font-weight:700;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+h3::before{content:"";width:3px;height:13px;background:var(--accent);border-radius:1px}
+h4{font-size:13px;font-weight:600;margin:18px 0 8px;color:#3b372d}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:12px 0 6px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.65}
+th{font-size:10.5px;font-family:var(--mono);letter-spacing:.08em;color:var(--gray);font-weight:400;border-bottom:1.5px solid var(--ink);background:#fbf8ef}
+td code{white-space:nowrap}
+
+code{font-family:var(--mono);font-size:11.5px;background:#ebe6d7;padding:1px 5px;border-radius:3px;color:#3b372d}
+pre{background:#1c1a17;color:#e9e3d3;border-radius:10px;padding:15px 17px;overflow-x:auto;
+  font-family:var(--mono);font-size:11.5px;line-height:1.8;margin:12px 0 6px}
+pre .c{color:#847e6f}
+pre .k{color:#e6a08f}
+pre .s{color:#b9c9a0}
+
+ul,ol{padding-left:20px}
+ul li,ol li{margin:4px 0;font-size:13px;color:#3f3b32}
+ul li b,ol li b{font-weight:600}
+
+.note{border-left:3px solid var(--accent);background:#fbf3f0;padding:9px 14px;font-size:12.5px;color:#5c4a44;margin:14px 0;border-radius:0 6px 6px 0}
+.note b{color:var(--accent)}
+.ok{border-left-color:var(--accent2);background:#f0f4f1;color:#3f5049}
+.ok b{color:var(--accent2)}
+
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0}
+.card{border:1px solid var(--line2);border-radius:9px;padding:12px 14px;background:var(--paper2)}
+.card h5{font-size:12px;font-weight:700;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.card h5 span{font-family:var(--mono);font-size:10px;color:var(--accent)}
+.card p{font-size:11.5px;color:#5c574a;line-height:1.7}
+
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0}
+.flow .st{border:1px solid var(--line2);border-radius:100px;padding:3px 10px;font-size:11px;background:var(--paper2);white-space:nowrap}
+.flow .st.a{border-color:var(--accent);color:var(--accent)}
+.flow .ar{color:var(--line2);font-size:10px}
+
+.check{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+.check div{font-size:12px;padding:4px 0 4px 20px;position:relative;border-bottom:1px dotted var(--line)}
+.check div::before{content:"□";position:absolute;left:0;color:var(--accent);font-family:var(--mono);font-size:12px}
+
+.foot{margin-top:60px;border-top:2px solid var(--ink);padding-top:16px;display:flex;justify-content:space-between;
+  font-size:10.5px;color:var(--gray);font-family:var(--mono)}
+
+@media (max-width:1000px){
+  .layout{grid-template-columns:1fr;gap:0}
+  aside{display:none}
+  .cards,.check{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff}
+  aside{display:none}
+  .layout{display:block}
+  pre{white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside>
+  <nav class="toc">
+    <h5>CONTENTS</h5>
+    <a href="#s1"><i>01</i><span>范围与取舍</span></a>
+    <a href="#s2"><i>02</i><span>功能清单</span></a>
+    <a href="#s3"><i>03</i><span>技术栈与依赖</span></a>
+    <a href="#s4"><i>04</i><span>目录结构</span></a>
+    <a href="#s5"><i>05</i><span>数据模型</span></a>
+    <a href="#s6"><i>06</i><span>网络层 L1</span></a>
+    <a href="#s7"><i>07</i><span>内容更新 L2</span></a>
+    <a href="#s8"><i>08</i><span>翻译模块</span></a>
+    <a href="#s9"><i>09</i><span>页面与交互</span></a>
+    <a href="#s10"><i>10</i><span>路由与状态</span></a>
+    <a href="#s11"><i>11</i><span>国际化规范</span></a>
+    <a href="#s12"><i>12</i><span>异常与降级</span></a>
+    <a href="#s13"><i>13</i><span>验收清单</span></a>
+    <a href="#s14"><i>14</i><span>打包与发布</span></a>
+    <a href="#s15"><i>15</i><span>交付形态与 README</span></a>
+    <a href="#s16"><i>16</i><span>Trae 协作约定</span></a>
+    <a href="#s17"><i>17</i><span>原型分批执行</span></a>
+  </nav>
+</aside>
+
+<div class="doc">
+
+<header class="head">
+  <div class="eyebrow">Development Spec · v1.1 · Scope: MVP + L1/L2</div>
+  <h1>Wander 环球漫游手册<br><em>必做精简版开发方案</em></h1>
+  <p>单人可交付的最小完整产品：1 个城市包、12 个页面、真实联网（汇率 / 天气 / 翻译）与城市包在线更新，外加中英韩三语翻译。交付形态对齐成熟开源项目——七段式 README、规范截图、Release 安装包。<b>本文只讲「怎么做」，不含排期。</b></p>
+  <div class="chips">
+    <span class="chip solid">Flutter 3.22+</span>
+    <span class="chip">12 屏</span>
+    <span class="chip">1 城市包</span>
+    <span class="chip">UI 中 / 英</span>
+    <span class="chip accent">翻译 中 / 英 / 韩</span>
+    <span class="chip">L1 + L2 联网</span>
+    <span class="chip">9 批原型</span>
+  </div>
+</header>
+
+<!-- ===== 01 ===== -->
+<section id="s1">
+  <div class="sh"><span class="n">01</span><h2>范围与取舍</h2><span class="r">Scope</span></div>
+  <p class="lead">这一版的目标不是「功能多」，而是<b>一个能完整走通、断网可用、联网可更新、交互有细节的闭环</b>。所以先明确砍什么，避免中途反复。</p>
+
+  <div class="cards">
+    <div class="card"><h5><span>IN</span>必须做完</h5>
+      <p>1 个城市包（东京）· 手绘地图 · 点位与短语内容 · 汇率 / 时区 / 翻译三个工具 · L1 实时数据 · L2 城市包更新 · 深浅主题 · 中英界面 · 收藏与本地持久化 · 关于页 · 图标与启动屏 · 截图与 Release · 七段式 README</p></div>
+    <div class="card"><h5><span>OUT</span>本版不做</h5>
+      <p>多城市 · 行程编排 · AA 记账 · 跟读评分 · 成就 · 账号与云同步 · 自建后端 · 实时导航 · 韩语界面（只做翻译支持）· iOS 版与上架应用商店</p></div>
+  </div>
+
+  <div class="note"><b>为什么砍多城市：</b>第二个城市不产生任何新交互，只是复制一份 JSON。评审看的是完成度与细节，不是城市数量。城市包做成可更新后，「以后能加城市」这句话就有了真实的技术依据。</div>
+</section>
+
+<!-- ===== 02 ===== -->
+<section id="s2">
+  <div class="sh"><span class="n">02</span><h2>功能清单</h2><span class="r">Feature List</span></div>
+  <table>
+    <thead><tr><th style="width:70px">编号</th><th>功能</th><th>说明</th><th style="width:84px">优先级</th></tr></thead>
+    <tbody>
+      <tr><td><code>F01</code></td><td>启动引导</td><td><span>3 屏横滑，末屏选界面语言与默认城市</span></td><td>P0</td></tr>
+      <tr><td><code>F02</code></td><td>首页</td><td><span>搜索、城市卡、今日汇率/天气条、离线状态</span></td><td>P0</td></tr>
+      <tr><td><code>F03</code></td><td>城市详情</td><td><span>Sliver 折叠头图、信息条、分类点位列表</span></td><td>P0</td></tr>
+      <tr><td><code>F04</code></td><td>地图</td><td><span>手绘底图 + 点位叠加 + 底部抽屉</span></td><td>P0</td></tr>
+      <tr><td><code>F05</code></td><td>点位详情</td><td><span>Hero 转场、收藏、朗读、复制地址</span></td><td>P0</td></tr>
+      <tr><td><code>F06</code></td><td>短语卡</td><td><span>场景分组、TTS 朗读、语速、收藏</span></td><td>P0</td></tr>
+      <tr><td><code>F07</code></td><td>工具中心</td><td><span>注册表驱动的 4 个工具入口</span></td><td>P0</td></tr>
+      <tr><td><code>F08</code></td><td>汇率换算</td><td><span>L1 实时汇率 + 本地快照兜底 + 自绘键盘</span></td><td>P0</td></tr>
+      <tr><td><code>F09</code></td><td>时区对照</td><td><span>多城市时间、滑块联动</span></td><td>P0</td></tr>
+      <tr><td><code>F10</code></td><td>翻译</td><td><span>中 / 英 / 韩 互译，联网翻译 + 离线词典兜底</span></td><td>P0</td></tr>
+      <tr><td><code>F11</code></td><td>设置</td><td><span>界面语言、主题、城市包更新、关于</span></td><td>P0</td></tr>
+      <tr><td><code>F12</code></td><td>城市包在线更新</td><td><span>版本比对、断点进度、校验、原子替换</span></td><td>P0</td></tr>
+      <tr><td><code>F13</code></td><td>天气小条</td><td><span>L1 拉当前温度，失败则整块隐藏</span></td><td>P1</td></tr>
+      <tr><td><code>F14</code></td><td>韩语界面</td><td><span>加一份 ARB 即可，不影响功能</span></td><td>P1</td></tr>
+      <tr><td><code>F15</code></td><td>关于页</td><td><span>版本号、开源许可、隐私说明、致谢</span></td><td>P0</td></tr>
+      <tr><td><code>F16</code></td><td>图标与启动屏</td><td><span>launcher_icons / native_splash 生成，双分辨率先验</span></td><td>P0</td></tr>
+      <tr><td><code>F17</code></td><td>交付物料</td><td><span>8 张规范截图、GitHub Release、二维码、LICENSE、README</span></td><td>P0</td></tr>
+    </tbody>
+  </table>
+  <div class="note ok"><b>取舍说明：</b>F13 和 F14 都是「加一行配置」的成本，做不做都不影响主线。先把 F01–F12 全部跑通再做它们。</div>
+</section>
+
+<!-- ===== 03 ===== -->
+<section id="s3">
+  <div class="sh"><span class="n">03</span><h2>技术栈与依赖</h2><span class="r">Stack</span></div>
+  <p class="lead">不引入代码生成（freezed / json_serializable / build_runner），<b>手写 <code>fromJson</code> 更省事，也少一层构建故障</b>。状态管理用 Provider，与教材第 7 章对得上，答辩好讲。</p>
+
+  <h4>pubspec.yaml 关键部分</h4>
+<pre>dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  provider: ^6.1.2
+  dio: ^5.7.0
+  shared_preferences: ^2.3.2
+  path_provider: ^2.1.4
+  connectivity_plus: ^6.0.5
+  flutter_tts: ^4.0.2
+  intl: ^0.19.0
+  url_launcher: ^6.3.0
+  package_info_plus: ^8.0.2
+  crypto: ^3.0.5          <span class="c"># 城市包 sha256 校验</span>
+
+dev_dependencies:
+  flutter_lints: ^4.0.0</pre>
+
+  <table>
+    <thead><tr><th style="width:150px">包</th><th>用在哪</th><th>注意事项</th></tr></thead>
+    <tbody>
+      <tr><td><code>dio</code></td><td><span>所有网络请求</span></td><td><span>统一超时 8s、失败重试 1 次、只在数据层用</span></td></tr>
+      <tr><td><code>connectivity_plus</code></td><td><span>网络状态监听</span></td><td><span>只用来提示，不用来决定是否发请求</span></td></tr>
+      <tr><td><code>shared_preferences</code></td><td><span>设置、收藏、版本号</span></td><td><span>不用来存大 JSON，城市包写文件</span></td></tr>
+      <tr><td><code>path_provider</code></td><td><span>下载的城市包落盘</span></td><td><span>写到 <code>ApplicationSupport</code> 下，别写 Documents</span></td></tr>
+      <tr><td><code>flutter_tts</code></td><td><span>短语与译文朗读</span></td><td><span>设备缺语音包时静默失败，不弹错</span></td></tr>
+      <tr><td><code>crypto</code></td><td><span>城市包完整性校验</span></td><td><span>对比清单里的 sha256</span></td></tr>
+    </tbody>
+  </table>
+
+  <h4>平台配置（Android）</h4>
+<pre><span class="c">&lt;!-- android/app/src/main/AndroidManifest.xml --&gt;</span>
+&lt;uses-permission android:name="android.permission.INTERNET"/&gt;
+
+<span class="c">&lt;!-- 接口全部走 HTTPS，不需要开 cleartext --&gt;</span>
+&lt;application
+    android:usesCleartextTraffic="false"
+    android:minSdkVersion="21" /&gt;</pre>
+  <div class="note"><b>minSdk 21 的理由：</b>覆盖绝大多数真机，且 flutter_tts、connectivity_plus 都支持。不要为了省事设成 30，答辩用的备用机可能是旧的。</div>
+</section>
+
+<!-- ===== 04 ===== -->
+<section id="s4">
+  <div class="sh"><span class="n">04</span><h2>目录结构</h2><span class="r">Architecture</span></div>
+  <p class="lead">按 feature 切分，<b>每个页面一个目录，跨页面共用的才进 core / widgets</b>。好处是后面加城市、加工具，都不用动已有文件。</p>
+<pre>qimodazuoye/                  <span class="c">// 仓库根目录（GitHub 仓库名）</span>
+├── README.md                 <span class="c">// 七段式，见第 15 节</span>
+├── LICENSE                   <span class="c">// MIT</span>
+├── .gitignore                <span class="c">// 排除 key.properties / *.jks / build/</span>
+├── screenshots/              <span class="c">// 交付截图，README 用相对路径引用</span>
+├── prototype/                <span class="c">// 原型：wander.html + tokens.md</span>
+├── assets/
+└── lib/                      <span class="c">// 见下</span></pre>
+
+<pre>lib/
+├── main.dart                 <span class="c">// 初始化、Provider 注入、runApp</span>
+├── app/
+│   ├── app.dart              <span class="c">// MaterialApp + locale + theme</span>
+│   ├── router.dart           <span class="c">// 命名路由表，集中一处</span>
+│   ├── theme/
+│   │   ├── app_theme.dart    <span class="c">// light / dark 两套 ThemeData</span>
+│   │   └── tokens.dart       <span class="c">// 色、间距、圆角常量</span>
+│   └── l10n/
+│       ├── app_zh.arb
+│       └── app_en.arb
+├── core/
+│   ├── network/
+│   │   ├── dio_client.dart   <span class="c">// 单例 + 拦截器 + 重试</span>
+│   │   ├── api_exception.dart
+│   │   └── net_status.dart   <span class="c">// connectivity 封装</span>
+│   ├── cache/
+│   │   ├── memory_cache.dart <span class="c">// LRU，翻译/汇率用</span>
+│   │   └── pack_store.dart   <span class="c">// 城市包文件读写</span>
+│   └── utils/
+│       ├── money.dart        <span class="c">// 货币格式化与换算</span>
+│       └── clock.dart        <span class="c">// UTC 偏移换算</span>
+├── data/
+│   ├── models/
+│   │   ├── city_pack.dart
+│   │   ├── spot.dart
+│   │   ├── phrase.dart
+│   │   ├── rate_table.dart
+│   │   └── translation.dart
+│   ├── sources/
+│   │   ├── local_source.dart <span class="c">// assets + 缓存文件</span>
+│   │   └── remote_source.dart<span class="c">// 汇率/天气/翻译/清单</span>
+│   └── repositories/
+│       ├── city_repository.dart    <span class="c">// 远程优先，本地兜底</span>
+│       ├── tools_repository.dart   <span class="c">// 汇率与天气</span>
+│       └── translate_repository.dart
+├── features/
+│   ├── onboarding/  home/  city/  map/  spot/  phrase/  settings/  about/
+│   └── tools/
+│       ├── tools_page.dart   <span class="c">// 注册表渲染</span>
+│       ├── exchange/
+│       ├── timezone/
+│       └── translate/
+├── widgets/
+│   ├── app_card.dart  empty_state.dart  section_title.dart
+│   ├── off_line_banner.dart  loading_skeleton.dart
+└── assets/
+    ├── packs/tokyo.json      <span class="c">// 内置兜底包</span>
+    ├── packs/tokyo_map.png
+    ├── dict/common_phrases.json  <span class="c">// 中英韩离线词典</span>
+    └── images/</pre>
+
+  <div class="note"><b>一条硬规则：</b>Widget 里不允许出现 <code>Dio()</code>、<code>http.get</code>、<code>File()</code>。所有数据只能通过 Repository 拿。这条守住，后面换接口、加缓存都只改一层。</div>
+</section>
+
+<!-- ===== 05 ===== -->
+<section id="s5">
+  <div class="sh"><span class="n">05</span><h2>数据模型</h2><span class="r">Data Model</span></div>
+  <p class="lead">一份 <code>tokyo.json</code> 同时是「内置资源」和「可在线更新」的产物，<b>两者结构完全相同</b>，只有顶部多一层清单。</p>
+
+  <h4>城市包结构</h4>
+<pre>{
+  <span class="k">"schema"</span>: 1,
+  <span class="k">"id"</span>: "tokyo",
+  <span class="k">"version"</span>: "2026.12.01",
+  <span class="k">"name"</span>: { "zh": "东京", "en": "Tokyo", "local": "東京" },
+  <span class="k">"meta"</span>: {
+    <span class="k">"lang"</span>: "ja",
+    <span class="k">"timezone"</span>: "+09:00",
+    <span class="k">"currency"</span>: "JPY",
+    <span class="k">"rateFromCny"</span>: 0.0467,
+    <span class="k">"packSize"</span>: 42
+  },
+  <span class="k">"map"</span>: { "image": "tokyo_map.png", "ratio": 0.72 },
+  <span class="k">"spots"</span>: [{
+    <span class="k">"id"</span>: "sensoji",
+    <span class="k">"name"</span>: { "zh": "浅草寺", "en": "Sensō-ji", "local": "浅草寺" },
+    <span class="k">"roman"</span>: "Sensō-ji",
+    <span class="k">"category"</span>: "temple",
+    <span class="k">"tags"</span>: ["must", "free"],
+    <span class="k">"hours"</span>: "06:00-17:00",
+    <span class="k">"xy"</span>: [0.34, 0.62],
+    <span class="k">"desc"</span>: { "zh": "…", "en": "…" },
+    <span class="k">"address"</span>: "2-3-1 Asakusa, Taito City"
+  }],
+  <span class="k">"phrases"</span>: [{
+    <span class="k">"id"</span>: "p01",
+    <span class="k">"group"</span>: "food",
+    <span class="k">"local"</span>: "これをください",
+    <span class="k">"roman"</span>: "kore o kudasai",
+    <span class="k">"zh"</span>: "请给我这个",
+    <span class="k">"en"</span>: "I'd like this, please"
+  }],
+  <span class="k">"groups"</span>: [
+    { "id": "food", "label": { "zh": "点餐", "en": "Food" } }
+  ]
+}</pre>
+
+  <h4>模型类要点</h4>
+  <ul>
+    <li><b>所有多语言字段用 <code>LocalizedText</code> 包一层</b>，取值方法 <code>text(locale)</code> 缺语言时自动回落英文，再回落第一个非空值——避免某个城市只填了中文就显示空白。</li>
+    <li><b>字段全部可空</b>。<code>hours</code> 为空就不渲染那一行，而不是显示 "null"。</li>
+    <li><b>解析失败必须抛出可识别异常</b>，由 Repository 捕获后回落内置包，不能让整个 App 白屏。</li>
+    <li><code>version</code> 用字符串比较即可，不需要时间解析。</li>
+  </ul>
+
+  <h4>本地存储分工</h4>
+  <table>
+    <thead><tr><th style="width:190px">数据</th><th>存哪</th><th>为什么</th></tr></thead>
+    <tbody>
+      <tr><td><span>语言 / 主题 / 引导已看过</span></td><td><code>SharedPreferences</code></td><td><span>键值小数据，同步读取</span></td></tr>
+      <tr><td><span>收藏的点位与短语</span></td><td><code>SharedPreferences</code>（id 列表）</td><td><span>不需要结构化查询</span></td></tr>
+      <tr><td><span>已下载城市包</span></td><td><span>ApplicationSupport 目录下的 json + 图片</span></td><td><span>体积大，且要整体替换</span></td></tr>
+      <tr><td><span>城市包版本与 sha256</span></td><td><code>SharedPreferences</code></td><td><span>启动时快速比对</span></td></tr>
+      <tr><td><span>汇率与天气缓存</span></td><td><span>内存 LRU + 落盘快照</span></td><td><span>冷启动也要能显示上次值</span></td></tr>
+      <tr><td><span>翻译结果缓存</span></td><td><span>内存 LRU（100 条）</span></td><td><span>演示时重复查询秒回</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===== 06 ===== -->
+<section id="s6">
+  <div class="sh"><span class="n">06</span><h2>网络层 L1：只读实时数据</h2><span class="r">Online Read</span></div>
+  <p class="lead">L1 的原则是<b>「锦上添花」</b>：拿到了数据更好看，拿不到也绝不阻塞主流程。所以每一个请求都必须有本地兜底值。</p>
+
+  <h4>接口清单</h4>
+  <table>
+    <thead><tr><th style="width:78px">用途</th><th>接口</th><th style="width:60px">鉴权</th><th style="width:74px">缓存</th><th>失败兜底</th></tr></thead>
+    <tbody>
+      <tr><td><span>汇率</span></td><td><code>https://open.er-api.com/v6/latest/CNY</code></td><td><span>免 key</span></td><td><span>30 分钟</span></td><td><span>内置 <code>assets/rates.json</code> 快照 + 标注「离线汇率」</span></td></tr>
+      <tr><td><span>天气</span></td><td><code>https://api.open-meteo.com/v1/forecast?latitude=35.68&amp;longitude=139.76&amp;current=temperature_2m,weather_code</code></td><td><span>免 key</span></td><td><span>60 分钟</span></td><td><span>整块隐藏，不显示占位</span></td></tr>
+      <tr><td><span>翻译</span></td><td><code>https://api.mymemory.translated.net/get?q=…&amp;langpair=zh-CN|en</code></td><td><span>免 key（有日限）</span></td><td><span>内存 LRU</span></td><td><span>本地三语词典匹配</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="note"><b>为什么选这三个：</b>全部免 key、HTTPS、返回结构稳定。翻译接口匿名有每日字符上限，所以必须做本地词典和缓存——这既是兜底，也是演示保障。</div>
+
+  <h4>Dio 客户端</h4>
+<pre>class DioClient {
+  static final DioClient _i = DioClient._();
+  factory DioClient() =&gt; _i;
+
+  late final Dio dio = Dio(BaseOptions(
+    connectTimeout: const Duration(seconds: 8),
+    receiveTimeout: const Duration(seconds: 8),
+    sendTimeout: const Duration(seconds: 8),
+    headers: {'Accept': 'application/json'},
+  ))..interceptors.add(RetryInterceptor(maxRetries: 1));
+
+  DioClient._();
+}
+
+<span class="c">// 只对幂等 GET 重试，POST 一律不重试，避免重复提交</span>
+class RetryInterceptor extends Interceptor {
+  final int maxRetries;
+  RetryInterceptor({required this.maxRetries});
+
+  @override
+  Future&lt;void&gt; onError(DioException err, ErrorInterceptorHandler h) async {
+    final opt = err.requestOptions;
+    final times = (opt.extra['retry'] as int?) ?? 0;
+    final retriable = err.type == DioExceptionType.connectionTimeout ||
+        err.type == DioExceptionType.receiveTimeout ||
+        (err.response?.statusCode ?? 0) &gt;= 502;
+
+    if (retriable &amp;&amp; times &lt; maxRetries &amp;&amp; opt.method == 'GET') {
+      opt.extra['retry'] = times + 1;
+      try {
+        final res = await DioClient().dio.fetch(opt);
+        return h.resolve(res);
+      } catch (_) {}
+    }
+    h.next(err);
+  }
+}</pre>
+
+  <h4>统一结果类型</h4>
+  <p class="lead">所有 Repository 方法返回 <code>ApiResult&lt;T&gt;</code>，<b>页面永远不需要 try/catch</b>，只判断 <code>ok</code> 与 <code>isStale</code> 两个字段。</p>
+<pre>class ApiResult&lt;T&gt; {
+  final T? data;
+  final bool ok;          <span class="c">// 是否拿到新鲜数据</span>
+  final bool isStale;     <span class="c">// true = 用的是本地兜底</span>
+  final String? message;  <span class="c">// 给用户看的一句话</span>
+  const ApiResult({this.data, required this.ok, this.isStale = false, this.message});
+
+  factory ApiResult.fresh(T d) =&gt; ApiResult(data: d, ok: true);
+  factory ApiResult.stale(T d) =&gt; ApiResult(data: d, ok: false, isStale: true);
+  factory ApiResult.fail(String m) =&gt; ApiResult(ok: false, message: m);
+}</pre>
+
+  <h4>缓存策略</h4>
+  <ul>
+    <li><b>内存 LRU</b>：汇率 1 条、天气 1 条、翻译 100 条。命中直接返回，不发请求。</li>
+    <li><b>落盘快照</b>：汇率与天气各存一份 <code>last.json</code>，冷启动先读它，再后台刷新。</li>
+    <li><b>时间戳判断</b>：超过 TTL 才请求；页面显示「更新于 12:40」，让用户知道数据新旧。</li>
+    <li><b>不做离线队列</b>：本版没有写操作，不需要重放机制。</li>
+  </ul>
+</section>
+
+<!-- ===== 07 ===== -->
+<section id="s7">
+  <div class="sh"><span class="n">07</span><h2>内容更新 L2：城市包在线更新</h2><span class="r">Content Sync</span></div>
+  <p class="lead">这是「能联网」最有说服力的部分。<b>不是每次启动都下载，而是先拉一个 1KB 的清单，比对版本号，只在不一致时下载正文</b>。</p>
+
+  <div class="flow">
+    <span class="st">启动 / 手动检查</span><span class="ar">→</span>
+    <span class="st">GET index.json</span><span class="ar">→</span>
+    <span class="st">比对本地 version</span><span class="ar">→</span>
+    <span class="st a">需要更新：下载 tokyo.json</span><span class="ar">→</span>
+    <span class="st">sha256 + schema 校验</span><span class="ar">→</span>
+    <span class="st">原子替换</span><span class="ar">→</span>
+    <span class="st">写版本号</span>
+  </div>
+
+  <h4>清单文件 index.json</h4>
+<pre>{
+  <span class="k">"packs"</span>: [{
+    <span class="k">"id"</span>: "tokyo",
+    <span class="k">"version"</span>: "2026.12.05",
+    <span class="k">"size"</span>: 44120,
+    <span class="k">"sha256"</span>: "9f2c…",
+    <span class="k">"url"</span>: "https://cdn.jsdelivr.net/gh/Zhezhengfa/qimodazuoye@main/packs/tokyo-20261205.json"
+  }]
+}</pre>
+
+  <h4>下载与替换</h4>
+<pre>Future&lt;UpdateResult&gt; updatePack(String id) async {
+  final index = await remote.fetchIndex();                 <span class="c">// 小文件</span>
+  final remote = index.packOf(id);
+  if (remote == null) return UpdateResult.noChange;
+  if (await store.localVersion(id) == remote.version) {
+    return UpdateResult.noChange;                          <span class="c">// 版本一致，结束</span>
+  }
+
+  final tmp = await store.tempFile(id);                     <span class="c">// .tmp 后缀</span>
+  await remote.downloadTo(tmp, onProgress: (r, t) =&gt; emit(r / t));
+
+  final hash = await sha256OfFile(tmp);                     <span class="c">// crypto 包</span>
+  if (hash != remote.sha256) { await tmp.delete(); throw const PackCorrupt(); }
+
+  final json = await jsonDecode(await tmp.readAsString());  <span class="c">// 解析即校验 schema</span>
+  CityPack.fromJson(json);                                  <span class="c">// 结构不对会抛异常</span>
+
+  await store.commit(tmp, id);                              <span class="c">// 重命名替换，原子操作</span>
+  await store.saveVersion(id, remote.version);
+  return UpdateResult.updated(remote.version);
+}</pre>
+
+  <ul>
+    <li><b>写入临时文件再重命名</b>，是唯一的原子手段；直接覆盖写会让下载中断时留下半个文件。</li>
+    <li><b>校验失败保留旧包</b>，绝不删除；<code>PackStore.commit</code> 失败也只是不更新。</li>
+    <li><b>下载中显示进度条</b>，用 <code>dio</code> 的 <code>onReceiveProgress</code>，这本身就是可演示的交互。</li>
+    <li><b>内置包永远在 assets 里</b>，是最后一道防线：即使本地缓存被清空，App 仍然可用。</li>
+    <li><b>文件名带版本号</b>（<code>tokyo-20261205.json</code>）：jsDelivr 对分支引用有约 12 小时缓存，只有换成新文件名，才保证「点了更新就拿到新内容」。</li>
+  </ul>
+
+  <h4>托管方式（零后端）</h4>
+  <table>
+    <thead><tr><th style="width:150px">方案</th><th>做法</th><th>优劣</th></tr></thead>
+    <tbody>
+      <tr><td><span>GitHub + jsDelivr</span></td><td><span>仓库 <code>Zhezhengfa/qimodazuoye</code> 的 <code>packs/</code> 目录下放 <code>index.json</code> 与 <code>tokyo-&lt;版本&gt;.json</code></span></td><td><span>零成本、改文件即发布；国内可访问但偶尔慢</span></td></tr>
+      <tr><td><span>对象存储</span></td><td><span>OSS / COS 存两个 JSON，开公共读</span></td><td><span>国内快、可自定义 CDN；要备案域名（可用默认域名）</span></td></tr>
+      <tr><td><span>自己服务器</span></td><td><span>Nginx 静态目录</span></td><td><span>最灵活，但答辩环境可能连不上</span></td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>清单地址（已按你的仓库填好）：</b><code>https://cdn.jsdelivr.net/gh/Zhezhengfa/qimodazuoye@main/packs/index.json</code>。jsDelivr 只服务<b>公开仓库</b>，且文件必须真实存在——仓库为空时这个地址会直接 404。<b>推上去之后先在浏览器打开一次，确认能拿到 JSON 再写进代码。</b></div>
+
+  <div class="note"><b>演示建议：</b>提前把 <code>index.json</code> 的 version 改成新值并换一版文案（比如某个点位描述加一句话），现场点「检查更新」→ 进度条 → 内容变了。这一分钟就能证明「这是真的联网，不是假的」。</div>
+</section>
+
+<!-- ===== 08 ===== -->
+<section id="s8">
+  <div class="sh"><span class="n">08</span><h2>翻译模块：中 / 英 / 韩</h2><span class="r">Translation</span></div>
+  <p class="lead">翻译是这个版本里唯一需要「理解语义」的功能，也是最容易在答辩现场翻车的一个。<b>设计上要三层兜底：联网翻译 → 本地词典 → 明确失败提示</b>。</p>
+
+  <h4>能力边界</h4>
+  <ul>
+    <li>支持 6 个方向：中→英、英→中、中→韩、韩→中、英→韩、韩→英。</li>
+    <li>输入上限 500 字符，超出时按钮置灰并提示，不做静默截断。</li>
+    <li>同一语言对不做翻译，直接提示「源语言与目标语言相同」。</li>
+    <li><b>不做文档、图片、语音翻译</b>，只做文本——范围写清楚比硬撑更专业。</li>
+  </ul>
+
+  <h4>数据流</h4>
+  <div class="flow">
+    <span class="st">输入文本</span><span class="ar">→</span>
+    <span class="st">规范化（去首尾空格 / 全角转半角）</span><span class="ar">→</span>
+    <span class="st a">查内存 LRU</span><span class="ar">→</span>
+    <span class="st">查本地词典（精确 → 包含）</span><span class="ar">→</span>
+    <span class="st">调 MyMemory</span><span class="ar">→</span>
+    <span class="st">写缓存</span><span class="ar">→</span>
+    <span class="st">渲染结果</span>
+  </div>
+
+  <h4>接口调用</h4>
+<pre>Future&lt;ApiResult&lt;Translation&gt;&gt; translate(String text, Lang from, Lang to) async {
+  final key = '$from|$to|$text';
+  if (cache.contains(key)) return ApiResult.fresh(cache.get(key)!);
+
+  <span class="c">// 1) 本地词典优先：常见句直接命中，零延迟、零限流</span>
+  final dict = await localDict.find(text, from, to);
+  if (dict != null) return ApiResult.fresh(dict);
+
+  <span class="c">// 2) 联网翻译</span>
+  try {
+    final res = await dio.get('https://api.mymemory.translated.net/get', queryParameters: {
+      'q': text,
+      'langpair': '${from.code}|${to.code}',
+    });
+    final body = res.data;
+    if (body['responseStatus'] != 200) throw ApiException(body['responseDetails']);
+    final out = Translation(text: body['responseData']['translatedText']);
+    cache.put(key, out);
+    return ApiResult.fresh(out);
+  } on DioException catch (e) {
+    <span class="c">// 3) 失败给近似建议，而不是纯报错</span>
+    final similar = await localDict.nearest(text, from, to);
+    return ApiResult.fail(similar == null
+        ? 'translation_failed'
+        : 'translation_offline_suggestion');
+  }
+}</pre>
+
+  <div class="note"><b>语言代码要小心：</b>中英用 <code>zh-CN</code> / <code>en</code>，韩语用 <code>ko</code>。部分接口对 <code>zh</code> 与 <code>zh-CN</code> 的处理不同，统一在 <code>Lang</code> 枚举里映射，不要在调用处写死。</div>
+
+  <h4>离线词典</h4>
+  <p class="lead"><code>assets/dict/common_phrases.json</code> 存 80–100 条旅行高频句，三语并排。它有三个作用：冷启动可用、限流时兜底、演示时稳定。</p>
+<pre>{
+  <span class="k">"entries"</span>: [{
+    <span class="k">"zh"</span>: "请问洗手间在哪里？",
+    <span class="k">"en"</span>: "Where is the restroom?",
+    <span class="k">"ko"</span>: "화장실이 어디에 있나요?",
+    <span class="k">"tags"</span>: ["ask"]
+  }]
+}</pre>
+
+  <h4>页面结构</h4>
+  <table>
+    <thead><tr><th style="width:130px">区域</th><th>内容</th><th>交互</th></tr></thead>
+    <tbody>
+      <tr><td><span>语言条</span></td><td><span>源语言 ▾ → 交换按钮 → 目标语言 ▾</span></td><td><span>点交换时输入与译文互换并重新翻译</span></td></tr>
+      <tr><td><span>输入区</span></td><td><span>多行输入框、字数计数、清空</span></td><td><span>输入 300ms 防抖后自动翻译（可关）</span></td></tr>
+      <tr><td><span>结果卡</span></td><td><span>译文、来源标识（在线/离线词典）、复制、朗读、收藏</span></td><td><span>收藏后进入短语卡，带「我的」标记</span></td></tr>
+      <tr><td><span>快捷短语</span></td><td><span>6 条常用句横滑</span></td><td><span>点一下填入输入框</span></td></tr>
+      <tr><td><span>状态区</span></td><td><span>加载骨架 / 离线提示 / 失败重试</span></td><td><span>失败时展示本地近似句</span></td></tr>
+    </tbody>
+  </table>
+
+  <h4>必做的边界处理</h4>
+  <ul>
+    <li><b>空输入</b>：结果区显示引导文案，不发请求。</li>
+    <li><b>超长</b>：超过 500 字符，翻译按钮禁用并显示「最多 500 字」。</li>
+    <li><b>同语言</b>：交换后若相同，直接提示并禁用。</li>
+    <li><b>限流</b>：连续失败 3 次，自动切到词典模式并在顶部提示，不反复重试。</li>
+    <li><b>韩语朗读</b>：设备若无 ko-KR 语音包，朗读按钮置灰，不报错。</li>
+  </ul>
+</section>
+
+<!-- ===== 09 ===== -->
+<section id="s9">
+  <div class="sh"><span class="n">09</span><h2>页面与交互</h2><span class="r">12 Screens</span></div>
+  <p class="lead">每屏列「结构」与「必须有的交互」。<b>交互列表就是验收标准，少一个都算没做完。</b></p>
+
+  <h3>01 启动引导</h3>
+  <p><b>结构：</b>3 屏 PageView（离线优先 / 三语随行 / 一切装进口袋），指示点，末屏语言选择与默认城市。</p>
+  <p><b>交互：</b>横滑切页、指示点跟随、语言点选即时切换文案、完成后写 <code>onboarded=true</code> 并进首页。二次启动直接跳过。</p>
+
+  <h3>02 首页</h3>
+  <p><b>结构：</b>搜索框 → 我的城市卡（封面 + 离线标记 + 今日天气小条）→ 城市包列表 → 快捷工具三入口。</p>
+  <p><b>交互：</b>搜索实时过滤（本地匹配城市/点位/短语）、点卡片 Hero 进详情、下拉刷新触发汇率与天气更新、断网时顶部细提示条、卡片点按缩放反馈。</p>
+
+  <h3>03 城市详情</h3>
+  <p><b>结构：</b>SliverAppBar 折叠头图 + 信息条（语言/时区/币种/包体积）+ 分类 Tab + 点位列表。</p>
+  <p><b>交互：</b>滚动折叠头图（标题渐隐）、TabBarView 切换分类、列表项点击进详情、右上收藏城市。</p>
+
+  <h3>04 地图</h3>
+  <p><b>结构：</b>手绘底图（Image + 百分比定位）、点位标记、图例、缩放按钮、底部可拖拽抽屉。</p>
+  <p><b>交互：</b>标记点按 → 抽屉上推并高亮该点；抽屉可拖到全屏；双指缩放（InteractiveViewer）；筛选类别时非选中标记淡出（AnimatedOpacity）。</p>
+
+  <h3>05 点位详情</h3>
+  <p><b>结构：</b>Hero 大图、标题（三语）、标签、正文、地址行、底部操作条。</p>
+  <p><b>交互：</b>Hero 转场、收藏切换（图标弹跳 + 持久化）、朗读简介（TTS）、复制地址、用 <code>url_launcher</code> 唤起外部地图。</p>
+
+  <h3>06 短语卡</h3>
+  <p><b>结构：</b>分组 chips、短语列表（本地语大字 + 罗马音 + 中文）、语速分段控件。</p>
+  <p><b>交互：</b>整行点击播放、语速 0.7/1.0/1.3 切换、长按复制、星标收藏、分组切换有轻微位移过渡。</p>
+
+  <h3>07 工具中心</h3>
+  <p><b>结构：</b>2×2 网格（汇率 / 时区 / 翻译 / 单位），每卡显示当前上下文小字。</p>
+  <p><b>交互：</b>整卡点击进入、按下缩放、显示「最近使用」。</p>
+
+  <h3>08 汇率</h3>
+  <p><b>结构：</b>源币卡 → 交换按钮 → 目标币卡 → 汇率与更新时间 → 自绘数字键盘。</p>
+  <p><b>交互：</b>键盘输入实时换算、币种下拉切换并重新请求、下拉刷新汇率、离线时角标显示「离线汇率」、结果数字做滚动切换动画。</p>
+
+  <h3>09 时区</h3>
+  <p><b>结构：</b>当前城市主卡、对比城市列表、时间滑块。</p>
+  <p><b>交互：</b>拖动滑块时所有城市时间同步变化（<code>setState</code> 足够，不需要动画库）、城市可增删。</p>
+
+  <h3>10 翻译</h3>
+  <p><b>结构：</b>语言条、输入区、结果卡、快捷短语、状态区（详见第 08 节）。</p>
+  <p><b>交互：</b>自动翻译（防抖）、交换语言、复制、朗读、收藏到短语卡、失败重试、离线词典标识。</p>
+
+  <h3>11 设置</h3>
+  <p><b>结构：</b>界面语言（中/英）、主题（浅/深/跟随）、字号、城市包更新（版本 + 检查按钮 + 进度）。</p>
+  <p><b>交互：</b>切换语言全局即时生效（不重启）、主题切换有 200ms 过渡、检查更新显示进度条与结果提示。</p>
+
+  <h3>12 关于</h3>
+  <p><b>结构：</b>应用图标与名称、版本号（读 <code>package_info_plus</code>，不写死）、一句话定位、开发者、开源许可（MIT，可点开全文）、隐私说明、致谢。</p>
+  <p><b>交互：</b>长按图标复制版本号、许可项点开全屏文本、隐私条目可展开。<b>这一页是 README 在 App 内的镜像</b>，两处说法必须一致。</p>
+
+  <div class="note ok"><b>答辩只需要演这 5 个：</b>搜索过滤 → 地图抽屉 → 收藏持久化（杀掉重开）→ 汇率联网与离线对比 → 翻译（联网 + 断网词典）。五个走完，交互和联网都证明完了。</div>
+</section>
+
+<!-- ===== 10 ===== -->
+<section id="s10">
+  <div class="sh"><span class="n">10</span><h2>路由与状态</h2><span class="r">Routing &amp; State</span></div>
+  <table>
+    <thead><tr><th style="width:200px">路由</th><th>页面</th><th>入参</th></tr></thead>
+    <tbody>
+      <tr><td><code>/onboarding</code></td><td><span>引导</span></td><td><span>—</span></td></tr>
+      <tr><td><code>/</code></td><td><span>首页</span></td><td><span>—</span></td></tr>
+      <tr><td><code>/city/:id</code></td><td><span>城市详情</span></td><td><span>cityId</span></td></tr>
+      <tr><td><code>/map</code></td><td><span>地图</span></td><td><span>可选 spotId（定位到该点）</span></td></tr>
+      <tr><td><code>/spot/:cityId/:spotId</code></td><td><span>点位详情</span></td><td><span>Hero tag 与图片同源</span></td></tr>
+      <tr><td><code>/phrases/:cityId</code></td><td><span>短语卡</span></td><td><span>可选 groupId</span></td></tr>
+      <tr><td><code>/tools</code></td><td><span>工具中心</span></td><td><span>—</span></td></tr>
+      <tr><td><code>/tools/exchange</code></td><td><span>汇率</span></td><td><span>可选初始金额</span></td></tr>
+      <tr><td><code>/tools/timezone</code></td><td><span>时区</span></td><td><span>—</span></td></tr>
+      <tr><td><code>/tools/translate</code></td><td><span>翻译</span></td><td><span>可选 prefill 文本</span></td></tr>
+      <tr><td><code>/settings</code></td><td><span>设置</span></td><td><span>—</span></td></tr>
+    </tbody>
+  </table>
+
+  <h4>三个 Provider</h4>
+  <table>
+    <thead><tr><th style="width:150px">Provider</th><th>持有</th><th>谁监听</th></tr></thead>
+    <tbody>
+      <tr><td><code>SettingsProvider</code></td><td><span>locale、themeMode、fontScale、onboarded</span></td><td><span>MaterialApp、设置页</span></td></tr>
+      <tr><td><code>CityProvider</code></td><td><span>当前城市包、收藏 id 集合、更新状态</span></td><td><span>首页、详情、地图、点位</span></td></tr>
+      <tr><td><code>ToolsProvider</code></td><td><span>汇率表、天气、网络状态</span></td><td><span>首页小条、汇率页</span></td></tr>
+    </tbody>
+  </table>
+  <p class="lead">翻译页的输入与结果<b>不放进全局状态</b>，用页面内 <code>StatefulWidget</code> 管理即可。理由：离开页面就该丢弃，放进全局反而要做清理逻辑。</p>
+
+  <h4>启动顺序</h4>
+  <div class="flow">
+    <span class="st">初始化 Provider</span><span class="ar">→</span>
+    <span class="st">读 SharedPreferences</span><span class="ar">→</span>
+    <span class="st">读本地城市包（无则用 assets）</span><span class="ar">→</span>
+    <span class="st">首帧渲染</span><span class="ar">→</span>
+    <span class="st a">后台异步刷新汇率/天气/清单</span>
+  </div>
+  <div class="note"><b>关键：</b>网络请求一律在首帧之后发起，不要 <code>await</code> 在 <code>main()</code> 里。<b>启动不能被网络拖慢</b>，这是离线优先的核心。</div>
+</section>
+
+<!-- ===== 11 ===== -->
+<section id="s11">
+  <div class="sh"><span class="n">11</span><h2>国际化规范</h2><span class="r">i18n</span></div>
+  <p class="lead">界面语言做中/英，译文语言做中/英/韩，<b>这是两件不同的事，别混在一起</b>。</p>
+
+  <h4>ARB 键名约定</h4>
+  <ul>
+    <li>按页面前缀：<code>home_</code> / <code>city_</code> / <code>map_</code> / <code>translate_</code> / <code>settings_</code>。</li>
+    <li>动词在前：<code>home_search_hint</code>、<code>spot_add_favorite</code>。</li>
+    <li>数量与占位用参数化：<code>"spot_count": "{count} 个点位"</code>，不要在代码里拼字符串。</li>
+    <li><b>禁止在 Widget 中出现中文字面量</b>，包括按钮、提示、SnackBar、错误文案。</li>
+  </ul>
+
+  <h4>切换语言不重启</h4>
+<pre>MaterialApp(
+  locale: context.watch&lt;SettingsProvider&gt;().locale,   <span class="c">// null = 跟随系统</span>
+  supportedLocales: const [Locale('zh'), Locale('en')],
+  localizationsDelegates: const [
+    AppLocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+);</pre>
+  <p class="lead">Provider 通知后 <code>MaterialApp</code> 重建，全树文案即时切换。常见坑：在 <code>initState</code> 里缓存了 <code>AppLocalizations.of(context)</code> 的字符串，切换后不更新——<b>文案必须在 <code>build</code> 里取</b>。</p>
+
+  <h4>数字与日期</h4>
+  <ul>
+    <li>金额统一 <code>NumberFormat.currency(locale: 'en', symbol: '¥')</code>，千分位按当前 locale 走。</li>
+    <li>日期用 <code>DateFormat.yMMMd(locale)</code>，不要自己拼 <code>${month}月</code>。</li>
+    <li>韩语译文按 <code>ko</code> 格式化，但<b>界面语言不受影响</b>。</li>
+  </ul>
+</section>
+
+<!-- ===== 12 ===== -->
+<section id="s12">
+  <div class="sh"><span class="n">12</span><h2>异常与降级</h2><span class="r">Failure Matrix</span></div>
+  <table>
+    <thead><tr><th style="width:150px">场景</th><th>用户看到什么</th><th>代码层动作</th></tr></thead>
+    <tbody>
+      <tr><td><span>无网络</span></td><td><span>顶部灰提示条「当前为离线模式」，页面照常</span></td><td><span>跳过所有请求，读缓存</span></td></tr>
+      <tr><td><span>请求超时</span></td><td><span>该模块显示「更新失败 · 重试」，不阻塞其它内容</span></td><td><span>重试 1 次后放弃，改用兜底值</span></td></tr>
+      <tr><td><span>汇率 404/500</span></td><td><span>沿用上次值，标注「离线汇率」</span></td><td><span>读落盘快照</span></td></tr>
+      <tr><td><span>翻译限流 429</span></td><td><span>切词典模式并顶部说明，按钮不再自动重试</span></td><td><span>计数 3 次后熔断 10 分钟</span></td></tr>
+      <tr><td><span>城市包校验失败</span></td><td><span>提示「包损坏，已保留旧版本」</span></td><td><span>删临时文件，不 commit</span></td></tr>
+      <tr><td><span>城市包解析异常</span></td><td><span>无声回落到内置 assets 包</span></td><td><span>捕获后重建 CityProvider</span></td></tr>
+      <tr><td><span>TTS 无语音包</span></td><td><span>按钮置灰 + 一句说明</span></td><td><span>初始化时检测语言可用性</span></td></tr>
+      <tr><td><span>图片缺失</span></td><td><span>灰底占位 + 图标</span></td><td><span>errorBuilder 兜底</span></td></tr>
+    </tbody>
+  </table>
+
+  <h4>三种状态的统一组件</h4>
+<pre>enum ViewState { loading, empty, error, ready }
+
+<span class="c">// 每个列表/卡片都用它包一层，避免各写各的</span>
+class StateSwitcher extends StatelessWidget {
+  final ViewState state;
+  final Widget child;
+  final String? message;
+  final VoidCallback? onRetry;
+  ...
+}</pre>
+  <div class="note ok"><b>空状态三件套：</b>一个图形 + 一句解释 + 一个出口按钮。例：收藏为空 → 「还没有收藏的点位」+「去探索」。这三个元素齐了，观感立刻不同档。</div>
+</section>
+
+<!-- ===== 13 ===== -->
+<section id="s13">
+  <div class="sh"><span class="n">13</span><h2>验收清单</h2><span class="r">Acceptance</span></div>
+  <p class="lead">交付前逐条打勾。<b>前 12 条是功能，中间 8 条是质量，最后 6 条是交付形态</b>，最后一组往往才是分差所在。</p>
+  <div class="check">
+    <div>引导三屏可滑，二次启动跳过</div>
+    <div>语言切换后全局文案即时更新</div>
+    <div>首页搜索能过滤城市/点位/短语</div>
+    <div>断网时首页有离线提示条</div>
+    <div>城市详情头图随滚动折叠</div>
+    <div>地图点位点击弹出抽屉</div>
+    <div>抽屉可拖拽到全屏</div>
+    <div>点数收藏后杀进程重进仍在</div>
+    <div>短语可朗读，语速可切</div>
+    <div>汇率联网值与离线值有区分标识</div>
+    <div>翻译六方向均可用</div>
+    <div>翻译断网时走本地词典</div>
+
+    <div>无任何中文字面量硬编码</div>
+    <div>深色模式无对比度问题</div>
+    <div>所有空列表有空状态</div>
+    <div>所有网络失败有重试入口</div>
+    <div><code>flutter analyze</code> 零 error</div>
+    <div>真机无布局溢出（无黄黑条）</div>
+    <div>Release APK 可安装可运行</div>
+    <div>冷启动到首帧 &lt; 2 秒</div>
+    <div>关于页版本号与 pubspec 一致</div>
+    <div>8 张截图齐全且对应功能</div>
+    <div>README 七段齐全，命令照抄能跑</div>
+    <div>Release 有 tag 与可下载 APK</div>
+    <div>LICENSE 与 .gitignore 就位</div>
+    <div>图标与启动屏真机显示正常</div>
+  </div>
+
+  <h4>自测命令</h4>
+<pre>flutter analyze
+flutter test
+flutter build apk --release --split-per-abi</pre>
+  <p class="lead">最后一条会产出三个 ABI 的 APK，<b>体积比通用包小一半</b>，装机也快。答辩用 <code>arm64-v8a</code> 那个即可。</p>
+</section>
+
+<!-- ===== 14 ===== -->
+<section id="s14">
+  <div class="sh"><span class="n">14</span><h2>打包与发布</h2><span class="r">Build &amp; Release</span></div>
+
+  <h4>签名配置</h4>
+<pre><span class="c"># android/key.properties（不要提交到仓库）</span>
+storePassword=…
+keyPassword=…
+keyAlias=upload
+storeFile=../keystore/upload.jks</pre>
+  <ul>
+    <li>用 <code>keytool -genkey</code> 生成一个 jks，<b>有效期设 25 年以上</b>。</li>
+    <li><code>build.gradle</code> 里读 <code>key.properties</code>，缺失时回落到 debug 签名，保证别人 clone 下来能直接跑。</li>
+    <li>APK 命名带日期：<code>wander-v1.0-1203.apk</code>，别用 <code>app-release.apk</code>。</li>
+  </ul>
+
+  <h4>发布到 GitHub Release</h4>
+  <ol>
+    <li>改 <code>pubspec.yaml</code> 版本号为 <code>1.0.0+1</code>，与关于页、tag 三处对齐。</li>
+    <li>打 tag 并推送：<code>git tag v1.0.0 &amp;&amp; git push origin v1.0.0</code>。</li>
+    <li>GitHub 上 New Release，选该 tag，标题写「Wander v1.0.0」，正文照抄 README 的「装好之后」三句话。</li>
+    <li>上传 <code>arm64-v8a</code> 的 APK 作为附件，<b>不要传通用包</b>（体积大一倍）。</li>
+    <li>生成指向该 Release 页的二维码，存进 <code>screenshots/</code>，README 引用它。</li>
+  </ol>
+
+  <h4>演示脚本（约 6 分钟）</h4>
+  <ol>
+    <li><b>开场断网</b>：飞行模式打开，走引导 → 首页 → 地图 → 点位 → 短语朗读，说明「全程离线可用」。</li>
+    <li><b>收藏持久化</b>：收藏一个点位，从后台彻底杀掉 App，重开，收藏还在。</li>
+    <li><b>开网</b>：关飞行模式，下拉刷新，汇率与天气出现，标注更新时间。</li>
+    <li><b>翻译</b>：中→韩一句，再英→中一句；然后开飞行模式，同一句走本地词典，界面上标「离线词典」。</li>
+    <li><b>内容更新</b>：设置里点「检查更新」，进度条走完，回城市详情看到新文案。</li>
+    <li><b>收尾</b>：切换深色模式与英文界面，展示两套主题与 i18n 的完成度。</li>
+  </ol>
+  <div class="note"><b>兜底方案：</b>提前录一段完整演示视频放本地。<b>现场网络或投屏出问题时直接放视频</b>，比现场硬撑体面得多。</div>
+</section>
+
+<!-- ===== 15 ===== -->
+<section id="s15">
+  <div class="sh"><span class="n">15</span><h2>交付形态与 README 规范</h2><span class="r">Ship Like a Real Project</span></div>
+  <p class="lead">功能做完只是一半，另一半是「看起来像个真项目」。这一节把仓库结构、截图、发行包、README 一次定死，<b>照做即可，不需要临场发挥</b>。</p>
+
+  <h3>README 七段结构（顺序固定，不增不减）</h3>
+  <table>
+    <thead><tr><th style="width:44px">段</th><th style="width:170px">标题</th><th>写什么</th><th style="width:220px">硬性要求</th></tr></thead>
+    <tbody>
+      <tr><td><span>1</span></td><td><b>标题 + 一句话定位</b></td><td><span>应用名，加一句「和同类有什么不同」</span></td><td><span>必须能一句话说清差异；禁止「一款优秀的…」这类空话</span></td></tr>
+      <tr><td><span>2</span></td><td><b>界面预览</b></td><td><span>截图表格，按平台分组，每组下方一行说明</span></td><td><span>相对路径；单张 &lt;800KB；至少含深色 1 张、空态 1 张</span></td></tr>
+      <tr><td><span>3</span></td><td><b>下载安装</b></td><td><span>Release 链接、二维码、「装好之后」三句话</span></td><td><span>链接必须真实可下载；写清首次启动要做什么</span></td></tr>
+      <tr><td><span>4</span></td><td><b>功能</b></td><td><span>4–6 条，每条「名字：做什么」</span></td><td><span>每一条都能在截图里找到对应画面</span></td></tr>
+      <tr><td><span>5</span></td><td><b>它演示了什么</b></td><td><span>三列表：功能 / 联网模式 / 依赖接口</span></td><td><span>把技术翻译成人话，评审最看这一段</span></td></tr>
+      <tr><td><span>6</span></td><td><b>开发</b></td><td><span>三条命令、目录树、签名说明</span></td><td><span>目录树与 <code>lib/</code> 实际结构逐行一致</span></td></tr>
+      <tr><td><span>7</span></td><td><b>隐私 + License</b></td><td><span>数据去哪了、许可类型、链接</span></td><td><span>说法必须与代码行为一致</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>截图清单：8 张，缺一不可</h3>
+  <table>
+    <thead><tr><th style="width:130px">文件名</th><th>画面</th><th>要证明的事</th></tr></thead>
+    <tbody>
+      <tr><td><code>android_01_onboarding.png</code></td><td><span>引导第三屏 + 语言选择</span></td><td><span>首次启动有设计</span></td></tr>
+      <tr><td><code>android_02_home.png</code></td><td><span>首页（含天气/汇率小条）</span></td><td><span>主界面完整</span></td></tr>
+      <tr><td><code>android_03_city.png</code></td><td><span>城市详情折叠头图</span></td><td><span>Sliver 与内容密度</span></td></tr>
+      <tr><td><code>android_04_map.png</code></td><td><span>地图 + 抽屉展开</span></td><td><span>核心交互</span></td></tr>
+      <tr><td><code>android_05_spot.png</code></td><td><span>点位详情</span></td><td><span>图文排版</span></td></tr>
+      <tr><td><code>android_06_translate.png</code></td><td><span>中→韩 译文结果</span></td><td><span>三语能力</span></td></tr>
+      <tr><td><code>android_07_dark.png</code></td><td><span>深色模式下的工具页</span></td><td><span>两套主题都做了</span></td></tr>
+      <tr><td><code>android_08_about.png</code></td><td><span>关于页（版本号可见）</span></td><td><span>交付规范</span></td></tr>
+    </tbody>
+  </table>
+  <p class="lead"><b>拍摄规则：</b>同一台设备或同一模拟器；状态栏时间固定 9:41；竖屏原始分辨率，不裁剪不缩放；命名一律小写下划线；深色与空态那两张最好能体现「断网提示」。</p>
+
+  <h3>发布物料</h3>
+  <ul>
+    <li><b>LICENSE</b>：MIT 全文放仓库根目录，README 末尾挂相对链接。</li>
+    <li><b>.gitignore</b>：排除 <code>key.properties</code>、<code>*.jks</code>、<code>build/</code>、<code>.dart_tool/</code>。<b>密钥永远不进仓库</b>。</li>
+    <li><b>Release</b>：打 tag <code>v1.0.0</code>，附件挂 <code>wander-v1.0.0-arm64-v8a.apk</code>，正文写清安装方式与首次使用。</li>
+    <li><b>二维码</b>：生成指向 Release 页的二维码，存 <code>screenshots/download_qr.png</code>。</li>
+    <li><b>图标与启动屏</b>：<code>flutter_launcher_icons</code> + <code>flutter_native_splash</code>；源图 1024×1024，Android 自适应图标前景留 66% 安全区，别让圆角切到图形。</li>
+    <li><b>版本号三处一致</b>：<code>pubspec.yaml</code> 的 <code>version: 1.0.0+1</code>、Git tag、关于页显示，必须相同。</li>
+  </ul>
+
+  <h3>README 骨架（直接改）</h3>
+<pre># Wander 环球漫游手册
+
+一个离线优先的城市旅行手账。和常见旅行 App 相反——它先保证没网也能用，
+联网只用来更新内容和拿实时汇率。一个人的期末作业，但按可交付产品的标准做。
+
+## 界面预览
+
+（表格：3 列 × 2 行，8 张 Android 截图，每组下方一行说明）
+
+## 下载安装
+
+- **Android**：从 [Releases](../../releases/latest) 下载 APK
+- 扫码安装（二维码图）
+- **装好之后**：首次启动选界面语言与城市，无需登录，数据只存本机
+
+## 功能
+
+- **城市包**：手绘地图 + 点位 + 短语卡，全程离线可用
+- **汇率 / 时区**：联网取实时值，断网回落本地快照并标注
+- **翻译**：中 / 英 / 韩 互译，联网失败自动走本地词典
+- **内容更新**：检查更新 → 下载 → 校验 → 原子替换
+
+## 它演示了什么
+
+| 功能 | 联网模式 | 依赖 |
+|:--|:--|:--|
+| 城市内容 | 拉 1KB 清单比对版本，按需下载 | 静态 JSON（CDN） |
+| 汇率 | 一次 GET，30 分钟缓存 | open.er-api.com |
+| 翻译 | GET + 本地词典兜底 | MyMemory |
+| 断网 | 全部回落本地，不阻塞启动 | 无 |
+
+## 开发
+
+```bash
+flutter pub get
+flutter test
+flutter build apk --release --split-per-abi
+```
+
+（目录树，与 lib/ 逐行一致）
+
+Android 签名为 debug 签名，课堂够用；正式签名放
+`android/key.properties`，不入库。
+
+## 隐私
+
+所有数据存在本机，无账号体系；请求只发往上述三个公开接口。
+
+[MIT License](LICENSE)</pre>
+  <div class="note"><b>最后一条底线：</b>README 里出现的每个数字、每条命令、每个路径都必须是真的。<b>评审照着 README 敲一遍命令，跑不起来比没写 README 更糟。</b></div>
+</section>
+
+<section id="s16">
+  <div class="sh"><span class="n">16</span><h2>Trae 协作约定</h2><span class="r">AI Workflow</span></div>
+  <p class="lead">让 AI 写得多不等于写得好。<b>约束写得越具体，返工越少</b>。下面这份规则文件放在仓库根目录，每次对话都让它先读。</p>
+
+  <h4>.trae/rules/project.md（建议内容）</h4>
+<pre><span class="c"># 项目规则</span>
+- Flutter 3.22+，Dart 3，禁止使用已废弃 API（WillPopScope 用 PopScope 替代）
+- 状态管理只用 Provider，不引入 Riverpod/Bloc/GetX
+- 路由集中在 lib/app/router.dart，页面内禁止 Navigator.push 直接构造
+- 网络只允许经由 data/repositories，Widget 内禁止出现 Dio / http / File
+- 所有用户可见文案走 AppLocalizations，禁止中文字面量
+- 颜色、圆角、间距只能取 app/theme/tokens.dart 中的常量
+- 每个 feature 目录保持 pages / widgets / models 三层
+- 生成代码后必须能通过 flutter analyze，不得留 TODO 占位</pre>
+
+  <h4>分批方式</h4>
+  <table>
+    <thead><tr><th style="width:60px">批次</th><th>让它做什么</th><th>你要做什么</th></tr></thead>
+    <tbody>
+      <tr><td><span>1</span></td><td><span>建工程、tokens、主题、路由、l10n 骨架</span></td><td><span>跑起来看空壳能否启动</span></td></tr>
+      <tr><td><span>2</span></td><td><span>模型类 + 城市包 JSON + Repository</span></td><td><span>核对 JSON 字段与解析</span></td></tr>
+      <tr><td><span>3</span></td><td><span>首页 / 城市 / 点位三页</span></td><td><span>真机看布局与转场</span></td></tr>
+      <tr><td><span>4</span></td><td><span>地图 + 抽屉</span></td><td><span>手测拖拽与坐标</span></td></tr>
+      <tr><td><span>5</span></td><td><span>工具四页（含翻译）</span></td><td><span>测断网分支</span></td></tr>
+      <tr><td><span>6</span></td><td><span>设置 + 更新流程</span></td><td><span>造一版新包试更新</span></td></tr>
+      <tr><td><span>7</span></td><td><span>空态、错误态、深色、打磨</span></td><td><span>逐屏走验收清单</span></td></tr>
+    </tbody>
+  </table>
+
+  <h4>三条禁忌</h4>
+  <ul>
+    <li><b>不要让它一次生成整包 App</b>，代码量一大，风格与依赖必然漂移。</li>
+    <li><b>不要让它改 Gradle、签名、Manifest</b>，它给的常是旧版本写法，改坏排查成本极高。</li>
+    <li><b>不要接受它编的数据</b>。点位、营业时间、汇率、译文要自己核；AI 生成的城市内容经常是「看起来合理但不存在」。</li>
+  </ul>
+</section>
+
+<section id="s17">
+  <div class="sh"><span class="n">17</span><h2>原型分批执行：锚点插入法</h2><span class="r">Batched Generation</span></div>
+  <p class="lead">一次让 AI 生成 12 屏会直接撞上输出上限（Trae 会提示「输出过长」）。解决办法不是点「继续」，而是<b>先把文件骨架和 12 个锚点建好，之后每批只替换两个锚点之间的内容</b>。这样单批输出可控，也不会因为重写整份文件而打乱已完成的页面。</p>
+
+  <h3>为什么必须分批</h3>
+  <ul>
+    <li><b>输出上限</b>：一屏精修约 150–250 行，三屏必炸；两屏是安全区间。</li>
+    <li><b>风格漂移</b>：一次生成越多，后半部分越容易自创新类名、自创颜色，和前面对不上。</li>
+    <li><b>返工成本</b>：点「继续」续写经常在断点处丢闭合标签，排查时间比重新生成还长。</li>
+  </ul>
+
+  <h3>锚点机制</h3>
+<pre><span class="c">&lt;!-- PAGE:P3:START --&gt;</span>
+  &lt;div class="page" id="p3"&gt; … &lt;/div&gt;
+<span class="c">&lt;!-- PAGE:P3:END --&gt;</span></pre>
+  <p class="lead">B0 一次埋好 P1–P12 共 12 组锚点。之后每一批只替换指定锚点内部，<b>锚点外一行都不改</b>。这条规则要写进指令里，否则模型会习惯性重排整个文件。</p>
+
+  <h3>批次划分：9 次跑完</h3>
+  <table>
+    <thead><tr><th style="width:44px">批次</th><th>范围</th><th>产出</th><th style="width:190px">验收重点</th></tr></thead>
+    <tbody>
+      <tr><td><span>B0</span></td><td><span>工程壳：变量、路由、字典、12 个空壳</span></td><td><span><code>prototype/wander.html</code> 骨架</span></td><td><span>12 组锚点齐全、路由可切</span></td></tr>
+      <tr><td><span>B1</span></td><td><span>P1 引导 · P2 首页</span></td><td><span>2 屏精修</span></td><td><span>搜索框与城市卡布局</span></td></tr>
+      <tr><td><span>B2</span></td><td><span>P3 城市详情 · P4 地图</span></td><td><span>2 屏精修</span></td><td><span>折叠头图、抽屉</span></td></tr>
+      <tr><td><span>B3</span></td><td><span>P5 点位详情 · P6 短语卡</span></td><td><span>2 屏精修</span></td><td><span>底部操作条、行高 72</span></td></tr>
+      <tr><td><span>B4</span></td><td><span>P7 工具中心 · P8 汇率</span></td><td><span>2 屏精修</span></td><td><span>2×2 网格、自绘键盘</span></td></tr>
+      <tr><td><span>B5</span></td><td><span>P9 时区 · P10 翻译</span></td><td><span>2 屏精修</span></td><td><span>滑块、结果卡三按钮</span></td></tr>
+      <tr><td><span>B6</span></td><td><span>P11 我的 · P12 设置与关于</span></td><td><span>2 屏精修</span></td><td><span>统计等分、版本号</span></td></tr>
+      <tr><td><span>B7</span></td><td><span>三态切换、深色、中英全量</span></td><td><span>状态与主题补齐</span></td><td><span>切换后无残留、无低对比</span></td></tr>
+      <tr><td><span>B8</span></td><td><span>参数说明文档</span></td><td><span><code>tokens.md</code></span></td><td><span>数值与 HTML 实际取值一致</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>每批共用的开头（贴在每段指令最前面）</h3>
+<pre>只做 B{n}：{本批页面范围}。先读取 prototype/wander.html 现状。
+
+只替换指定锚点 &lt;!-- PAGE:Px:START --&gt; 与 &lt;!-- PAGE:Px:END --&gt; 之间的内容，
+锚点外一行不改，不重写整个文件。
+
+先完整写完第一屏并落盘，再写第二屏。
+若接近输出上限，写完第一屏就停下并提示「{第一屏} 完成，待继续」，
+绝不允许截断标签或留半行。
+
+约束沿用 .trae/rules/project.md：间距 / 圆角 / 字号只用 :root 枚举，
+不新增颜色变量、不新增类名。
+
+自查：标签成对闭合、无外链资源、无中文字面量。</pre>
+
+  <h3>各批具体内容</h3>
+
+  <h4>B0 · 工程壳</h4>
+<pre>输出完整单文件 prototype/wander.html，包含：
+1) :root：颜色 7 个、间距 6 档、圆角 5 档、字号 5 档与对应行高
+2) hash 路由 #/p1 … #/p12，切换时只显示当前屏
+3) const DICT = { zh: {...}, en: {...} }，所有文案从此取
+4) 12 个页面空壳，每屏 8–12 个灰块 + 中文标签，不做视觉
+5) 每屏包在 &lt;!-- PAGE:Pn:START --&gt; … &lt;!-- PAGE:Pn:END --&gt; 之间
+6) 底部导航 4 项可切换，其余页面用返回键回退
+本批不做精修，不出 tokens.md。</pre>
+
+  <h4>B1 · 引导 + 首页</h4>
+<pre>P1：插画占位块 + 右上「跳过」；标题两行、说明两行、页码三点；
+语言 chips 中文 / English（当前高亮）；主按钮「开始使用」；
+下方一行小字「无需登录，数据只存本机」。
+
+P2：AppBar「探索」+ 搜索图标；56 高全圆角搜索框（静态）；
+我的城市卡 96 高，含城市名、右上「离线 42MB」、底部天气小条；
+城市包区标题「城市包 3 个 · 管理」+ 两列卡片 + 一个「＋城市」虚线卡；
+底部导航四项，「探索」高亮。</pre>
+
+  <h4>B2 · 城市详情 + 地图</h4>
+<pre>P3：折叠头图 160 高（城市名 + 罗马音 + 右上收藏）；
+信息条 4 个 chip（语言 / 时区 / 币种 / 包体积）；
+三个等宽快捷按钮（地图 / 短语 / 工具）；分类 Tab 三项；
+点位列表 3 行，每行缩略图 + 两行文字 + 标签。
+
+P4：手绘底图（网格底纹 + 两块建筑色块 + 四个圆形标记点）；
+左上「离线手绘图」chip，右下 ＋/－ 两个方形按钮；
+底部抽屉：拖拽把手、缩略图、名称、两个 tag、两个按钮。
+坐标用百分比绝对定位，不用 canvas。</pre>
+
+  <h4>B3 · 点位详情 + 短语卡</h4>
+<pre>P5：顶部大图 180 高（返回 + 收藏）；标题 + 三语副标题；三个 tag；
+正文三行；「怎么去」小标题 + 一行地址 + 复制按钮；
+底部固定操作条：☆ / 加入行程 / 导航（导航为主色实心）。
+
+P6：分组 chips 四项（点餐 / 问路 / 急诊 / 住宿）；
+三条短语，每条：本地语 16 号加粗、罗马音 12 号、中文 12 号、右侧 ▶ 与 ☆；
+底部语速分段 0.7× / 1.0× / 1.3×。行高 72。</pre>
+
+  <h4>B4 · 工具中心 + 汇率</h4>
+<pre>P7：AppBar「工具」右侧「东京 ▾」；2×2 四张方卡（汇率 / 时区 / 翻译 / 单位），
+每卡左上图标、右下名称与小字上下文；下方「最近使用」两个 chip。
+
+P8：源币卡（从 / CNY 人民币 ▾ / 大数字）；中间交换按钮；
+目标币卡（到 / JPY 日元 ▾ / 大数字，用 secondary 色）；
+一行汇率与「更新于 12-01」；
+自绘键盘 4 列 × 4 行（7 8 9 ⌫ / 4 5 6 C / 1 2 3 ＝ / 0 . 00）。</pre>
+
+  <h4>B5 · 时区 + 翻译</h4>
+<pre>P9：主卡显示当前城市与 14:20 大字 + 日期；三条城市行（名称 / 时间 / 时差）；
+一条滑块（轨道 2 高 + 主色圆点）；下方两行小字说明。
+
+P10：语言条「中文 → English」+ 交换按钮；输入区 56 高 + 右侧字数 0/500；
+结果卡：译文 16 号 + 右上「✓ 在线」标识 + 底部三按钮（复制 / 朗读 / 收藏）；
+下方「常用句」三条 chip。主操作只保留一个。</pre>
+
+  <h4>B6 · 我的 + 设置与关于</h4>
+<pre>P11：头像圆形占位 +「本地档案 / 未登录」+ 编辑；
+四项统计等分（收藏 / 城市 / 短语 / 行程）；
+菜单四行（我的行程 / 收藏夹 / 成就 / 离线包），右侧数值 + 箭头；
+底部语言与主题 chips。
+
+P12：偏好区（语言 / 主题 / 字号，行内分段控件）；
+离线包管理两行（进度条、版本时间、删除）；
+关于区（应用名、版本号 1.0.0、开源许可、隐私说明、致谢）。</pre>
+
+  <h4>B7 · 三态 + 深色 + 中英</h4>
+<pre>1) 在 P2 与 P6 各加调试切换（右上三个小圆点）：默认 / 空 / 加载 / 错误。
+2) 空态：图形 + 一句解释 + 出口按钮；加载态：三条骨架条；
+   错误态：一句说明 + 重试按钮。
+3) 深色：body 加 .dark 后全部颜色取 :root 的 dark 值，不新增变量。
+4) 中英：右上「中 / EN」开关，切换后全部文案从 DICT 取。
+
+只改锚点内结构与类名，不动布局基准。</pre>
+
+  <h4>B8 · 参数文档</h4>
+<pre>输出 tokens.md，不改 wander.html。
+四列表格：组件 / 使用值 / Material 3 token / Flutter 对应（Widget + 参数）。
+覆盖 AppBar、Card、ListTile、FilledButton、TextField、TabBar、
+BottomNavigationBar、Text 五档字级、间距六档、圆角五档、
+SliverAppBar、DraggableScrollableSheet。
+所有值必须与 wander.html 实际取值一致，不写理想值。</pre>
+
+  <h3>每批之后的三个检查</h3>
+  <ol>
+    <li><b>路由是否还全在</b>：依次点 <code>#/p1</code> 到 <code>#/p12</code>，防止它顺手删掉别的页。</li>
+    <li><b>是否出现非法单位</b>：搜一遍 <code>rem</code>、<code>vw</code>、<code>vh</code>、<code>@media</code>，出现就打回。</li>
+    <li><b>标签是否闭合</b>：数一下该屏的 <code>&lt;div&gt;</code> 与 <code>&lt;/div&gt;</code>，不等就是截断了。</li>
+  </ol>
+
+  <h3>如果 B0 也撞上限</h3>
+  <div class="flow">
+    <span class="st">B0a：变量 + 路由 + DICT + 底部导航</span>
+    <span class="ar">→</span>
+    <span class="st a">B0b：补 12 组锚点与空壳</span>
+    <span class="ar">→</span>
+    <span class="st">进 B1</span>
+  </div>
+  <div class="note ok"><b>节奏：</b>贴指令 → 等生成 → 浏览器看这一屏 → 过了再下一批。<b>不要攒着一起看</b>，攒到最后出问题，改起来比重写更贵。</div>
+</section>
+
+<div class="foot">
+  <span>WANDER · MVP DEV SPEC v1.3 · 2026.12</span>
+  <span>12 SCREENS · L1 + L2 · 9 BATCHES · README READY</span>
+</div>
+
+</div>
+</div>
+</body>
+</html>

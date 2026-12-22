@@ -1,0 +1,16 @@
+# Flutter / Dart 构建产物
+**/build/
+**/.dart_tool/
+**/.idea/
+*.iml
+*.ipr
+*.iws
+
+# 系统与日志
+.DS_Store
+Thumbs.db
+*.log
+
+# 本地工具缓存
+**/.flutter-plugins-dependencies
+**/.pub-cache/

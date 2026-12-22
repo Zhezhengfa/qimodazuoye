@@ -1,0 +1,157 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wander/app.dart';
+import 'package:wander/core/app_state.dart';
+import 'package:wander/core/theme.dart';
+import 'package:wander/features/city/city_detail_page.dart';
+import 'package:wander/features/home/home_page.dart';
+import 'package:wander/features/map/map_page.dart';
+import 'package:wander/features/onboarding/onboarding_page.dart';
+import 'package:wander/features/phrase/phrase_card_page.dart';
+import 'package:wander/features/spot/spot_detail_page.dart';
+import 'package:wander/features/tools/tools_page.dart';
+import 'package:wander/features/currency/currency_page.dart';
+import 'package:wander/features/timezone/timezone_page.dart';
+import 'package:wander/features/translate/translate_page.dart';
+import 'package:wander/features/profile/profile_page.dart';
+import 'package:wander/features/settings/settings_page.dart';
+
+/// 逐屏布局冒烟测试。每实现一屏，往 pages 里加一条。
+/// 覆盖三种语言 × 两种字号，专门抓「英文标签变长后溢出」这类问题。
+void main() {
+  const pages = <String, Widget>{
+    'P1 引导': OnboardingPage(),
+    'P2 首页': HomePage(),
+    'P3 城市详情': CityDetailPage(),
+    'P4 地图': MapPage(),
+    'P5 点位详情': SpotDetailPage(),
+    'P6 短语卡': PhraseCardPage(),
+    'P7 工具中心': ToolsPage(),
+    'P8 汇率': CurrencyPage(),
+    'P9 时区': TimezonePage(),
+    'P10 翻译': TranslatePage(),
+    'P11 我的': ProfilePage(),
+    'P12 设置与关于': SettingsPage(),
+  };
+
+  final langs = ['zh', 'en', 'ko'];
+
+  for (final entry in pages.entries) {
+    for (final lang in langs) {
+      testWidgets('${entry.key} · $lang · 1.0x 无布局异常', (tester) async {
+        await _pump(tester, entry.value, lang, 1.0);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('${entry.key} · en · 1.3x 放大字号无布局异常', (tester) async {
+      await _pump(tester, entry.value, 'en', 1.3);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('P4 地图 · 渲染快照（人工目检用）', (tester) async {
+    await _pump(tester, const MapPage(), 'zh', 1.0);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/p4_map.png'),
+    );
+  });
+
+  testWidgets('P5 点位详情 · 渲染快照（人工目检用）', (tester) async {
+    await _pump(tester, const SpotDetailPage(), 'zh', 1.0);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/p5_spot.png'),
+    );
+  });
+
+  testWidgets('P6 短语卡 · 渲染快照（人工目检用）', (tester) async {
+    await _pump(tester, const PhraseCardPage(), 'zh', 1.0);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/p6_phrase.png'),
+    );
+  });
+
+  testWidgets('P7 工具中心 · 渲染快照（人工目检用）', (tester) async {
+    await _pump(tester, const ToolsPage(), 'zh', 1.0);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/p7_tools.png'),
+    );
+  });
+
+  testWidgets('P8 汇率 · 渲染快照（人工目检用）', (tester) async {
+    await _pump(tester, const CurrencyPage(), 'zh', 1.0);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/p8_currency.png'),
+    );
+  });
+
+  testWidgets('P9 时区 · 渲染快照（人工目检用）', (tester) async {
+    await _pump(tester, const TimezonePage(), 'zh', 1.0);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/p9_timezone.png'),
+    );
+  });
+
+  testWidgets('P10 翻译 · 渲染快照（人工目检用）', (tester) async {
+    await _pump(tester, const TranslatePage(), 'zh', 1.0);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/p10_translate.png'),
+    );
+  });
+
+  testWidgets('P11 我的 · 渲染快照（人工目检用）', (tester) async {
+    await _pump(tester, const ProfilePage(), 'zh', 1.0);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/p11_profile.png'),
+    );
+  });
+
+  testWidgets('P12 设置与关于 · 渲染快照（人工目检用）', (tester) async {
+    await _pump(tester, const SettingsPage(), 'zh', 1.0);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/p12_settings.png'),
+    );
+  });
+
+  testWidgets('全局路由表可构建', (tester) async {
+    tester.view.physicalSize = const Size(1125, 2436);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const WanderApp());
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  Widget page,
+  String lang,
+  double scale,
+) async {
+  tester.view.physicalSize = const Size(1125, 2436);
+  tester.view.devicePixelRatio = 3.0;
+  tester.platformDispatcher.textScaleFactorTestValue = scale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+  await tester.pumpWidget(
+    WScope(
+      settings: AppSettings(lang: lang),
+      setLang: (_) {},
+      setTheme: (_) {},
+      child: MaterialApp(theme: WTheme.light(), home: page),
+    ),
+  );
+  await tester.pumpAndSettle();
+}

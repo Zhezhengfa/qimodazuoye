@@ -1,0 +1,292 @@
+import 'package:flutter/material.dart';
+
+import '../../core/app_state.dart';
+import '../../core/tokens.dart';
+import '../../ui/w_bottom_nav.dart';
+import '../settings/settings_page.dart';
+
+/// p11 · 我的
+/// 对应原型 prototype/wander.html 的 <!-- PAGE:P11:START --> 段。
+class ProfilePage extends StatefulWidget {
+  const ProfilePage({super.key});
+
+  static const route = '/p11';
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  static const _stats = [
+    ['3', 'stat_cities'],
+    ['12', 'stat_fav'],
+    ['48', 'stat_phrase'],
+    ['2', 'stat_trip'],
+  ];
+
+  bool _dark = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: Text(context.tr('me')),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+            WSize.pagePadding, WSpace.x2, WSize.pagePadding, WSpace.x5),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(WSpace.x4),
+                child: Row(
+                  children: [
+                    Container(
+                      width: WSpace.x6 * 2,
+                      height: WSpace.x6 * 2,
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainerHighest,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.person_outline,
+                          size: WSpace.x6, color: scheme.outline),
+                    ),
+                    const SizedBox(width: WSpace.x4),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.tr('p11_name'),
+                            style: WType.h2.copyWith(
+                              color: scheme.onSurface,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: WSpace.x1),
+                          Text(
+                            context.tr('profile_sub'),
+                            style: WType.caption.copyWith(color: scheme.outline),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: WSpace.x4),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: WSpace.x4),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < _stats.length; i++) ...[
+                      if (i > 0)
+                        Container(
+                          width: 1,
+                          height: WSpace.x6,
+                          color: scheme.outline,
+                        ),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Text(
+                              _stats[i][0],
+                              style: WType.h2.copyWith(
+                                color: scheme.onSurface,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: WSpace.x1),
+                            Text(
+                              context.tr(_stats[i][1]),
+                              style:
+                                  WType.caption.copyWith(color: scheme.outline),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: WSpace.x4),
+            Row(
+              children: [
+                Expanded(
+                  child: _ThemeButton(
+                    text: context.tr('theme_light'),
+                    selected: !_dark,
+                    onTap: () => setState(() => _dark = false),
+                  ),
+                ),
+                const SizedBox(width: WSpace.x2),
+                Expanded(
+                  child: _ThemeButton(
+                    text: context.tr('theme_dark'),
+                    selected: _dark,
+                    onTap: () => setState(() => _dark = true),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: WSpace.x4),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  _MenuRow(
+                    icon: Icons.star_border,
+                    title: context.tr('my_fav'),
+                    trailingText: '12',
+                    divider: true,
+                    onTap: () {},
+                  ),
+                  _MenuRow(
+                    icon: Icons.cloud_download_outlined,
+                    title: context.tr('offline_packs'),
+                    divider: true,
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(SettingsPage.route),
+                  ),
+                  _MenuRow(
+                    icon: Icons.settings_outlined,
+                    title: context.tr('settings'),
+                    divider: false,
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(SettingsPage.route),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: WSpace.x5),
+            Center(
+              child: Text(
+                'v${context.tr('version_val')}',
+                style: WType.caption.copyWith(color: scheme.outline),
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: const WBottomNav(currentIndex: 3),
+    );
+  }
+}
+
+class _ThemeButton extends StatelessWidget {
+  const _ThemeButton({
+    required this.text,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String text;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: selected ? scheme.primary : scheme.surfaceContainerHighest,
+      shape: StadiumBorder(
+        side: BorderSide(color: selected ? scheme.primary : scheme.outline),
+      ),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          height: WSize.button,
+          child: Center(
+            child: Text(
+              text,
+              style: WType.body.copyWith(
+                color: selected ? scheme.onPrimary : scheme.onSurface,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({
+    required this.icon,
+    required this.title,
+    required this.divider,
+    required this.onTap,
+    this.trailingText,
+  });
+
+  final IconData icon;
+  final String title;
+  final bool divider;
+  final VoidCallback onTap;
+  final String? trailingText;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        height: WSize.listItem,
+        padding: const EdgeInsets.symmetric(horizontal: WSpace.x4),
+        decoration: BoxDecoration(
+          border: divider
+              ? Border(bottom: BorderSide(color: scheme.outline))
+              : null,
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: WSpace.x5, color: scheme.outline),
+            const SizedBox(width: WSpace.x3),
+            Expanded(
+              child: Text(
+                title,
+                style: WType.body.copyWith(color: scheme.onSurface),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (trailingText != null) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: WSpace.x2, vertical: WSpace.x1),
+                decoration: BoxDecoration(
+                  border: Border.all(color: scheme.primary),
+                  borderRadius: BorderRadius.circular(WRadius.pill),
+                ),
+                child: Text(
+                  trailingText!,
+                  style: WType.caption.copyWith(color: scheme.primary),
+                ),
+              ),
+              const SizedBox(width: WSpace.x2),
+            ],
+            Icon(Icons.chevron_right, size: WSpace.x5, color: scheme.outline),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,115 @@
+# Wander · 环球漫游手册（Flutter 期末大作业）
+
+一款离线优先的城市旅行手账 App：装进手机就能翻城市包、看点位、查短语、换算汇率与时区，全程不依赖后端与登录。本仓库为移动开发课程期末大作业，原型先行、再落地为可运行的 Flutter 工程。
+
+## 一、项目简介
+
+- **定位**：单人可完成的离线旅行手册，面向出国前的准备与途中查阅。
+- **范围**：1 个城市包；无真实地图瓦片、无后端、无登录；保留离线浏览、收藏、三语切换、翻译与工具换算的完整界面与本地状态。
+- **界面**：375×812 手机画布，Material 3 设计令牌，浅色 / 深色双主题，中 / 英 / 韩三语。
+- **入口**：首屏为开发索引页（`/index`），可一屏屏点检 12 个页面；交付时把 `lib/app.dart` 里的 `initialRoute` 改回 `OnboardingPage.route` 即可从引导页进入。
+
+## 二、技术栈
+
+| 项 | 说明 |
+| --- | --- |
+| 框架 | Flutter（stable），Dart，Material 3 |
+| 状态管理 | 自带 `InheritedWidget`（`WScope`）下发语言 / 主题，未引入额外状态管理库 |
+| 国际化 | `core/i18n.dart` 内置中 / 英 / 韩三语词典，页面统一 `context.tr(key)` 取文案 |
+| 主题 | `core/theme.dart` 浅 / 深两套 `ColorScheme`；颜色 / 间距 / 圆角 / 字级全部取自 `core/tokens.dart` |
+| 测试 | `flutter_test` 组件测试 + golden 快照（`test/goldens/`）人工目检 |
+| 第三方依赖 | 仅 `cupertino_icons`；网络相关能力（汇率 / 天气 / 翻译 / 城市包）以 TODO 预留，未发请求 |
+
+## 三、功能清单（12 屏）
+
+| 路由 | 页面 | 文件 |
+| --- | --- | --- |
+| `/p1` | 引导页 | `lib/features/onboarding/onboarding_page.dart` |
+| `/p2` | 首页 · 城市卡列表 | `lib/features/home/home_page.dart` |
+| `/p3` | 城市详情 | `lib/features/city/city_detail_page.dart` |
+| `/p4` | 地图 · 格纹示意 + 抽屉 | `lib/features/map/map_page.dart` |
+| `/p5` | 点位详情 | `lib/features/spot/spot_detail_page.dart` |
+| `/p6` | 短语卡 · 分组 / 语速 | `lib/features/phrase/phrase_card_page.dart` |
+| `/p7` | 工具中心 | `lib/features/tools/tools_page.dart` |
+| `/p8` | 汇率换算 · 本地键盘 | `lib/features/currency/currency_page.dart` |
+| `/p9` | 时区 · 多城对照 + 滑块 | `lib/features/timezone/timezone_page.dart` |
+| `/p10` | 翻译 · 本地预置译文 | `lib/features/translate/translate_page.dart` |
+| `/p11` | 我的 · 资料 / 统计 / 菜单 | `lib/features/profile/profile_page.dart` |
+| `/p12` | 设置与关于 | `lib/features/settings/settings_page.dart` |
+
+已实现的能力：三语切换、深浅主题切换、本地收藏 / 短语 / 统计占位数据、底部导航四项（首页 / 城市 / 工具 / 我的）、列表与详情跳转闭环。
+
+## 四、目录结构
+
+```
+wander/
+├── lib/
+│   ├── main.dart                  # 入口
+│   ├── app.dart                   # 路由表 + 主题 + 语言下发
+│   ├── core/
+│   │   ├── tokens.dart            # 设计令牌（颜色 / 间距 / 圆角 / 字级 / 尺寸）
+│   │   ├── theme.dart             # 浅 / 深两套 ColorScheme
+│   │   ├── app_state.dart         # AppSettings + WScope + context.tr 扩展
+│   │   └── i18n.dart              # 中 / 英 / 韩三语词典
+│   ├── ui/
+│   │   ├── w_bottom_nav.dart      # 公共底部导航
+│   │   └── w_device_frame.dart    # 桌面 / 宽屏下的手机画框
+│   ├── features/                  # 12 屏 + 开发索引页
+│   └── ...
+├── test/
+│   ├── widget_test.dart           # 三语言 × 字号 + golden 快照用例
+│   ├── app_render_test.dart       # 整机桌面尺寸渲染
+│   └── goldens/                   # 快照目检图
+├── tool/                          # i18n 抽取 / 屏幕占位生成脚本
+└── pubspec.yaml
+```
+
+仓库根目录另有原型与文档：
+
+```
+prototype/wander.html      # 12 屏 HTML 原型（三语词典内嵌）
+prototype/tokens.md        # 令牌与 Flutter 映射表
+Wander-开发方案-必做精简版.html
+Wander-原型规范.md
+```
+
+## 五、运行与测试
+
+环境要求：Flutter stable（Dart SDK ^3.13.3），已配置 Android SDK / Chrome 或 Windows 桌面运行端。
+
+```bash
+# 拉取依赖
+flutter pub get
+
+# 运行（可选 -d chrome / -d windows / -d <android 设备>）
+flutter run
+
+# 跑全部组件测试与快照
+flutter test
+
+# 更新 golden 快照（布局改动后）
+flutter test --update-goldens
+```
+
+> 说明：`flutter analyze` 在当前中文路径下可能触发 analysis server 的编码异常；编译与布局以 `flutter test` 和 `flutter build web` 为准。Web 端若白屏，多为 CanvasKit CDN 拉取失败，可加 `--no-web-resources-cdn` 或改跑桌面端。
+
+## 六、屏幕预览
+
+交付截图待补充（当前无连接真机 / 模拟器）。可先在开发索引页逐屏查看，或运行后按 `/p1` ~ `/p12` 路由截图。
+
+## 七、设计规范与已知限制
+
+**规范约束**（见 `.trae/rules/project.md`）：
+
+- 颜色 / 间距 / 圆角 / 字级只取 `tokens.dart`，页面禁止裸色值与自定义 `ThemeData`。
+- 界面文案一律 `context.tr(key)`，禁止中文硬编码；`Row` 内 `Text` 必须 `Expanded` / `Flexible` + `maxLines: 1` + `ellipsis`。
+- 单页尽量不超过 200 行，超出部分拆到 `widgets/` 子目录。
+
+**联网预留（TODO，未接后端）**：
+
+- 汇率：`https://open.er-api.com/v6/latest/CNY`
+- 天气：`https://api.open-meteo.com/v1/forecast`
+- 翻译：`https://api.mymemory.translated.net/get`
+- 城市包：`https://cdn.jsdelivr.net/gh/<owner>/<repo>@main/packs/index.json`
+
+**已知限制**：无真机 / 模拟器验证，未打出 APK；收藏、统计等为本地占位数据；地图为格纹示意，未接入真实瓦片。

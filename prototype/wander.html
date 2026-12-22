@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wander</title>
+<style>
+:root{
+  --primary:#C0432C;
+  --on-primary:#FFFDF7;
+  --secondary:#2F5D50;
+  --surface:#FFFDF7;
+  --on-surface:#1C1A17;
+  --surface-variant:#F4F1E8;
+  --outline:#C9C3B3;
+  --error:#B3261E;
+
+  --dark-surface:#1E1B18;
+  --dark-on-surface:#EFE9DB;
+  --dark-surface-variant:#161310;
+  --dark-outline:#4A443B;
+  --dark-primary:#E0715C;
+
+  --sp-1:4px;
+  --sp-2:8px;
+  --sp-3:12px;
+  --sp-4:16px;
+  --sp-5:24px;
+  --sp-6:32px;
+
+  --r-1:4px;
+  --r-2:8px;
+  --r-3:12px;
+  --r-4:20px;
+  --r-5:999px;
+
+  --fs-1:24px;
+  --lh-1:32px;
+  --fs-2:22px;
+  --lh-2:30px;
+  --fs-3:16px;
+  --lh-3:24px;
+  --fs-4:14px;
+  --lh-4:20px;
+  --fs-5:12px;
+  --lh-5:16px;
+}
+body.dark{
+  --surface:var(--dark-surface);
+  --surface-variant:var(--dark-surface-variant);
+  --on-surface:var(--dark-on-surface);
+  --outline:var(--dark-outline);
+  --primary:var(--dark-primary);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--surface-variant);
+  color:var(--on-surface);
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:var(--fs-4);
+  line-height:var(--lh-4);
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+.stage{
+  width:375px;height:812px;margin:24px auto;position:relative;overflow:hidden;
+  background:var(--surface);border-radius:var(--r-4);
+}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.statusbar{height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:var(--fs-5);line-height:var(--lh-5)}
+.appbar{height:56px;flex:0 0 56px;display:flex;align-items:center;padding:0 12px;gap:8px}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden}
+.stage[data-nav] .scroll{padding-bottom:114px}
+.bottom-nav{
+  position:absolute;left:0;right:0;bottom:0;height:80px;display:none;
+  background:var(--surface);border-top:1px solid var(--outline);padding-bottom:34px;
+}
+.stage[data-nav] .bottom-nav{display:flex}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--outline);font-size:var(--fs-5);line-height:var(--lh-5)}
+.nav-item.on{color:var(--primary)}
+.nav-item svg{width:24px;height:24px}
+.safe{height:34px;flex:0 0 34px;background:var(--surface)}
+.img{background:var(--surface-variant);display:flex;align-items:center;justify-content:center;color:var(--outline);font-size:var(--fs-5)}
+.card{background:var(--surface);border:1px solid var(--outline);border-radius:var(--r-3)}
+.btn{height:40px;padding:0 16px;border-radius:var(--r-5);display:inline-flex;align-items:center;justify-content:center;font-size:var(--fs-4);line-height:var(--lh-4);white-space:nowrap}
+.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-ghost{border:1px solid var(--outline);color:var(--on-surface)}
+.chip{height:24px;padding:0 12px;border-radius:var(--r-5);border:1px solid var(--outline);display:inline-flex;align-items:center;justify-content:center;font-size:var(--fs-5);line-height:var(--lh-5);color:var(--on-surface);background:var(--surface);white-space:nowrap}
+.chip.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.row{display:flex;align-items:center}
+.list-item{height:72px}
+.divider{height:1px;background:var(--outline)}
+.appbar .title{font-size:var(--fs-3);line-height:var(--lh-3);font-weight:700}
+.appbar .spacer{flex:1}
+.icon-btn{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--on-surface)}
+.icon-btn svg{width:24px;height:24px}
+.state-bar{flex:0 0 auto;display:flex;gap:8px;padding:8px 20px 0}
+.state-bar button{flex:1;height:32px;border:1px solid var(--outline);border-radius:var(--r-5);font-size:var(--fs-5);color:var(--outline);background:var(--surface)}
+.state-bar button.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.screen[data-state] .state-content{display:none!important}
+.state-view{display:none;padding:32px 20px;text-align:center}
+.screen[data-state="empty"] .state-empty,
+.screen[data-state="loading"] .state-loading,
+.screen[data-state="error"] .state-error{display:block}
+.state-loading{text-align:left}
+.skel{height:14px;border-radius:var(--r-1);background:var(--surface-variant);margin-bottom:12px}
+.skel:nth-child(2){width:70%}.skel:nth-child(3){width:50%}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <!-- PAGE:P1:START -->
+  <!-- P1 引导 → lib/features/onboarding/onboarding_page.dart -->
+  <section class="screen" data-route="p1">
+    <div class="statusbar"><span>9:41</span><span>● ▮▮</span></div>
+    <div class="scroll" style="padding:0 20px 32px;display:flex;flex-direction:column">
+      <div class="row" style="justify-content:flex-end;height:40px">
+        <a class="chip" href="#/p2" data-t="skip"></a>
+      </div>
+      <div class="img" style="height:300px;border-radius:var(--r-3)" data-t="img"></div>
+      <div style="margin-top:32px">
+        <div style="font-size:var(--fs-2);line-height:var(--lh-2);font-weight:700" data-t="onb_title1"></div>
+        <div style="font-size:var(--fs-2);line-height:var(--lh-2);font-weight:700;margin-top:4px" data-t="onb_title2"></div>
+        <div style="font-size:var(--fs-4);line-height:var(--lh-4);color:var(--outline);margin-top:12px" data-t="onb_desc1"></div>
+        <div style="font-size:var(--fs-4);line-height:var(--lh-4);color:var(--outline)" data-t="onb_desc2"></div>
+      </div>
+      <div class="row" style="gap:8px;justify-content:center;margin-top:24px">
+        <span style="width:24px;height:4px;border-radius:var(--r-5);background:var(--primary)"></span>
+        <span style="width:8px;height:4px;border-radius:var(--r-5);background:var(--outline)"></span>
+        <span style="width:8px;height:4px;border-radius:var(--r-5);background:var(--outline)"></span>
+      </div>
+      <div class="row" style="gap:8px;justify-content:center;margin-top:24px">
+        <button class="chip" data-lang="zh" onclick="setLang('zh')" data-t="lang_zh"></button>
+        <button class="chip" data-lang="en" onclick="setLang('en')" data-t="lang_en"></button>
+      </div>
+      <div style="flex:1"></div>
+      <button class="btn btn-primary" style="width:100%" onclick="go('p2')" data-t="start"></button>
+      <div style="text-align:center;margin-top:12px;font-size:var(--fs-5);line-height:var(--lh-5);color:var(--outline)" data-t="no_login"></div>
+    </div>
+  </section>
+  <!-- PAGE:P1:END -->
+  <!-- PAGE:P2:START -->
+  <!-- P2 首页 → lib/features/home/home_page.dart -->
+  <section class="screen" data-route="p2">
+    <div class="statusbar"><span>9:41</span><span>● ▮▮</span></div>
+    <div class="appbar">
+      <span class="title" data-t="explore"></span>
+      <span class="spacer"></span>
+      <span class="icon-btn"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+    </div>
+    <div class="state-bar">
+      <button data-state="" onclick="setState('')" data-t="st_default"></button>
+      <button data-state="empty" onclick="setState('empty')" data-t="st_empty"></button>
+      <button data-state="loading" onclick="setState('loading')" data-t="st_loading"></button>
+      <button data-state="error" onclick="setState('error')" data-t="st_error"></button>
+    </div>
+    <div class="scroll"><div class="state-content" style="padding:0 20px 24px">
+      <div class="card row" style="height:56px;padding:0 16px;gap:8px;background:var(--surface-variant);border-color:transparent">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--outline)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span style="font-size:var(--fs-4);color:var(--outline)" data-t="search_hint"></span>
+      </div>
+      <a href="#/p3" class="card" style="display:block;height:96px;margin-top:16px;position:relative;overflow:hidden;background:var(--surface-variant)">
+        <span class="chip" style="position:absolute;top:12px;right:12px;background:var(--surface)" data-t="offline_42mb"></span>
+        <div style="position:absolute;left:16px;bottom:36px;font-size:var(--fs-2);line-height:var(--lh-2);font-weight:700" data-t="my_city"></div>
+        <div style="position:absolute;left:16px;right:16px;bottom:12px;font-size:var(--fs-5);line-height:var(--lh-5);color:var(--outline)" data-t="weather"></div>
+      </a>
+      <div class="row" style="justify-content:space-between;margin-top:24px">
+        <span style="font-size:var(--fs-4);font-weight:700" data-t="city_packs"></span>
+        <span style="font-size:var(--fs-5);color:var(--outline)" data-t="pack_more"></span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+        <a href="#/p3" class="card" style="display:block;overflow:hidden">
+          <div class="img" style="height:72px" data-t="img"></div>
+          <div style="padding:8px 12px"><div style="font-size:var(--fs-4);font-weight:700" data-t="city_kyoto"></div><div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="lang_jp"></div></div>
+        </a>
+        <a href="#/p3" class="card" style="display:block;overflow:hidden">
+          <div class="img" style="height:72px" data-t="img"></div>
+          <div style="padding:8px 12px"><div style="font-size:var(--fs-4);font-weight:700" data-t="city_paris"></div><div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="lang_fr"></div></div>
+        </a>
+        <a class="card" style="grid-column:1 / -1;display:flex;align-items:center;justify-content:center;height:64px;border-style:dashed;color:var(--outline)" data-t="add_city"></a>
+      </div>
+    </div>
+    <div class="state-view state-empty">
+      <div class="img" style="width:96px;height:96px;border-radius:var(--r-3);margin:0 auto" data-t="img"></div>
+      <div style="font-size:var(--fs-4);line-height:var(--lh-4);color:var(--outline);margin-top:16px" data-t="empty_msg"></div>
+      <button class="btn btn-primary" style="margin-top:16px" onclick="setState('')" data-t="state_exit"></button>
+    </div>
+    <div class="state-view state-loading"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    <div class="state-view state-error">
+      <div style="font-size:var(--fs-4);line-height:var(--lh-4);color:var(--error)" data-t="error_msg"></div>
+      <button class="btn btn-ghost" style="margin-top:16px" onclick="setState('loading')" data-t="retry"></button>
+    </div>
+    </div>
+  </section>
+  <!-- PAGE:P2:END -->
+  <!-- PAGE:P3:START -->
+  <!-- P3 城市详情 → lib/features/city/city_page.dart -->
+  <section class="screen" data-route="p3">
+    <div class="statusbar"><span>9:41</span><span>● ▮▮</span></div>
+    <div class="scroll">
+      <div class="img" style="position:relative;height:160px;border-radius:0" data-t="img">
+        <span class="icon-btn" style="position:absolute;top:8px;left:8px;background:var(--surface);border-radius:var(--r-5)" onclick="back()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>
+        <span class="icon-btn" style="position:absolute;top:8px;right:8px;background:var(--surface);border-radius:var(--r-5);color:var(--primary)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6L12 16.8 6.6 19.6l1.2-6L3.3 9.4l6.1-.8z"/></svg></span>
+        <div style="position:absolute;left:20px;bottom:16px">
+          <div style="font-size:var(--fs-1);line-height:var(--lh-1);font-weight:700" data-t="city_name"></div>
+          <div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="city_roma"></div>
+        </div>
+      </div>
+      <div style="padding:0 20px 24px">
+        <div class="row" style="gap:8px;margin-top:16px">
+          <span class="chip" data-t="c_lang"></span><span class="chip" data-t="c_tz"></span><span class="chip" data-t="c_cur"></span><span class="chip" data-t="c_pack"></span>
+        </div>
+        <div class="row" style="gap:8px;margin-top:16px">
+          <a href="#/p4" class="btn btn-ghost" style="flex:1" data-t="quick_map"></a>
+          <a href="#/p6" class="btn btn-ghost" style="flex:1" data-t="quick_phrase"></a>
+          <a href="#/p7" class="btn btn-ghost" style="flex:1" data-t="quick_tools"></a>
+        </div>
+        <div class="row" style="margin-top:16px;border-bottom:1px solid var(--outline)">
+          <div style="flex:1;height:48px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-4);color:var(--primary);border-bottom:2px solid var(--primary)" data-t="tab_all"></div>
+          <div style="flex:1;height:48px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-4);color:var(--outline)" data-t="tab_must"></div>
+          <div style="flex:1;height:48px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-4);color:var(--outline)" data-t="tab_food"></div>
+        </div>
+        <a href="#/p5" class="list-item row" style="gap:12px;border-bottom:1px solid var(--outline)">
+          <div class="img" style="width:48px;height:48px;border-radius:var(--r-2);flex:0 0 48px" data-t="img"></div>
+          <div style="flex:1;min-width:0"><div style="font-size:var(--fs-4);font-weight:700" data-t="spot1"></div><div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="spot1_hours"></div><div class="row" style="gap:8px;margin-top:4px"><span class="chip" data-t="spot1_cat"></span><span class="chip" data-t="tag_free"></span></div></div>
+        </a>
+        <a href="#/p5" class="list-item row" style="gap:12px;border-bottom:1px solid var(--outline)">
+          <div class="img" style="width:48px;height:48px;border-radius:var(--r-2);flex:0 0 48px" data-t="img"></div>
+          <div style="flex:1;min-width:0"><div style="font-size:var(--fs-4);font-weight:700" data-t="spot2"></div><div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="spot2_hours"></div><div class="row" style="gap:8px;margin-top:4px"><span class="chip" data-t="spot2_cat"></span><span class="chip" data-t="tag_must"></span></div></div>
+        </a>
+        <a href="#/p5" class="list-item row" style="gap:12px">
+          <div class="img" style="width:48px;height:48px;border-radius:var(--r-2);flex:0 0 48px" data-t="img"></div>
+          <div style="flex:1;min-width:0"><div style="font-size:var(--fs-4);font-weight:700" data-t="spot3"></div><div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="spot3_hours"></div><div class="row" style="gap:8px;margin-top:4px"><span class="chip" data-t="spot3_cat"></span><span class="chip" data-t="tag_must"></span></div></div>
+        </a>
+      </div>
+    </div>
+  </section>
+  <!-- PAGE:P3:END -->
+  <!-- PAGE:P4:START -->
+  <!-- P4 地图 → lib/features/map/map_page.dart -->
+  <section class="screen" data-route="p4">
+    <div class="statusbar"><span>9:41</span><span>● ▮▮</span></div>
+    <div class="appbar">
+      <span class="icon-btn" onclick="back()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>
+      <span class="title" data-t="map_title"></span>
+      <span class="spacer"></span>
+    </div>
+    <div style="flex:1;position:relative;background:var(--surface-variant);background-image:linear-gradient(var(--outline) 1px,transparent 1px),linear-gradient(90deg,var(--outline) 1px,transparent 1px);background-size:32px 32px">
+      <div style="position:absolute;left:12%;top:16%;width:90px;height:120px;border:1px solid var(--outline);background:var(--surface);transform:rotate(-4deg)"></div>
+      <div style="position:absolute;right:18%;top:28%;width:60px;height:60px;border:1px solid var(--outline);background:var(--surface);border-radius:50%"></div>
+      <span style="position:absolute;left:28%;top:38%;width:18px;height:18px;border-radius:50%;background:var(--primary);border:3px solid var(--on-primary)"></span>
+      <span style="position:absolute;left:62%;top:30%;width:14px;height:14px;border-radius:50%;background:var(--primary);border:2px solid var(--on-primary)"></span>
+      <span style="position:absolute;left:46%;top:58%;width:14px;height:14px;border-radius:50%;background:var(--primary);border:2px solid var(--on-primary)"></span>
+      <span style="position:absolute;right:24%;top:52%;width:14px;height:14px;border-radius:50%;background:var(--primary);border:2px solid var(--on-primary)"></span>
+      <span class="chip" style="position:absolute;left:12px;top:12px;background:var(--surface)" data-t="offline_map"></span>
+      <div style="position:absolute;right:12px;bottom:150px;display:flex;flex-direction:column;gap:4px">
+        <span class="card" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-3)">+</span>
+        <span class="card" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-3)">−</span>
+      </div>
+      <div style="position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:var(--r-4) var(--r-4) 0 0;border-top:1px solid var(--outline);padding:12px 20px 24px">
+        <div style="width:32px;height:4px;border-radius:var(--r-5);background:var(--outline);margin:0 auto 12px"></div>
+        <div class="row" style="gap:12px">
+          <div class="img" style="width:48px;height:48px;border-radius:var(--r-2);flex:0 0 48px" data-t="img"></div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:var(--fs-4);font-weight:700" data-t="drawer_spot"></div>
+            <div class="row" style="gap:8px;margin-top:8px"><span class="chip" data-t="walk"></span><span class="chip" data-t="tag_free"></span></div>
+          </div>
+        </div>
+        <div class="row" style="gap:8px;margin-top:12px">
+          <a href="#/p5" class="btn btn-ghost" style="flex:1" data-t="fav"></a>
+          <button class="btn btn-primary" style="flex:2" data-t="nav"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- PAGE:P4:END -->
+  <!-- PAGE:P5:START -->
+  <!-- P5 点位详情 → lib/features/spot/spot_page.dart -->
+  <section class="screen" data-route="p5">
+    <div class="statusbar"><span>9:41</span><span>● ▮▮</span></div>
+    <div class="scroll">
+      <div class="img" style="position:relative;height:180px;border-radius:0" data-t="img">
+        <span class="icon-btn" style="position:absolute;top:8px;left:8px;background:var(--surface);border-radius:var(--r-5)" onclick="back()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>
+        <span class="icon-btn" style="position:absolute;top:8px;right:8px;background:var(--surface);border-radius:var(--r-5);color:var(--primary)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6L12 16.8 6.6 19.6l1.2-6L3.3 9.4l6.1-.8z"/></svg></span>
+      </div>
+      <div style="padding:0 20px 24px">
+        <div style="font-size:var(--fs-1);line-height:var(--lh-1);font-weight:700" data-t="p5_title"></div>
+        <div style="font-size:var(--fs-5);line-height:var(--lh-5);color:var(--outline);margin-top:4px"><span data-t="p5_local"></span> · <span data-t="p5_roma"></span></div>
+        <div class="row" style="gap:8px;margin-top:12px"><span class="chip" data-t="tag_must"></span><span class="chip" data-t="spot1_cat"></span><span class="chip" data-t="spot1_hours"></span></div>
+        <div style="font-size:var(--fs-4);line-height:var(--lh-4);margin-top:16px" data-t="p5_desc1"></div>
+        <div style="font-size:var(--fs-4);line-height:var(--lh-4);margin-top:8px" data-t="p5_desc2"></div>
+        <div style="font-size:var(--fs-4);line-height:var(--lh-4);margin-top:8px" data-t="p5_desc3"></div>
+        <div style="font-size:var(--fs-4);font-weight:700;margin-top:24px" data-t="howto"></div>
+        <div class="row" style="gap:8px;margin-top:8px">
+          <div class="img" style="width:32px;height:32px;border-radius:var(--r-2);flex:0 0 32px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--secondary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg></div>
+          <div style="flex:1;min-width:0;font-size:var(--fs-4)" data-t="p5_addr"></div>
+          <button class="chip" data-t="copy"></button>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="gap:8px;padding:12px 20px 34px;border-top:1px solid var(--outline);background:var(--surface)">
+      <button class="btn btn-ghost" style="flex:0 0 48px;padding:0"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6L12 16.8 6.6 19.6l1.2-6L3.3 9.4l6.1-.8z"/></svg></button>
+      <button class="btn btn-ghost" style="flex:1" data-t="add_trip"></button>
+      <button class="btn btn-primary" style="flex:1" data-t="nav"></button>
+    </div>
+  </section>
+  <!-- PAGE:P5:END -->
+  <!-- PAGE:P6:START -->
+  <!-- P6 短语卡 → lib/features/phrase/phrase_page.dart -->
+  <section class="screen" data-route="p6">
+    <div class="statusbar"><span>9:41</span><span>● ▮▮</span></div>
+    <div class="appbar">
+      <span class="icon-btn" onclick="back()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>
+      <span class="title" data-t="p6_title"></span>
+      <span class="spacer"></span>
+      <span class="icon-btn"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+    </div>
+    <div class="state-bar">
+      <button data-state="" onclick="setState('')" data-t="st_default"></button>
+      <button data-state="empty" onclick="setState('empty')" data-t="st_empty"></button>
+      <button data-state="loading" onclick="setState('loading')" data-t="st_loading"></button>
+      <button data-state="error" onclick="setState('error')" data-t="st_error"></button>
+    </div>
+    <div class="scroll"><div class="state-content" style="padding:0 20px 12px">
+      <div class="row" style="gap:8px;flex-wrap:nowrap">
+        <span class="chip on" data-t="g_food"></span><span class="chip" data-t="g_ask"></span><span class="chip" data-t="g_emergency"></span><span class="chip" data-t="g_stay"></span>
+      </div>
+      <div style="margin-top:12px">
+        <div class="list-item row" style="gap:12px;border-bottom:1px solid var(--outline)">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:var(--fs-3);line-height:var(--lh-3);font-weight:700" data-t="ph1_local"></div>
+            <div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="ph1_roma"></div>
+            <div style="font-size:var(--fs-5);margin-top:4px" data-t="ph1_zh"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--primary)">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6L12 16.8 6.6 19.6l1.2-6L3.3 9.4l6.1-.8z"/></svg>
+          </div>
+        </div>
+        <div class="list-item row" style="gap:12px;border-bottom:1px solid var(--outline)">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:var(--fs-3);line-height:var(--lh-3);font-weight:700" data-t="ph2_local"></div>
+            <div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="ph2_roma"></div>
+            <div style="font-size:var(--fs-5);margin-top:4px" data-t="ph2_zh"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--primary)">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6L12 16.8 6.6 19.6l1.2-6L3.3 9.4l6.1-.8z"/></svg>
+          </div>
+        </div>
+        <div class="list-item row" style="gap:12px">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:var(--fs-3);line-height:var(--lh-3);font-weight:700" data-t="ph3_local"></div>
+            <div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="ph3_roma"></div>
+            <div style="font-size:var(--fs-5);margin-top:4px" data-t="ph3_zh"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--primary)">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6L12 16.8 6.6 19.6l1.2-6L3.3 9.4l6.1-.8z"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="state-view state-empty">
+      <div class="img" style="width:96px;height:96px;border-radius:var(--r-3);margin:0 auto" data-t="img"></div>
+      <div style="font-size:var(--fs-4);line-height:var(--lh-4);color:var(--outline);margin-top:16px" data-t="empty_msg"></div>
+      <button class="btn btn-primary" style="margin-top:16px" onclick="setState('')" data-t="state_exit"></button>
+    </div>
+    <div class="state-view state-loading"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    <div class="state-view state-error">
+      <div style="font-size:var(--fs-4);line-height:var(--lh-4);color:var(--error)" data-t="error_msg"></div>
+      <button class="btn btn-ghost" style="margin-top:16px" onclick="setState('loading')" data-t="retry"></button>
+    </div>
+    </div>
+    <div class="row state-content" style="gap:8px;padding:12px 20px 34px;border-top:1px solid var(--outline);background:var(--surface)">
+      <span style="font-size:var(--fs-5);color:var(--outline)" data-t="speed"></span>
+      <span class="chip" data-t="sp_slow"></span><span class="chip on" data-t="sp_normal"></span><span class="chip" data-t="sp_fast"></span>
+    </div>
+  </section>
+  <!-- PAGE:P6:END -->
+  <!-- PAGE:P7:START -->
+  <!-- P7 工具中心 → lib/features/tools/tools_page.dart -->
+  <section class="screen" data-route="p7">
+    <div class="statusbar"><span>9:41</span><span>● ▮▮</span></div>
+    <div class="appbar">
+      <span class="title" data-t="p7_title"></span>
+      <span class="spacer"></span>
+      <span class="chip" data-t="city_name"></span>
+    </div>
+    <div class="scroll" style="padding:0 20px 24px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <a href="#/p8" class="card" style="aspect-ratio:1;padding:16px;display:flex;flex-direction:column;justify-content:space-between">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--outline)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/></svg>
+          <div><div style="font-size:var(--fs-4);font-weight:700" data-t="tool1"></div><div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="tool1_sub"></div></div>
+        </a>
+        <a href="#/p9" class="card" style="aspect-ratio:1;padding:16px;display:flex;flex-direction:column;justify-content:space-between">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--outline)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <div><div style="font-size:var(--fs-4);font-weight:700" data-t="tool2"></div><div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="tool2_sub"></div></div>
+        </a>
+        <a href="#/p10" class="card" style="aspect-ratio:1;padding:16px;display:flex;flex-direction:column;justify-content:space-between">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--outline)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8"/><path d="M8 5v6"/><path d="M5 11c0 3 3 5 6 5"/><path d="m13 19 4-9 4 9"/><path d="M14.5 16h5"/></svg>
+          <div><div style="font-size:var(--fs-4);font-weight:700" data-t="tool3"></div><div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="tool3_sub"></div></div>
+        </a>
+        <a class="card" style="aspect-ratio:1;padding:16px;display:flex;flex-direction:column;justify-content:space-between">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--outline)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="M7 11l2 2M10 8l2 2M13 5l2 2"/></svg>
+          <div><div style="font-size:var(--fs-4);font-weight:700" data-t="tool4"></div><div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="tool4_sub"></div></div>
+        </a>
+      </div>
+      <div style="font-size:var(--fs-4);font-weight:700;margin-top:24px" data-t="recent"></div>
+      <div class="row" style="gap:8px;margin-top:12px"><span class="chip" data-t="rec1"></span><span class="chip" data-t="rec2"></span></div>
+    </div>
+  </section>
+  <!-- PAGE:P7:END -->
+  <!-- PAGE:P8:START -->
+  <!-- P8 汇率 → lib/features/tools/exchange/exchange_page.dart -->
+  <section class="screen" data-route="p8">
+    <div class="statusbar"><span>9:41</span><span>● ▮▮</span></div>
+    <div class="appbar">
+      <span class="icon-btn" onclick="back()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>
+      <span class="title" data-t="p8_title"></span>
+      <span class="spacer"></span>
+      <span class="icon-btn"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg></span>
+    </div>
+    <div class="scroll" style="padding:0 20px 24px">
+      <div class="card" style="padding:16px">
+        <div class="row" style="justify-content:space-between"><span style="font-size:var(--fs-5);color:var(--outline)" data-t="from"></span><span class="chip" data-t="cur_cny"></span></div>
+        <div style="font-size:var(--fs-2);line-height:var(--lh-2);font-weight:700;margin-top:12px" data-t="amt_src"></div>
+      </div>
+      <div class="row" style="justify-content:center;margin:8px 0"><span class="icon-btn" style="color:var(--primary)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m6 11 6-6 6 6"/></svg></span></div>
+      <div class="card" style="padding:16px">
+        <div class="row" style="justify-content:space-between"><span style="font-size:var(--fs-5);color:var(--outline)" data-t="to"></span><span class="chip" data-t="cur_jpy"></span></div>
+        <div style="font-size:var(--fs-2);line-height:var(--lh-2);font-weight:700;margin-top:12px;color:var(--secondary)" data-t="amt_dst"></div>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:12px"><span style="font-size:var(--fs-5);color:var(--outline)" data-t="rate_line"></span><span style="font-size:var(--fs-5);color:var(--outline)"><span data-t="updated"></span> <span data-t="updated_val"></span></span></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px">
+        <span class="card" style="height:48px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-3)">7</span>
+        <span class="card" style="height:48px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-3)">8</span>
+        <span class="card" style="height:48px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-3)">9</span>
+        <span class="card" style="height:48px;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H8l-5 7 5 7h13"/><path d="m16 9-5 6"/></svg></span>
+        <span class="card" style="height:48px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-3)">4</span>
+        <span class="card" style="height:48px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-3)">5</span>
+        <span class="card" style="height:48px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-3)">6</span>
+        <span class="card" style="height:48px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-3)" data-t="k_clear"></span>
+        <span class="card" style="height:48px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-3)">1</span>
+        <span class="card" style="height:48px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-3)">2</span>
+        <span class="card" style="height:48px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-3)">3</span>
+        <button class="btn btn-primary" style="height:48px;padding:0" data-t="k_eq"></button>
+        <span class="card" style="grid-column:span 2;height:48px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-3)">0</span>
+        <span class="card" style="height:48px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-3)" data-t="k_dot"></span>
+        <span class="card" style="height:48px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-3)" data-t="k_00"></span>
+      </div>
+    </div>
+  </section>
+  <!-- PAGE:P8:END -->
+  <!-- PAGE:P9:START -->
+  <!-- P9 时区 → lib/features/tools/timezone/timezone_page.dart -->
+  <section class="screen" data-route="p9">
+    <div class="statusbar"><span>9:41</span><span>● ▮▮</span></div>
+    <div class="appbar">
+      <span class="icon-btn" onclick="back()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>
+      <span class="title" data-t="p9_title"></span>
+      <span class="spacer"></span>
+      <span class="icon-btn"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
+    </div>
+    <div class="scroll" style="padding:0 20px 24px">
+      <div class="card" style="padding:24px;text-align:center">
+        <div class="row" style="justify-content:center;gap:8px"><span class="chip" data-t="city_home"></span><span style="font-size:var(--fs-5);color:var(--outline)" data-t="now"></span></div>
+        <div style="font-size:var(--fs-1);line-height:var(--lh-1);font-weight:700;margin-top:12px" data-t="main_time"></div>
+        <div style="font-size:var(--fs-5);line-height:var(--lh-5);color:var(--outline);margin-top:4px" data-t="main_date"></div>
+      </div>
+      <div class="card" style="margin-top:16px;overflow:hidden">
+        <div class="list-item row" style="padding:0 16px;gap:12px;border-bottom:1px solid var(--outline)">
+          <div style="flex:1;min-width:0"><div style="font-size:var(--fs-4);font-weight:700" data-t="tz_city1"></div><div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="tz_day"></div></div>
+          <div style="font-size:var(--fs-4);font-weight:700" data-t="tz_time1"></div>
+          <span class="chip" style="color:var(--primary);border-color:var(--primary)" data-t="tz_diff1"></span>
+        </div>
+        <div class="list-item row" style="padding:0 16px;gap:12px;border-bottom:1px solid var(--outline)">
+          <div style="flex:1;min-width:0"><div style="font-size:var(--fs-4);font-weight:700" data-t="tz_city2"></div><div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="tz_dawn"></div></div>
+          <div style="font-size:var(--fs-4);font-weight:700" data-t="tz_time2"></div>
+          <span class="chip" data-t="tz_diff2"></span>
+        </div>
+        <div class="list-item row" style="padding:0 16px;gap:12px">
+          <div style="flex:1;min-width:0"><div style="font-size:var(--fs-4);font-weight:700" data-t="tz_city3"></div><div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="tz_night"></div></div>
+          <div style="font-size:var(--fs-4);font-weight:700" data-t="tz_time3"></div>
+          <span class="chip" data-t="tz_diff3"></span>
+        </div>
+      </div>
+      <div style="margin-top:24px">
+        <div style="position:relative;height:24px">
+          <div style="position:absolute;top:11px;left:0;right:0;height:2px;background:var(--outline)"></div>
+          <div style="position:absolute;top:5px;left:50%;width:14px;height:14px;border-radius:50%;background:var(--primary);border:3px solid var(--on-primary);transform:translateX(-50%)"></div>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-top:8px"><span style="font-size:var(--fs-5);color:var(--outline)" data-t="drag_range"></span><span style="font-size:var(--fs-5);color:var(--outline)" data-t="drag_hint"></span></div>
+      </div>
+    </div>
+  </section>
+  <!-- PAGE:P9:END -->
+  <!-- PAGE:P10:START -->
+  <!-- P10 翻译 → lib/features/tools/translate/translate_page.dart -->
+  <section class="screen" data-route="p10">
+    <div class="statusbar"><span>9:41</span><span>● ▮▮</span></div>
+    <div class="appbar">
+      <span class="icon-btn" onclick="back()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>
+      <span class="title" data-t="p10_title"></span>
+      <span class="spacer"></span>
+    </div>
+    <div class="scroll" style="padding:0 20px 24px">
+      <div class="row" style="justify-content:center;gap:12px">
+        <button class="chip on" data-lang="zh" onclick="setLang('zh')" data-t="lang_zh"></button>
+        <button class="chip" data-lang="en" onclick="setLang('en')" data-t="lang_en"></button>
+        <button class="chip" data-lang="ko" onclick="setLang('ko')" data-t="lang_ko"></button>
+      </div>
+      <div class="card" style="margin-top:16px;min-height:112px;padding:16px;position:relative">
+        <div style="font-size:var(--fs-4);line-height:var(--lh-4);color:var(--outline)" data-t="input_hint"></div>
+        <div style="position:absolute;right:16px;bottom:12px;font-size:var(--fs-5);color:var(--outline)" data-t="char_count"></div>
+      </div>
+      <div class="card" style="margin-top:16px;padding:16px">
+        <div class="row" style="align-items:flex-start;gap:8px">
+          <div style="flex:1;font-size:var(--fs-3);line-height:var(--lh-3)" data-t="tr_result"></div>
+          <span class="chip" data-t="result_online"></span>
+        </div>
+        <div class="divider" style="margin:12px 0"></div>
+        <div class="row" style="justify-content:space-around">
+          <span class="icon-btn" style="color:var(--outline)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
+          <span class="icon-btn" style="color:var(--outline)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></span>
+          <span class="icon-btn" style="color:var(--primary)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6L12 16.8 6.6 19.6l1.2-6L3.3 9.4l6.1-.8z"/></svg></span>
+        </div>
+      </div>
+      <div style="font-size:var(--fs-4);font-weight:700;margin-top:24px" data-t="quick"></div>
+      <div class="row" style="gap:8px;margin-top:12px"><span class="chip" data-t="s1"></span><span class="chip" data-t="s2"></span><span class="chip" data-t="s3"></span></div>
+    </div>
+  </section>
+  <!-- PAGE:P10:END -->
+  <!-- PAGE:P11:START -->
+  <!-- P11 我的 → lib/features/profile/profile_page.dart -->
+  <section class="screen" data-route="p11">
+    <div class="statusbar"><span>9:41</span><span>● ▮▮</span></div>
+    <div class="appbar"><span class="title" data-t="me"></span><span class="spacer"></span></div>
+    <div class="scroll" style="padding:0 20px 24px">
+      <div class="card row" style="gap:16px;padding:16px">
+        <div class="img" style="width:64px;height:64px;border-radius:50%;flex:0 0 64px;color:var(--outline)"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+        <div><div style="font-size:var(--fs-2);line-height:var(--lh-2);font-weight:700" data-t="p11_name"></div><div style="font-size:var(--fs-5);line-height:var(--lh-5);color:var(--outline);margin-top:4px" data-t="profile_sub"></div></div>
+      </div>
+      <div class="card row" style="margin-top:16px;padding:16px 0">
+        <div style="flex:1;text-align:center"><div style="font-size:var(--fs-2);font-weight:700">3</div><div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="stat_cities"></div></div>
+        <div class="divider" style="width:1px;height:32px"></div>
+        <div style="flex:1;text-align:center"><div style="font-size:var(--fs-2);font-weight:700">12</div><div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="stat_fav"></div></div>
+        <div class="divider" style="width:1px;height:32px"></div>
+        <div style="flex:1;text-align:center"><div style="font-size:var(--fs-2);font-weight:700">48</div><div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="stat_phrase"></div></div>
+        <div class="divider" style="width:1px;height:32px"></div>
+        <div style="flex:1;text-align:center"><div style="font-size:var(--fs-2);font-weight:700">2</div><div style="font-size:var(--fs-5);color:var(--outline);margin-top:4px" data-t="stat_trip"></div></div>
+      </div>
+      <div class="state-bar" style="margin-top:16px">
+        <button data-theme="light" onclick="setTheme('light')" data-t="theme_light"></button>
+        <button data-theme="dark" onclick="setTheme('dark')" data-t="theme_dark"></button>
+      </div>
+      <div class="card" style="margin-top:16px;overflow:hidden">
+        <a class="list-item row" style="padding:0 16px;gap:12px;border-bottom:1px solid var(--outline)">
+          <span class="icon-btn" style="color:var(--outline)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6L12 16.8 6.6 19.6l1.2-6L3.3 9.4l6.1-.8z"/></svg></span>
+          <span style="flex:1;font-size:var(--fs-4)" data-t="my_fav"></span><span class="chip" style="color:var(--primary);border-color:var(--primary)">12</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--outline)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#/p12" class="list-item row" style="padding:0 16px;gap:12px;border-bottom:1px solid var(--outline)">
+          <span class="icon-btn" style="color:var(--outline)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M12 19v2M5 12H3M21 12h-2"/><circle cx="12" cy="12" r="4"/></svg></span>
+          <span style="flex:1;font-size:var(--fs-4)" data-t="offline_packs"></span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--outline)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#/p12" class="list-item row" style="padding:0 16px;gap:12px">
+          <span class="icon-btn" style="color:var(--outline)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span>
+          <span style="flex:1;font-size:var(--fs-4)" data-t="settings"></span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--outline)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+      <div style="text-align:center;font-size:var(--fs-5);color:var(--outline);margin-top:24px">v<span data-t="version_val"></span></div>
+    </div>
+  </section>
+  <!-- PAGE:P11:END -->
+  <!-- PAGE:P12:START -->
+  <!-- P12 设置与关于 → lib/features/settings/settings_page.dart -->
+  <section class="screen" data-route="p12">
+    <div class="statusbar"><span>9:41</span><span>● ▮▮</span></div>
+    <div class="appbar">
+      <span class="icon-btn" onclick="back()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>
+      <span class="title" data-t="settings"></span>
+      <span class="spacer"></span>
+    </div>
+    <div class="scroll" style="padding:0 20px 24px">
+      <div style="font-size:var(--fs-5);color:var(--outline);padding:0 4px;margin-bottom:8px" data-t="group_general"></div>
+      <div class="card" style="overflow:hidden">
+        <div class="list-item row" style="padding:0 16px;gap:12px;border-bottom:1px solid var(--outline)"><span style="flex:1;font-size:var(--fs-4)" data-t="s_lang"></span><span style="font-size:var(--fs-4);color:var(--outline)" data-t="s_lang_val"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--outline)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+        <div class="list-item row" style="padding:0 16px;gap:12px;border-bottom:1px solid var(--outline)"><span style="flex:1;font-size:var(--fs-4)" data-t="s_theme"></span><span style="font-size:var(--fs-4);color:var(--outline)" data-t="s_theme_val"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--outline)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+        <div class="list-item row" style="padding:0 16px;gap:12px"><span style="flex:1;font-size:var(--fs-4)" data-t="s_pack"></span><span style="font-size:var(--fs-4);color:var(--outline)" data-t="s_pack_val"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--outline)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+      </div>
+      <div style="font-size:var(--fs-5);color:var(--outline);padding:0 4px;margin:24px 0 8px" data-t="group_about"></div>
+      <div class="card" style="overflow:hidden">
+        <div class="list-item row" style="padding:0 16px;gap:12px;border-bottom:1px solid var(--outline)"><span style="flex:1;font-size:var(--fs-4)" data-t="a_version"></span><span style="font-size:var(--fs-4);color:var(--outline)"><span data-t="version_val"></span></span></div>
+        <a class="list-item row" style="padding:0 16px;gap:12px;border-bottom:1px solid var(--outline)"><span style="flex:1;font-size:var(--fs-4)" data-t="a_license"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--outline)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
+        <a class="list-item row" style="padding:0 16px;gap:12px;border-bottom:1px solid var(--outline)"><span style="flex:1;font-size:var(--fs-4)" data-t="a_terms"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--outline)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
+        <a class="list-item row" style="padding:0 16px;gap:12px"><span style="flex:1;font-size:var(--fs-4)" data-t="a_privacy"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--outline)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+  <!-- PAGE:P12:END -->
+  <nav class="bottom-nav" id="bottomNav"></nav>
+</div>
+<script>
+const DICT = {
+  zh:{
+    explore:"探索",city:"城市",tools:"工具",me:"我的",
+    search:"搜索",offline:"离线",fav:"收藏",start:"开始使用",skip:"跳过",
+    back:"返回",map:"地图",phrase:"短语",settings:"设置",about:"关于",
+    loading:"加载中",empty:"暂无内容",error:"加载失败",retry:"重试",
+    st_default:"默认",st_empty:"空",st_loading:"加载",st_error:"错误",
+    empty_msg:"还没有内容，去添加第一个吧",error_msg:"加载失败，请稍后重试",state_exit:"去添加",
+    copy:"复制",speak:"朗读",rate:"汇率",updated:"更新于",
+    p1:"引导",p2:"首页",p3:"城市详情",p4:"地图",p5:"点位详情",p6:"短语卡",
+    p7:"工具中心",p8:"汇率",p9:"时区",p10:"翻译",p11:"我的",p12:"设置与关于",
+    img:"图片",onb_title1:"没网，也走得下去",onb_title2:"Wander 环球漫游手册",
+    onb_desc1:"离线优先的城市旅行手账",onb_desc2:"全程不依赖网络，装进手机就出发",
+    lang_zh:"中文",lang_en:"English",lang_ko:"한국어",no_login:"无需登录，数据只存本机",
+    search_hint:"搜索城市、点位、短语",my_city:"东京",offline_42mb:"离线 42MB",
+    city_packs:"城市包",pack_more:"3 个 · 管理",add_city:"＋城市",weather:"18°C 晴",
+    city_kyoto:"京都",city_paris:"巴黎",lang_jp:"日 · JPY",lang_fr:"法 · EUR",
+    city_name:"东京",city_roma:"とうきょう",c_lang:"日本語",c_tz:"UTC+9",c_cur:"JPY",c_pack:"42MB",
+    quick_map:"地图",quick_phrase:"短语",quick_tools:"工具",
+    tab_all:"全部",tab_must:"必去",tab_food:"美食",
+    spot1:"浅草寺",spot1_cat:"寺庙",spot1_hours:"06:00–17:00",
+    spot2:"筑地市场",spot2_cat:"市集",spot2_hours:"05:00–14:00",
+    spot3:"涩谷十字路口",spot3_cat:"地标",spot3_hours:"全天",
+    tag_free:"免费",tag_must:"必去",map_title:"地图",offline_map:"离线手绘图",
+    drawer_spot:"浅草寺",walk:"步行 9 分",nav:"导航过去",
+    p5_title:"浅草寺",p5_local:"せんそうじ",p5_roma:"Sensō-ji",
+    p5_desc1:"东京最古老的寺院，供奉观音。",p5_desc2:"穿过雷门与仲见世商店街即可到达。",p5_desc3:"清晨人少，适合慢慢参观。",
+    howto:"怎么去",p5_addr:"2-3-1 Asakusa, Taito City",add_trip:"加入行程",
+    p6_title:"短语卡",g_food:"点餐",g_ask:"问路",g_emergency:"急诊",g_stay:"住宿",
+    ph1_local:"これをください",ph1_roma:"kore o kudasai",ph1_zh:"请给我这个",
+    ph2_local:"お会計お願いします",ph2_roma:"okaikei onegai shimasu",ph2_zh:"请结账",
+    ph3_local:"アレルギーがあります",ph3_roma:"arerugī ga arimasu",ph3_zh:"我有过敏",
+    speed:"语速",sp_slow:"0.7×",sp_normal:"1.0×",sp_fast:"1.3×",
+    p7_title:"工具中心",tool1:"汇率",tool1_sub:"CNY · JPY",tool2:"时区",tool2_sub:"+1h",
+    tool3:"翻译",tool3_sub:"中 → 英",tool4:"单位",tool4_sub:"km → mi",
+    recent:"最近使用",rec1:"汇率 · 12:40",rec2:"时区 · 昨天",
+    p8_title:"汇率换算",from:"从",to:"到",cur_cny:"CNY 人民币",cur_jpy:"JPY 日元",
+    amt_src:"1,280",amt_dst:"27,420",rate_line:"1 CNY = 21.42 JPY",updated_val:"12-01",
+    k_dot:".",k_00:"00",k_clear:"C",k_eq:"＝",
+    p9_title:"时区",city_home:"昆明",now:"现在",main_time:"14:20",main_date:"12月2日 周三 · UTC+8",
+    tz_city1:"东京",tz_time1:"15:20",tz_diff1:"+1",tz_city2:"巴黎",tz_time2:"07:20",tz_diff2:"−7",
+    tz_city3:"纽约",tz_time3:"00:20",tz_diff3:"−13",tz_day:"白天",tz_dawn:"清晨",tz_night:"深夜",
+    drag_hint:"拖动看同一时刻",drag_range:"−12h / +12h",
+    p10_title:"翻译",src_lang:"中文",input_hint:"输入要翻译的文字",char_count:"0/500",
+    result_online:"✓ 在线",tr_result:"请问洗手间在哪里？",quick:"常用句",s1:"你好",s2:"谢谢",s3:"多少钱",
+    p11_name:"林小满",profile_sub:"东京 · 已离线 3 城",
+    stat_cities:"城市",stat_fav:"收藏",stat_phrase:"短语",stat_trip:"行程",
+    my_fav:"我的收藏",offline_packs:"离线包",theme_light:"浅色",theme_dark:"深色",
+    group_general:"通用",group_about:"关于",s_lang:"语言",s_lang_val:"中文",
+    s_theme:"主题",s_theme_val:"跟随系统",s_pack:"离线包",s_pack_val:"3 个 · 486MB",
+    a_version:"版本",a_license:"开源许可",a_terms:"用户协议",a_privacy:"隐私政策",version_val:"1.0.0"
+  },
+  en:{
+    explore:"Explore",city:"City",tools:"Tools",me:"Me",
+    search:"Search",offline:"Offline",fav:"Favorites",start:"Get Started",skip:"Skip",
+    back:"Back",map:"Map",phrase:"Phrases",settings:"Settings",about:"About",
+    loading:"Loading",empty:"Nothing here",error:"Failed to load",retry:"Retry",
+    st_default:"Default",st_empty:"Empty",st_loading:"Loading",st_error:"Error",
+    empty_msg:"Nothing here yet — add your first item",error_msg:"Load failed, please try again later",state_exit:"Add now",
+    copy:"Copy",speak:"Speak",rate:"Rate",updated:"Updated",
+    p1:"Onboarding",p2:"Home",p3:"City",p4:"Map",p5:"Spot",p6:"Phrases",
+    p7:"Tools",p8:"Exchange",p9:"Timezone",p10:"Translate",p11:"Profile",p12:"Settings",
+    img:"Image",onb_title1:"Keep going, offline",onb_title2:"Wander Travel Journal",
+    onb_desc1:"An offline-first city travel journal",onb_desc2:"No connection needed — just grab your phone and go",
+    lang_zh:"中文",lang_en:"English",lang_ko:"한국어",no_login:"No login · data stays on device",
+    search_hint:"Search cities, spots, phrases",my_city:"Tokyo",offline_42mb:"Offline 42MB",
+    city_packs:"City Packs",pack_more:"3 · Manage",add_city:"+ City",weather:"18°C Clear",
+    city_kyoto:"Kyoto",city_paris:"Paris",lang_jp:"JP · JPY",lang_fr:"FR · EUR",
+    city_name:"Tokyo",city_roma:"Tōkyō",c_lang:"Japanese",c_tz:"UTC+9",c_cur:"JPY",c_pack:"42MB",
+    quick_map:"Map",quick_phrase:"Phrases",quick_tools:"Tools",
+    tab_all:"All",tab_must:"Must",tab_food:"Food",
+    spot1:"Sensō-ji",spot1_cat:"Temple",spot1_hours:"06:00–17:00",
+    spot2:"Tsukiji Market",spot2_cat:"Market",spot2_hours:"05:00–14:00",
+    spot3:"Shibuya Crossing",spot3_cat:"Landmark",spot3_hours:"24h",
+    tag_free:"Free",tag_must:"Must",map_title:"Map",offline_map:"Offline Map",
+    drawer_spot:"Sensō-ji",walk:"9 min walk",nav:"Navigate",
+    p5_title:"Sensō-ji",p5_local:"せんそうじ",p5_roma:"Sensō-ji",
+    p5_desc1:"Tokyo's oldest temple, dedicated to Kannon.",p5_desc2:"Reach it through Kaminarimon gate and Nakamise street.",p5_desc3:"Quiet in the early morning, ideal for a slow visit.",
+    howto:"How to get there",p5_addr:"2-3-1 Asakusa, Taito City",add_trip:"Add to trip",
+    p6_title:"Phrases",g_food:"Food",g_ask:"Directions",g_emergency:"Emergency",g_stay:"Stay",
+    ph1_local:"これをください",ph1_roma:"kore o kudasai",ph1_zh:"I'd like this, please",
+    ph2_local:"お会計お願いします",ph2_roma:"okaikei onegai shimasu",ph2_zh:"Check, please",
+    ph3_local:"アレルギーがあります",ph3_roma:"arerugī ga arimasu",ph3_zh:"I have allergies",
+    speed:"Speed",sp_slow:"0.7×",sp_normal:"1.0×",sp_fast:"1.3×",
+    p7_title:"Tools",tool1:"Exchange",tool1_sub:"CNY · JPY",tool2:"Timezone",tool2_sub:"+1h",
+    tool3:"Translate",tool3_sub:"ZH → EN",tool4:"Unit",tool4_sub:"km → mi",
+    recent:"Recent",rec1:"Exchange · 12:40",rec2:"Timezone · Yesterday",
+    p8_title:"Exchange",from:"From",to:"To",cur_cny:"CNY Yuan",cur_jpy:"JPY Yen",
+    amt_src:"1,280",amt_dst:"27,420",rate_line:"1 CNY = 21.42 JPY",updated_val:"12-01",
+    k_dot:".",k_00:"00",k_clear:"C",k_eq:"＝",
+    p9_title:"Timezone",city_home:"Kunming",now:"Now",main_time:"14:20",main_date:"Wed, Dec 2 · UTC+8",
+    tz_city1:"Tokyo",tz_time1:"15:20",tz_diff1:"+1",tz_city2:"Paris",tz_time2:"07:20",tz_diff2:"−7",
+    tz_city3:"New York",tz_time3:"00:20",tz_diff3:"−13",tz_day:"Day",tz_dawn:"Dawn",tz_night:"Night",
+    drag_hint:"Drag to see the same moment",drag_range:"−12h / +12h",
+    p10_title:"Translate",src_lang:"中文",input_hint:"Enter text to translate",char_count:"0/500",
+    result_online:"✓ Online",tr_result:"Where is the restroom?",quick:"Quick phrases",s1:"Hello",s2:"Thank you",s3:"How much",
+    p11_name:"Xiaoman",profile_sub:"Tokyo · 3 offline cities",
+    stat_cities:"Cities",stat_fav:"Favorites",stat_phrase:"Phrases",stat_trip:"Trips",
+    my_fav:"My favorites",offline_packs:"Offline packs",theme_light:"Light",theme_dark:"Dark",
+    group_general:"General",group_about:"About",s_lang:"Language",s_lang_val:"中文",
+    s_theme:"Theme",s_theme_val:"System default",s_pack:"Offline packs",s_pack_val:"3 packs · 486MB",
+    a_version:"Version",a_license:"Open source licenses",a_terms:"Terms",a_privacy:"Privacy policy",version_val:"1.0.0"
+  },
+  ko:{
+    explore:"탐색",city:"도시",tools:"도구",me:"나의",
+    search:"검색",offline:"오프라인",fav:"즐겨찾기",start:"시작하기",skip:"건너뛰기",
+    back:"뒤로",map:"지도",phrase:"구문",settings:"설정",about:"정보",
+    loading:"로딩 중",empty:"내용 없음",error:"불러오기 실패",retry:"다시 시도",
+    st_default:"기본",st_empty:"빈 상태",st_loading:"로딩",st_error:"오류",
+    empty_msg:"아직 내용이 없습니다, 첫 항목을 추가해 보세요",error_msg:"불러오기에 실패했습니다, 잠시 후 다시 시도해 주세요",state_exit:"추가하기",
+    copy:"복사",speak:"듣기",rate:"환율",updated:"업데이트",
+    p1:"시작",p2:"홈",p3:"도시 상세",p4:"지도",p5:"장소 상세",p6:"구문 카드",
+    p7:"도구 센터",p8:"환율",p9:"시간대",p10:"번역",p11:"나의",p12:"설정 및 정보",
+    img:"이미지",onb_title1:"오프라인도 계속 갈 수 있어요",onb_title2:"Wander 세계 여행 핸드북",
+    onb_desc1:"오프라인 우선 도시 여행 저널",onb_desc2:"네트워크 없이도, 폰에 넣고 바로 출발",
+    lang_zh:"中文",lang_en:"English",lang_ko:"한국어",no_login:"로그인 불필요 · 데이터는 기기에만 저장",
+    search_hint:"도시, 장소, 구문 검색",my_city:"도쿄",offline_42mb:"오프라인 42MB",
+    city_packs:"도시 팩",pack_more:"3개 · 관리",add_city:"＋도시",weather:"18°C 맑음",
+    city_kyoto:"교토",city_paris:"파리",lang_jp:"일 · JPY",lang_fr:"프랑스 · EUR",
+    city_name:"도쿄",city_roma:"とうきょう",c_lang:"일본어",c_tz:"UTC+9",c_cur:"JPY",c_pack:"42MB",
+    quick_map:"지도",quick_phrase:"구문",quick_tools:"도구",
+    tab_all:"전체",tab_must:"필수",tab_food:"음식",
+    spot1:"센소지",spot1_cat:"사찰",spot1_hours:"06:00–17:00",
+    spot2:"츠키지 시장",spot2_cat:"시장",spot2_hours:"05:00–14:00",
+    spot3:"시부야 교차로",spot3_cat:"랜드마크",spot3_hours:"종일",
+    tag_free:"무료",tag_must:"필수",map_title:"지도",offline_map:"오프라인 약도",
+    drawer_spot:"센소지",walk:"도보 9분",nav:"길찾기",
+    p5_title:"센소지",p5_local:"せんそうじ",p5_roma:"Sensō-ji",
+    p5_desc1:"도쿄에서 가장 오래된 사찰로, 관음상을 모십니다.",p5_desc2:"가미나리몬과 나카미세 거리를 지나면 도착합니다.",p5_desc3:"이른 아침에는 사람이 적어 천천히 둘러보기 좋습니다.",
+    howto:"가는 방법",p5_addr:"2-3-1 Asakusa, Taito City",add_trip:"일정에 추가",
+    p6_title:"구문 카드",g_food:"주문",g_ask:"길찾기",g_emergency:"응급",g_stay:"숙박",
+    ph1_local:"これをください",ph1_roma:"kore o kudasai",ph1_zh:"이것을 주세요",
+    ph2_local:"お会計お願いします",ph2_roma:"okaikei onegai shimasu",ph2_zh:"계산해 주세요",
+    ph3_local:"アレルギーがあります",ph3_roma:"arerugī ga arimasu",ph3_zh:"알레르기가 있어요",
+    speed:"재생 속도",sp_slow:"0.7×",sp_normal:"1.0×",sp_fast:"1.3×",
+    p7_title:"도구 센터",tool1:"환율",tool1_sub:"CNY · JPY",tool2:"시간대",tool2_sub:"+1h",
+    tool3:"번역",tool3_sub:"중 → 영",tool4:"단위",tool4_sub:"km → mi",
+    recent:"최근 사용",rec1:"환율 · 12:40",rec2:"시간대 · 어제",
+    p8_title:"환율 환산",from:"에서",to:"로",cur_cny:"CNY 인민폐",cur_jpy:"JPY 엔",
+    amt_src:"1,280",amt_dst:"27,420",rate_line:"1 CNY = 21.42 JPY",updated_val:"12-01",
+    k_dot:".",k_00:"00",k_clear:"C",k_eq:"＝",
+    p9_title:"시간대",city_home:"쿤밍",now:"지금",main_time:"14:20",main_date:"12월 2일 수 · UTC+8",
+    tz_city1:"도쿄",tz_time1:"15:20",tz_diff1:"+1",tz_city2:"파리",tz_time2:"07:20",tz_diff2:"−7",
+    tz_city3:"뉴욕",tz_time3:"00:20",tz_diff3:"−13",tz_day:"낮",tz_dawn:"새벽",tz_night:"심야",
+    drag_hint:"같은 시각을 보려면 드래그하세요",drag_range:"−12h / +12h",
+    p10_title:"번역",src_lang:"中文",input_hint:"번역할 텍스트를 입력하세요",char_count:"0/500",
+    result_online:"✓ 온라인",tr_result:"화장실이 어디예요?",quick:"자주 쓰는 구문",s1:"안녕하세요",s2:"감사합니다",s3:"얼마예요",
+    p11_name:"임소만",profile_sub:"도쿄 · 오프라인 3개 도시",
+    stat_cities:"도시",stat_fav:"즐겨찾기",stat_phrase:"구문",stat_trip:"일정",
+    my_fav:"나의 즐겨찾기",offline_packs:"오프라인 팩",theme_light:"라이트",theme_dark:"다크",
+    group_general:"일반",group_about:"정보",s_lang:"언어",s_lang_val:"中文",
+    s_theme:"테마",s_theme_val:"시스템 기본값",s_pack:"오프라인 팩",s_pack_val:"3개 · 486MB",
+    a_version:"버전",a_license:"오픈소스 라이선스",a_terms:"이용 약관",a_privacy:"개인정보 처리방침",version_val:"1.0.0"
+  }
+};
+const NAV_TABS = [
+  {id:"explore",route:"p2",icon:"home"},
+  {id:"city",route:"p3",icon:"place"},
+  {id:"tools",route:"p7",icon:"build"},
+  {id:"me",route:"p11",icon:"person"}
+];
+const NAV_ROUTES = new Set(["p2","p3","p7","p11"]);
+let LANG = "zh";
+const t = (k) => (DICT[LANG] && DICT[LANG][k]) || k;
+const ICONS = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
+  place:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  build:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.4-2.4z"/></svg>',
+  person:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6L12 16.8 6.6 19.6l1.2-6L3.3 9.4l6.1-.8z"/></svg>',
+  chevron:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'
+};
+function currentRoute(){ return (location.hash.replace(/^#\/?/,"") || "p1"); }
+function renderNav(){
+  const cur = currentRoute();
+  document.getElementById("bottomNav").innerHTML = NAV_TABS.map(tab =>
+    `<a class="nav-item ${cur===tab.route?'on':''}" href="#/${tab.route}">${ICONS[tab.icon]}<span>${t(tab.id)}</span></a>`
+  ).join("");
+}
+function fillText(){
+  const on = document.querySelector(".screen.on"); if(!on) return;
+  on.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
+  on.querySelectorAll("[data-lang]").forEach(el => el.classList.toggle("on", el.dataset.lang === LANG));
+}
+function syncStateBar(on){
+  const cur = on.getAttribute("data-state") || "";
+  on.querySelectorAll(".state-bar button").forEach(b => b.classList.toggle("on", (b.dataset.state||"")===cur));
+}
+function setState(s){
+  const on = document.querySelector(".screen.on"); if(!on) return;
+  if(s){ on.setAttribute("data-state", s); } else { on.removeAttribute("data-state"); }
+  syncStateBar(on);
+}
+function route(){
+  const r = currentRoute();
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.dataset.route===r));
+  const on = document.querySelector(".screen.on");
+  fillText(); if(on) syncStateBar(on);
+  document.getElementById("stage").dataset.nav = NAV_ROUTES.has(r) ? "1" : "";
+  renderNav();
+}
+function go(r){ location.hash = "#/" + r; }
+function back(){ history.length > 1 ? history.back() : go("p2"); }
+function setLang(l){ LANG = l; document.documentElement.lang = l === "zh" ? "zh-CN" : l === "ko" ? "ko" : "en"; route(); }
+function refresh(){ route(); }
+function setTheme(m){
+  document.body.classList.toggle("dark", m === "dark");
+  try{ localStorage.setItem("wander-theme", m); }catch(e){}
+  syncTheme();
+}
+function syncTheme(){
+  const dark = document.body.classList.contains("dark");
+  document.querySelectorAll("[data-theme]").forEach(b => b.classList.toggle("on", b.dataset.theme === (dark ? "dark" : "light")));
+}
+window.addEventListener("hashchange", route);
+window.addEventListener("DOMContentLoaded", () => {
+  if(localStorage.getItem("wander-theme") === "dark") document.body.classList.add("dark");
+  syncTheme();
+  if(!location.hash) location.hash = "#/p1"; route();
+});
+</script>
+</body>
+</html>

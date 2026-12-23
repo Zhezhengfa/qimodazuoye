@@ -33,10 +33,15 @@ class _CircleIconButton extends StatelessWidget {
 
 /// 头图：surfaceVariant 底，左下城市名（24/bold）+ 罗马音（12/outline）。
 class _HeroImage extends StatelessWidget {
-  const _HeroImage({required this.name, required this.roma});
+  const _HeroImage({
+    required this.name,
+    required this.roma,
+    this.imagePath,
+  });
 
   final String name;
   final String roma;
+  final String? imagePath;
 
   @override
   Widget build(BuildContext context) {
@@ -44,17 +49,44 @@ class _HeroImage extends StatelessWidget {
     return Container(
       color: scheme.surfaceContainerHighest,
       child: Stack(
+        fit: StackFit.expand,
         children: [
+          if (imagePath != null)
+            TravelImage(assetPath: imagePath, radius: 0),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  WColor.onSurface.withValues(alpha: 0.08),
+                  WColor.onSurface.withValues(alpha: 0.74),
+                ],
+              ),
+            ),
+          ),
           Positioned(
             left: WSize.pagePadding,
+            right: WSize.pagePadding,
             bottom: WSpace.x4,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: WType.h1),
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: WType.h1.copyWith(color: WColor.onPrimary),
+                ),
                 const SizedBox(height: WSpace.x1),
-                Text(roma,
-                    style: WType.caption.copyWith(color: scheme.outline)),
+                Text(
+                  roma,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: WType.caption.copyWith(
+                    color: WColor.onPrimary.withValues(alpha: 0.82),
+                  ),
+                ),
               ],
             ),
           ),
@@ -276,6 +308,8 @@ class _SpotTile extends StatelessWidget {
     required this.tag,
     required this.divided,
     required this.onTap,
+    this.imagePath,
+    this.imageUrl,
   });
 
   final String title;
@@ -284,6 +318,8 @@ class _SpotTile extends StatelessWidget {
   final String tag;
   final bool divided;
   final VoidCallback onTap;
+  final String? imagePath;
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -303,7 +339,7 @@ class _SpotTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const _Thumb(),
+            _Thumb(imagePath: imagePath, imageUrl: imageUrl),
             const SizedBox(width: WSpace.x3),
             Expanded(
               child: Column(
@@ -341,23 +377,22 @@ class _SpotTile extends StatelessWidget {
 
 /// 48×48 缩略图占位，圆角 8。
 class _Thumb extends StatelessWidget {
-  const _Thumb();
+  const _Thumb({this.imagePath, this.imageUrl});
 
   static const double _size = 48;
+  final String? imagePath;
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
+    return SizedBox(
       width: _size,
       height: _size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(WRadius.r2),
+      child: TravelImage(
+        assetPath: imagePath,
+        url: imageUrl,
+        radius: WRadius.r2,
       ),
-      child: Text(context.tr('img'),
-          style: WType.caption.copyWith(color: scheme.outline)),
     );
   }
 }

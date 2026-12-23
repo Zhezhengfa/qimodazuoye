@@ -12,7 +12,6 @@ import 'core/translation_favorites.dart';
 import 'ui/w_device_frame.dart';
 import 'features/city/city_detail_page.dart';
 import 'features/currency/currency_page.dart';
-import 'features/dev/dev_index_page.dart';
 import 'features/home/home_page.dart';
 import 'features/map/map_page.dart';
 import 'features/onboarding/onboarding_page.dart';
@@ -122,7 +121,7 @@ class _WanderAppState extends State<WanderApp> {
                         builder: (context, child) => WDeviceFrame(
                           child: child ?? const SizedBox.shrink(),
                         ),
-                        initialRoute: DevIndexPage.route,
+                        initialRoute: OnboardingPage.route,
                         onGenerateRoute: (settings) {
                           if (settings.name != SpotDetailPage.route)
                             return null;
@@ -163,11 +162,16 @@ class _WanderAppState extends State<WanderApp> {
                               longitude: arguments is SpotDetailArguments
                                   ? arguments.longitude
                                   : null,
+                              imagePath: arguments is SpotDetailArguments
+                                  ? arguments.imagePath
+                                  : null,
+                              imageUrl: arguments is SpotDetailArguments
+                                  ? arguments.imageUrl
+                                  : null,
                             ),
                           );
                         },
                         routes: {
-                          DevIndexPage.route: (_) => const DevIndexPage(),
                           OnboardingPage.route: (_) => const OnboardingPage(),
                           HomePage.route: (_) => const HomePage(),
                           CityDetailPage.route: (_) => const CityDetailPage(),

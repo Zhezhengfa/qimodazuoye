@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
 import '../../core/tokens.dart';
+import '../../core/travel_images.dart';
+import '../../ui/travel_image.dart';
 import '../home/home_page.dart';
 
 /// P1 · 引导页
@@ -53,6 +55,7 @@ class OnboardingPage extends StatelessWidget {
                       _ImagePlaceholder(
                         height: _imageHeight,
                         label: context.tr('img'),
+                        imagePath: TravelImages.cityTokyo,
                       ),
                       const SizedBox(height: WSpace.x6),
                       Column(
@@ -131,23 +134,38 @@ class OnboardingPage extends StatelessWidget {
 
 /// 图片占位：surfaceVariant 底 + 圆角 12 + 居中「图片」，与原型 .img 一致。
 class _ImagePlaceholder extends StatelessWidget {
-  const _ImagePlaceholder({required this.height, required this.label});
+  const _ImagePlaceholder({
+    required this.height,
+    required this.label,
+    this.imagePath,
+  });
 
   final double height;
   final String label;
+  final String? imagePath;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Container(
+    return SizedBox(
       height: height,
       width: double.infinity,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(WRadius.r3),
-      ),
-      child: Text(label, style: WType.caption.copyWith(color: scheme.outline)),
+      child: imagePath == null
+          ? Container(
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(WRadius.r3),
+              ),
+              child: Text(
+                label,
+                style: WType.caption.copyWith(color: scheme.outline),
+              ),
+            )
+          : TravelImage(
+              assetPath: imagePath,
+              radius: WRadius.r3,
+            ),
     );
   }
 }

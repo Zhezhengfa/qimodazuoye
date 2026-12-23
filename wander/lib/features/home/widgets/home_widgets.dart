@@ -97,12 +97,14 @@ class _MyCityCard extends StatelessWidget {
     required this.weather,
     required this.offline,
     required this.onTap,
+    this.imagePath,
   });
 
   final String label;
   final String weather;
   final String offline;
   final VoidCallback onTap;
+  final String? imagePath;
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +120,24 @@ class _MyCityCard extends StatelessWidget {
           border: Border.all(color: scheme.outline),
         ),
         child: Stack(
+          fit: StackFit.expand,
           children: [
+            if (imagePath != null)
+              TravelImage(assetPath: imagePath, radius: 0)
+            else
+              ColoredBox(color: scheme.surfaceContainerHighest),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    WColor.onSurface.withValues(alpha: 0.04),
+                    WColor.onSurface.withValues(alpha: 0.72),
+                  ],
+                ),
+              ),
+            ),
             if (offline.isNotEmpty)
               Positioned(
                 top: WSpace.x3,
@@ -127,8 +146,14 @@ class _MyCityCard extends StatelessWidget {
               ),
             Positioned(
               left: WSpace.x4,
+              right: WSpace.x4,
               bottom: WSpace.x6 + WSpace.x2,
-              child: Text(label, style: WType.h2),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: WType.h2.copyWith(color: WColor.onPrimary),
+              ),
             ),
             if (weather.isNotEmpty)
               Positioned(
@@ -137,7 +162,11 @@ class _MyCityCard extends StatelessWidget {
                 bottom: WSpace.x3,
                 child: Text(
                   weather,
-                  style: WType.caption.copyWith(color: scheme.outline),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: WType.caption.copyWith(
+                    color: WColor.onPrimary.withValues(alpha: 0.82),
+                  ),
                 ),
               ),
           ],
@@ -149,9 +178,10 @@ class _MyCityCard extends StatelessWidget {
 
 /// 小标签：高 24、全圆角、surface 底 + outline 描边。
 class _MiniChip extends StatelessWidget {
-  const _MiniChip({required this.label});
+  const _MiniChip({required this.label, this.foreground});
 
   final String label;
+  final Color? foreground;
 
   @override
   Widget build(BuildContext context) {
@@ -167,7 +197,11 @@ class _MiniChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: WType.caption.copyWith(color: scheme.onSurface),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: WType.caption.copyWith(
+          color: foreground ?? scheme.onSurface,
+        ),
       ),
     );
   }
@@ -179,11 +213,13 @@ class _CityPackCard extends StatelessWidget {
     required this.city,
     required this.lang,
     required this.onTap,
+    this.imagePath,
   });
 
   final String city;
   final String lang;
   final VoidCallback onTap;
+  final String? imagePath;
 
   @override
   Widget build(BuildContext context) {
@@ -200,14 +236,21 @@ class _CityPackCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
+            SizedBox(
               height: WSize.listItem,
-              alignment: Alignment.center,
-              color: scheme.surfaceContainerHighest,
-              child: Text(
-                context.tr('img'),
-                style: WType.caption.copyWith(color: scheme.outline),
-              ),
+              width: double.infinity,
+              child: imagePath == null
+                  ? ColoredBox(
+                      color: scheme.surfaceContainerHighest,
+                      child: Center(
+                        child: Icon(Icons.image_outlined,
+                            color: scheme.outline),
+                      ),
+                    )
+                  : TravelImage(
+                      assetPath: imagePath,
+                      radius: 0,
+                    ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(

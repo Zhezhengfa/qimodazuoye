@@ -5,6 +5,8 @@ import '../../core/data/network.dart';
 import '../../core/data/packs.dart';
 import '../../core/favorites.dart';
 import '../../core/tokens.dart';
+import '../../core/travel_images.dart';
+import '../../ui/travel_image.dart';
 import '../map/map_page.dart';
 import '../packs/offline_packs_page.dart';
 import '../phrase/phrase_card_page.dart';
@@ -96,12 +98,18 @@ class _CityDetailPageState extends State<CityDetailPage> {
               descriptionKeys: spot.descriptionKeys,
               latitude: spot.latitude,
               longitude: spot.longitude,
+              imageUrl: spot.imageUrl,
+              imagePath: spot.imageAsset ??
+                  TravelImages.spotFor(
+                    id: spot.id,
+                    titleKey: spot.nameKey,
+                  ),
             ),
           )
           .toList();
     }
 
-    return const [
+    return [
       _SpotViewModel(
         id: SpotDetailPage.defaultSpotId,
         titleKey: 'spot1',
@@ -112,6 +120,10 @@ class _CityDetailPageState extends State<CityDetailPage> {
         tagKey: 'tag_free',
         addressKey: 'p5_addr',
         descriptionKeys: ['p5_desc1', 'p5_desc2', 'p5_desc3'],
+        imagePath: TravelImages.spotFor(
+          id: SpotDetailPage.defaultSpotId,
+          titleKey: 'spot1',
+        ),
       ),
       _SpotViewModel(
         id: 'spot_demo_tokyo_2',
@@ -123,6 +135,10 @@ class _CityDetailPageState extends State<CityDetailPage> {
         tagKey: 'tag_must',
         addressKey: 'spot2_addr',
         descriptionKeys: ['spot2_desc'],
+        imagePath: TravelImages.spotFor(
+          id: 'spot_demo_tokyo_2',
+          titleKey: 'spot2',
+        ),
       ),
       _SpotViewModel(
         id: 'spot_demo_tokyo_3',
@@ -134,6 +150,10 @@ class _CityDetailPageState extends State<CityDetailPage> {
         tagKey: 'tag_must',
         addressKey: 'spot3_addr',
         descriptionKeys: ['spot3_desc'],
+        imagePath: TravelImages.spotFor(
+          id: 'spot_demo_tokyo_3',
+          titleKey: 'spot3',
+        ),
       ),
     ];
   }
@@ -153,6 +173,8 @@ class _CityDetailPageState extends State<CityDetailPage> {
         descriptionKeys: spot.descriptionKeys,
         latitude: spot.latitude,
         longitude: spot.longitude,
+        imagePath: spot.imagePath,
+        imageUrl: spot.imageUrl,
       ),
     );
   }
@@ -195,6 +217,7 @@ class _CityDetailPageState extends State<CityDetailPage> {
               background: _HeroImage(
                 name: tr('city_name'),
                 roma: tr('city_roma'),
+                imagePath: TravelImages.cityTokyo,
               ),
             ),
           ),
@@ -220,6 +243,8 @@ class _CityDetailPageState extends State<CityDetailPage> {
                     hours: tr(spots[i].hoursKey),
                     cat: tr(spots[i].categoryKey),
                     tag: tr(spots[i].tagKey),
+                    imagePath: spots[i].imagePath,
+                    imageUrl: spots[i].imageUrl,
                     divided: i < spots.length - 1,
                     onTap: () => _openSpot(spots[i]),
                   ),
@@ -246,6 +271,8 @@ class _SpotViewModel {
     required this.descriptionKeys,
     this.latitude,
     this.longitude,
+    this.imagePath,
+    this.imageUrl,
   });
 
   final String id;
@@ -259,4 +286,6 @@ class _SpotViewModel {
   final List<String> descriptionKeys;
   final num? latitude;
   final num? longitude;
+  final String? imagePath;
+  final String? imageUrl;
 }

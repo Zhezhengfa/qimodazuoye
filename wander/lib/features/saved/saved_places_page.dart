@@ -4,6 +4,8 @@ import '../../core/app_state.dart';
 import '../../core/favorites.dart';
 import '../../core/saved_places.dart';
 import '../../core/tokens.dart';
+import '../../core/travel_images.dart';
+import '../../ui/travel_image.dart';
 import 'saved_place_navigation.dart';
 
 /// 收藏列表使用的通用地点列表。行程页因包含日期、备注和排序，单独实现。
@@ -80,20 +82,27 @@ class SavedPlacesPage extends StatelessWidget {
               separatorBuilder: (_, __) => const SizedBox(height: WSpace.x2),
               itemBuilder: (context, index) {
                 final place = places[index];
+                final imagePath = place.type == SavedPlaceType.city
+                    ? TravelImages.cityForNameKey(place.titleKey)
+                    : TravelImages.spotFor(
+                        id: place.id,
+                        titleKey: place.titleKey,
+                      );
                 return Card(
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: WSpace.x3,
                       vertical: WSpace.x1,
                     ),
-                    leading: CircleAvatar(
-                      backgroundColor: scheme.surfaceContainerHighest,
-                      child: Icon(
-                        place.type == SavedPlaceType.city
+                    leading: SizedBox(
+                      width: WSize.button,
+                      height: WSize.button,
+                      child: TravelImage(
+                        assetPath: imagePath,
+                        icon: place.type == SavedPlaceType.city
                             ? Icons.location_city_outlined
                             : Icons.place_outlined,
-                        color: scheme.secondary,
-                        size: WSpace.x5,
+                        radius: WRadius.r2,
                       ),
                     ),
                     title: Text(

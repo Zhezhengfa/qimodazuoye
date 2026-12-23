@@ -5,7 +5,9 @@ import '../../core/app_state.dart';
 import '../../core/favorites.dart';
 import '../../core/saved_places.dart';
 import '../../core/tokens.dart';
+import '../../core/travel_images.dart';
 import '../../core/trips.dart';
+import '../../ui/travel_image.dart';
 import '../map/map_page.dart';
 
 /// 从城市包点位列表进入 P5 时携带的参数。
@@ -22,6 +24,8 @@ class SpotDetailArguments {
     this.descriptionKeys = const ['p5_desc1', 'p5_desc2', 'p5_desc3'],
     this.latitude,
     this.longitude,
+    this.imagePath,
+    this.imageUrl,
   });
 
   final String spotId;
@@ -35,6 +39,8 @@ class SpotDetailArguments {
   final List<String> descriptionKeys;
   final num? latitude;
   final num? longitude;
+  final String? imagePath;
+  final String? imageUrl;
 }
 
 /// p5 · 点位详情
@@ -53,6 +59,8 @@ class SpotDetailPage extends StatelessWidget {
     this.descriptionKeys = const ['p5_desc1', 'p5_desc2', 'p5_desc3'],
     this.latitude,
     this.longitude,
+    this.imagePath,
+    this.imageUrl,
   });
 
   static const route = '/p5';
@@ -71,6 +79,8 @@ class SpotDetailPage extends StatelessWidget {
   final List<String> descriptionKeys;
   final num? latitude;
   final num? longitude;
+  final String? imagePath;
+  final String? imageUrl;
 
   static const double _heroHeight = 180;
 
@@ -85,6 +95,8 @@ class SpotDetailPage extends StatelessWidget {
       longitude: longitude,
     );
     final scheme = Theme.of(context).colorScheme;
+    final resolvedImagePath = imagePath ??
+        TravelImages.spotFor(id: spotId, titleKey: titleKey);
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -92,7 +104,12 @@ class SpotDetailPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Hero(scheme: scheme, place: place),
+              _Hero(
+                scheme: scheme,
+                place: place,
+                imagePath: resolvedImagePath,
+                imageUrl: imageUrl,
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   WSize.pagePadding,
@@ -189,10 +206,17 @@ class SpotDetailPage extends StatelessWidget {
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.scheme, required this.place});
+  const _Hero({
+    required this.scheme,
+    required this.place,
+    this.imagePath,
+    this.imageUrl,
+  });
 
   final ColorScheme scheme;
   final SavedPlace place;
+  final String? imagePath;
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -203,14 +227,10 @@ class _Hero extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: Container(
-              color: scheme.surfaceContainerHighest,
-              alignment: Alignment.center,
-              child: Icon(
-                Icons.image_outlined,
-                size: WSpace.x6 * 2,
-                color: scheme.outline,
-              ),
+            child: TravelImage(
+              assetPath: imagePath,
+              url: imageUrl,
+              radius: 0,
             ),
           ),
           Positioned(

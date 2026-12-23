@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/saved_places.dart';
+import '../../core/travel_images.dart';
 import '../city/city_detail_page.dart';
 import '../spot/spot_detail_page.dart';
 
@@ -20,6 +21,10 @@ void openSavedPlace(BuildContext context, SavedPlace place) {
       romaKey: place.romaKey ?? 'p5_roma',
       latitude: place.latitude,
       longitude: place.longitude,
+      imagePath: TravelImages.spotFor(
+        id: place.id,
+        titleKey: place.titleKey,
+      ),
     ),
   );
 }

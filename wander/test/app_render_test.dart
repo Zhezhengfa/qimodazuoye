@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wander/app.dart';
+import 'package:wander/core/travel_images.dart';
 
 /// 桌面尺寸下渲染整个 App，验证手机画框与整体首帧。
 void main() {
@@ -18,6 +19,19 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(const WanderApp());
+    await tester.runAsync(() async {
+      final context = tester.element(find.byType(WanderApp));
+      for (final asset in [
+        TravelImages.cityTokyo,
+        TravelImages.cityKyoto,
+        TravelImages.cityParis,
+        TravelImages.spotSensoJi,
+        TravelImages.spotTsukiji,
+        TravelImages.spotShibuya,
+      ]) {
+        await precacheImage(AssetImage(asset), context);
+      }
+    });
     await tester.pumpAndSettle();
 
     final err = tester.takeException();

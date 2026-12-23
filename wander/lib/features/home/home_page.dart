@@ -5,6 +5,8 @@ import '../../core/data/network.dart';
 import '../../core/i18n.dart';
 import '../../core/tokens.dart';
 import '../../core/travel_catalog.dart';
+import '../../core/travel_images.dart';
+import '../../ui/travel_image.dart';
 import '../city/city_detail_page.dart';
 import '../../ui/w_bottom_nav.dart';
 
@@ -119,6 +121,7 @@ class _HomePageState extends State<HomePage> {
                 label: context.tr('my_city'),
                 weather: _displayWeather(context),
                 offline: context.tr('offline_42mb'),
+                imagePath: TravelImages.cityForNameKey('my_city'),
                 onTap: () => _toCity(context),
               ),
               const SizedBox(height: WSpace.x5),
@@ -149,6 +152,7 @@ class _HomePageState extends State<HomePage> {
                     child: _CityPackCard(
                       city: context.tr('city_kyoto'),
                       lang: context.tr('lang_jp'),
+                      imagePath: TravelImages.cityForNameKey('city_kyoto'),
                       onTap: () => _toCity(context),
                     ),
                   ),
@@ -157,6 +161,7 @@ class _HomePageState extends State<HomePage> {
                     child: _CityPackCard(
                       city: context.tr('city_paris'),
                       lang: context.tr('lang_fr'),
+                      imagePath: TravelImages.cityForNameKey('city_paris'),
                       onTap: () => _toCity(context),
                     ),
                   ),
@@ -176,6 +181,8 @@ class _HomePageState extends State<HomePage> {
                     offline: results[i].offlineKey == null
                         ? ''
                         : context.tr(results[i].offlineKey!),
+                    imagePath:
+                        TravelImages.cityForNameKey(results[i].nameKey),
                     onTap: () => _toCity(context),
                   )
                 else
@@ -184,6 +191,8 @@ class _HomePageState extends State<HomePage> {
                     lang: results[i].subtitleKey == null
                         ? ''
                         : context.tr(results[i].subtitleKey!),
+                    imagePath:
+                        TravelImages.cityForNameKey(results[i].nameKey),
                     onTap: () => _toCity(context),
                   ),
               ],

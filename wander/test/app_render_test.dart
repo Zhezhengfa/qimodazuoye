@@ -1,10 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wander/app.dart';
 
 /// 桌面尺寸下渲染整个 App，验证手机画框与整体首帧。
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
   testWidgets('整机 · 1440×900 桌面尺寸渲染', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
 

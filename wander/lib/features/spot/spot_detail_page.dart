@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
+import '../../core/favorites.dart';
 import '../../core/tokens.dart';
 
 /// p5 · 点位详情
@@ -9,6 +10,9 @@ class SpotDetailPage extends StatelessWidget {
   const SpotDetailPage({super.key});
 
   static const route = '/p5';
+
+  /// 当前演示点位的稳定 ID；接入真实城市包后替换为点位数据中的 id。
+  static const spotId = 'spot_demo_kyoto_1';
 
   static const double _heroHeight = 180;
 
@@ -25,7 +29,11 @@ class SpotDetailPage extends StatelessWidget {
               _Hero(scheme: scheme),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    WSize.pagePadding, 0, WSize.pagePadding, WSpace.x5),
+                  WSize.pagePadding,
+                  0,
+                  WSize.pagePadding,
+                  WSpace.x5,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -78,8 +86,11 @@ class SpotDetailPage extends StatelessWidget {
                             color: scheme.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(WRadius.r2),
                           ),
-                          child: Icon(Icons.place_outlined,
-                              size: WSpace.x4, color: scheme.secondary),
+                          child: Icon(
+                            Icons.place_outlined,
+                            size: WSpace.x4,
+                            color: scheme.secondary,
+                          ),
                         ),
                         const SizedBox(width: WSpace.x2),
                         Expanded(
@@ -113,6 +124,8 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final favorites = FavoritesScope.of(context);
+    final isFav = favorites.isFavorite(SpotDetailPage.spotId);
     return SizedBox(
       height: SpotDetailPage._heroHeight,
       child: Stack(
@@ -121,8 +134,11 @@ class _Hero extends StatelessWidget {
             child: Container(
               color: scheme.surfaceContainerHighest,
               alignment: Alignment.center,
-              child: Icon(Icons.image_outlined,
-                  size: WSpace.x6 * 2, color: scheme.outline),
+              child: Icon(
+                Icons.image_outlined,
+                size: WSpace.x6 * 2,
+                color: scheme.outline,
+              ),
             ),
           ),
           Positioned(
@@ -139,9 +155,9 @@ class _Hero extends StatelessWidget {
             right: WSpace.x2,
             child: _RoundIcon(
               scheme: scheme,
-              icon: Icons.star_border,
+              icon: isFav ? Icons.star : Icons.star_border,
               color: scheme.primary,
-              onTap: () {},
+              onTap: () => favorites.toggle(SpotDetailPage.spotId),
             ),
           ),
         ],
@@ -190,7 +206,9 @@ class _Tag extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(
-          horizontal: WSpace.x2, vertical: WSpace.x1),
+        horizontal: WSpace.x2,
+        vertical: WSpace.x1,
+      ),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(WRadius.pill),
@@ -214,7 +232,9 @@ class _Paragraph extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: WType.body.copyWith(color: Theme.of(context).colorScheme.onSurface),
+      style: WType.body.copyWith(
+        color: Theme.of(context).colorScheme.onSurface,
+      ),
     );
   }
 }
@@ -231,7 +251,9 @@ class _CopyChip extends StatelessWidget {
       style: TextButton.styleFrom(
         minimumSize: Size.zero,
         padding: const EdgeInsets.symmetric(
-            horizontal: WSpace.x3, vertical: WSpace.x1),
+          horizontal: WSpace.x3,
+          vertical: WSpace.x1,
+        ),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         foregroundColor: scheme.onSurface,
         shape: StadiumBorder(side: BorderSide(color: scheme.outline)),
@@ -253,6 +275,8 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final favorites = FavoritesScope.of(context);
+    final isFav = favorites.isFavorite(SpotDetailPage.spotId);
     return Container(
       decoration: BoxDecoration(
         color: scheme.surface,
@@ -262,19 +286,26 @@ class _BottomBar extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-              WSize.pagePadding, WSpace.x3, WSize.pagePadding, WSpace.x3),
+            WSize.pagePadding,
+            WSpace.x3,
+            WSize.pagePadding,
+            WSpace.x3,
+          ),
           child: Row(
             children: [
               SizedBox(
                 width: WSize.tab,
                 child: OutlinedButton(
-                  onPressed: () {},
+                  onPressed: () => favorites.toggle(SpotDetailPage.spotId),
                   style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.zero,
                     minimumSize: const Size.fromHeight(WSize.button),
                   ),
-                  child: Icon(Icons.star_border,
-                      size: WSpace.x5, color: scheme.primary),
+                  child: Icon(
+                    isFav ? Icons.star : Icons.star_border,
+                    size: WSpace.x5,
+                    color: scheme.primary,
+                  ),
                 ),
               ),
               const SizedBox(width: WSpace.x2),

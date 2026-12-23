@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wander/app.dart';
 import 'package:wander/core/app_state.dart';
+import 'package:wander/core/favorites.dart';
 import 'package:wander/core/theme.dart';
 import 'package:wander/features/city/city_detail_page.dart';
 import 'package:wander/features/home/home_page.dart';
@@ -36,6 +38,10 @@ void main() {
 
   final langs = ['zh', 'en', 'ko'];
 
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
   for (final entry in pages.entries) {
     for (final lang in langs) {
       testWidgets('${entry.key} · $lang · 1.0x 无布局异常', (tester) async {
@@ -49,6 +55,35 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('P5 收藏切换：两个星标联动并写入本地', (tester) async {
+    final favorites = await _pump(tester, const SpotDetailPage(), 'zh', 1.0);
+
+    expect(favorites.isFavorite(SpotDetailPage.spotId), isFalse);
+    expect(find.byIcon(Icons.star_border), findsNWidgets(2));
+
+    await tester.tap(find.byIcon(Icons.star_border).first);
+    await tester.pumpAndSettle();
+
+    expect(favorites.count, 1);
+    expect(find.byIcon(Icons.star), findsNWidgets(2));
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getStringList(FavoritesModel.storageKey), [
+      SpotDetailPage.spotId,
+    ]);
+
+    await tester.tap(find.byIcon(Icons.star).first);
+    await tester.pumpAndSettle();
+    expect(favorites.count, 0);
+  });
+
+  testWidgets('P5 已收藏时 P11 统计显示真实数量', (tester) async {
+    final favorites = FavoritesModel(initialIds: {SpotDetailPage.spotId});
+    await _pump(tester, const ProfilePage(), 'zh', 1.0, favorites: favorites);
+
+    expect(find.text('1'), findsWidgets);
+  });
 
   testWidgets('P4 地图 · 渲染快照（人工目检用）', (tester) async {
     await _pump(tester, const MapPage(), 'zh', 1.0);
@@ -133,25 +168,31 @@ void main() {
   });
 }
 
-Future<void> _pump(
+Future<FavoritesModel> _pump(
   WidgetTester tester,
   Widget page,
   String lang,
-  double scale,
-) async {
+  double scale, {
+  FavoritesModel? favorites,
+}) async {
   tester.view.physicalSize = const Size(1125, 2436);
   tester.view.devicePixelRatio = 3.0;
   tester.platformDispatcher.textScaleFactorTestValue = scale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
+  final model = favorites ?? FavoritesModel();
   await tester.pumpWidget(
-    WScope(
-      settings: AppSettings(lang: lang),
-      setLang: (_) {},
-      setTheme: (_) {},
-      child: MaterialApp(theme: WTheme.light(), home: page),
+    FavoritesScope(
+      model: model,
+      child: WScope(
+        settings: AppSettings(lang: lang),
+        setLang: (_) {},
+        setTheme: (_) {},
+        child: MaterialApp(theme: WTheme.light(), home: page),
+      ),
     ),
   );
   await tester.pumpAndSettle();
+  return model;
 }

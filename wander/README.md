@@ -14,7 +14,8 @@
 | 项 | 说明 |
 | --- | --- |
 | 框架 | Flutter（stable），Dart，Material 3 |
-| 状态管理 | 自带 `InheritedWidget`（`WScope`）下发语言 / 主题，未引入额外状态管理库 |
+| 状态管理 | 自带 `InheritedWidget`（`WScope` 下发语言/主题、`FavoritesScope` 下发收藏），未引入额外状态管理库 |
+| 本地存储 | `shared_preferences` 持久化收藏的点位 ID，重启后恢复 |
 | 国际化 | `core/i18n.dart` 内置中 / 英 / 韩三语词典，页面统一 `context.tr(key)` 取文案 |
 | 主题 | `core/theme.dart` 浅 / 深两套 `ColorScheme`；颜色 / 间距 / 圆角 / 字级全部取自 `core/tokens.dart` |
 | 测试 | `flutter_test` 组件测试 + golden 快照（`test/goldens/`）人工目检 |
@@ -37,7 +38,7 @@
 | `/p11` | 我的 · 资料 / 统计 / 菜单 | `lib/features/profile/profile_page.dart` |
 | `/p12` | 设置与关于 | `lib/features/settings/settings_page.dart` |
 
-已实现的能力：三语切换、深浅主题切换、本地收藏 / 短语 / 统计占位数据、底部导航四项（首页 / 城市 / 工具 / 我的）、列表与详情跳转闭环。
+已实现的能力：三语切换、深浅主题切换、点位收藏（星标联动、本地持久化、个人中心数量统计）、底部导航四项（首页 / 城市 / 工具 / 我的）、列表与详情跳转闭环。
 
 ## 四、目录结构
 
@@ -50,6 +51,7 @@ wander/
 │   │   ├── tokens.dart            # 设计令牌（颜色 / 间距 / 圆角 / 字级 / 尺寸）
 │   │   ├── theme.dart             # 浅 / 深两套 ColorScheme
 │   │   ├── app_state.dart         # AppSettings + WScope + context.tr 扩展
+│   │   ├── favorites.dart         # 收藏集合 + SharedPreferences 持久化 + FavoritesScope
 │   │   └── i18n.dart              # 中 / 英 / 韩三语词典
 │   ├── ui/
 │   │   ├── w_bottom_nav.dart      # 公共底部导航
@@ -112,4 +114,4 @@ flutter test --update-goldens
 - 翻译：`https://api.mymemory.translated.net/get`
 - 城市包：`https://cdn.jsdelivr.net/gh/<owner>/<repo>@main/packs/index.json`
 
-**已知限制**：无真机 / 模拟器验证，未打出 APK；收藏、统计等为本地占位数据；地图为格纹示意，未接入真实瓦片。
+**已知限制**：无真机 / 模拟器验证，未打出 APK；除收藏外的统计、短语、行程等仍为本地示例数据；地图为格纹示意，未接入真实瓦片。

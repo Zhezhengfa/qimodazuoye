@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
+import '../../core/favorites.dart';
 import '../../core/tokens.dart';
 import '../../ui/w_bottom_nav.dart';
 import '../settings/settings_page.dart';
@@ -17,18 +18,18 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  static const _stats = [
-    ['3', 'stat_cities'],
-    ['12', 'stat_fav'],
-    ['48', 'stat_phrase'],
-    ['2', 'stat_trip'],
-  ];
-
   bool _dark = false;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final favorites = FavoritesScope.of(context);
+    final stats = <List<String>>[
+      ['3', 'stat_cities'],
+      [favorites.count.toString(), 'stat_fav'],
+      ['48', 'stat_phrase'],
+      ['2', 'stat_trip'],
+    ];
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -36,7 +37,11 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
-            WSize.pagePadding, WSpace.x2, WSize.pagePadding, WSpace.x5),
+          WSize.pagePadding,
+          WSpace.x2,
+          WSize.pagePadding,
+          WSpace.x5,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -52,8 +57,11 @@ class _ProfilePageState extends State<ProfilePage> {
                         color: scheme.surfaceContainerHighest,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(Icons.person_outline,
-                          size: WSpace.x6, color: scheme.outline),
+                      child: Icon(
+                        Icons.person_outline,
+                        size: WSpace.x6,
+                        color: scheme.outline,
+                      ),
                     ),
                     const SizedBox(width: WSpace.x4),
                     Expanded(
@@ -72,7 +80,9 @@ class _ProfilePageState extends State<ProfilePage> {
                           const SizedBox(height: WSpace.x1),
                           Text(
                             context.tr('profile_sub'),
-                            style: WType.caption.copyWith(color: scheme.outline),
+                            style: WType.caption.copyWith(
+                              color: scheme.outline,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -89,7 +99,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 padding: const EdgeInsets.symmetric(vertical: WSpace.x4),
                 child: Row(
                   children: [
-                    for (var i = 0; i < _stats.length; i++) ...[
+                    for (var i = 0; i < stats.length; i++) ...[
                       if (i > 0)
                         Container(
                           width: 1,
@@ -100,7 +110,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         child: Column(
                           children: [
                             Text(
-                              _stats[i][0],
+                              stats[i][0],
                               style: WType.h2.copyWith(
                                 color: scheme.onSurface,
                                 fontWeight: FontWeight.w700,
@@ -110,9 +120,10 @@ class _ProfilePageState extends State<ProfilePage> {
                             ),
                             const SizedBox(height: WSpace.x1),
                             Text(
-                              context.tr(_stats[i][1]),
-                              style:
-                                  WType.caption.copyWith(color: scheme.outline),
+                              context.tr(stats[i][1]),
+                              style: WType.caption.copyWith(
+                                color: scheme.outline,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -152,7 +163,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   _MenuRow(
                     icon: Icons.star_border,
                     title: context.tr('my_fav'),
-                    trailingText: '12',
+                    trailingText: favorites.count.toString(),
                     divider: true,
                     onTap: () {},
                   ),
@@ -271,7 +282,9 @@ class _MenuRow extends StatelessWidget {
             if (trailingText != null) ...[
               Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: WSpace.x2, vertical: WSpace.x1),
+                  horizontal: WSpace.x2,
+                  vertical: WSpace.x1,
+                ),
                 decoration: BoxDecoration(
                   border: Border.all(color: scheme.primary),
                   borderRadius: BorderRadius.circular(WRadius.pill),

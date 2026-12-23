@@ -1,8 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wander/app.dart';
 import 'package:wander/core/app_state.dart';
+import 'package:wander/core/data/network.dart';
 import 'package:wander/core/favorites.dart';
 import 'package:wander/core/theme.dart';
 import 'package:wander/features/city/city_detail_page.dart';
@@ -217,6 +222,100 @@ void main() {
     );
   });
 
+  testWidgets('P8 汇率接口成功后替换本地演示汇率', (tester) async {
+    final client = MockClient((request) async {
+      expect(request.url.host, 'open.er-api.com');
+      return http.Response(
+        jsonEncode({
+          'result': 'success',
+          'rates': {'JPY': 22.1},
+        }),
+        200,
+      );
+    });
+
+    await _pump(
+      tester,
+      const CurrencyPage(),
+      'zh',
+      1.0,
+      client: client,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 CNY = 22.10 JPY'), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsNothing);
+  });
+
+  testWidgets('P8 汇率失败时显示重试并保留默认换算', (tester) async {
+    final client = MockClient(
+      (_) async => http.Response('service unavailable', 503),
+    );
+
+    await _pump(
+      tester,
+      const CurrencyPage(),
+      'zh',
+      1.0,
+      client: client,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 CNY = 21.42 JPY'), findsOneWidget);
+    expect(find.text('重试'), findsOneWidget);
+  });
+
+  testWidgets('P10 输入后调用翻译接口并显示结果', (tester) async {
+    final client = MockClient((request) async {
+      expect(request.url.host, 'api.mymemory.translated.net');
+      return http.Response(
+        jsonEncode({
+          'responseData': {'translatedText': 'Hello'},
+        }),
+        200,
+      );
+    });
+
+    await _pump(
+      tester,
+      const TranslatePage(),
+      'zh',
+      1.0,
+      client: client,
+    );
+    await tester.enterText(find.byType(TextField), '你好');
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hello'), findsOneWidget);
+  });
+
+  testWidgets('P2 天气接口成功后更新首页温度', (tester) async {
+    final client = MockClient((request) async {
+      expect(request.url.host, 'api.open-meteo.com');
+      return http.Response(
+        jsonEncode({
+          'current': {
+            'temperature_2m': 31.4,
+            'weather_code': 0,
+          },
+        }),
+        200,
+      );
+    });
+
+    await _pump(
+      tester,
+      const HomePage(),
+      'zh',
+      1.0,
+      client: client,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('31°C'), findsOneWidget);
+  });
+
   testWidgets('全局路由表可构建', (tester) async {
     tester.view.physicalSize = const Size(1125, 2436);
     tester.view.devicePixelRatio = 3.0;
@@ -236,6 +335,8 @@ Future<PumpResult> _pump(
   String lang,
   double scale, {
   FavoritesModel? favorites,
+  http.Client? client,
+  AppServices? services,
 }) async {
   tester.view.physicalSize = const Size(1125, 2436);
   tester.view.devicePixelRatio = 3.0;
@@ -245,12 +346,20 @@ Future<PumpResult> _pump(
 
   final favoriteModel = favorites ?? FavoritesModel();
   final settingsModel = AppSettingsModel(lang: lang);
+  final appServices = services ??
+      AppServices.test(
+        client: client ??
+            MockClient((_) async => http.Response('error', 500)),
+      );
   await tester.pumpWidget(
-    FavoritesScope(
-      model: favoriteModel,
-      child: WScope(
-        model: settingsModel,
-        child: MaterialApp(theme: WTheme.light(), home: page),
+    ServicesScope(
+      services: appServices,
+      child: FavoritesScope(
+        model: favoriteModel,
+        child: WScope(
+          model: settingsModel,
+          child: MaterialApp(theme: WTheme.light(), home: page),
+        ),
       ),
     ),
   );

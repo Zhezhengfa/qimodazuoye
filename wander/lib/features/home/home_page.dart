@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
+import '../../core/data/network.dart';
 import '../../core/i18n.dart';
 import '../../core/tokens.dart';
 import '../city/city_detail_page.dart';
@@ -23,6 +24,8 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
+  bool _weatherRequested = false;
+  String? _weatherText;
 
   /// 首页可搜索的城市条目。名称与副标题会用三种语言分别建立索引，
   /// 因此即使当前界面是中文，输入 Tokyo / Paris 也能命中。
@@ -36,6 +39,31 @@ class _HomePageState extends State<HomePage> {
     _CityEntry(nameKey: 'city_kyoto', subtitleKey: 'lang_jp'),
     _CityEntry(nameKey: 'city_paris', subtitleKey: 'lang_fr'),
   ];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_weatherRequested) {
+      _weatherRequested = true;
+      _loadWeather();
+    }
+  }
+
+  Future<void> _loadWeather() async {
+    try {
+      final weather =
+          await ServicesScope.of(context).weather.currentTokyo();
+      if (!mounted) return;
+      setState(() {
+        _weatherText = '${weather.temperatureC.round()}°C';
+      });
+    } on Object {
+      // 网络失败时保留原型中的本地天气文案。
+    }
+  }
+
+  String _displayWeather(BuildContext context) =>
+      _weatherText ?? context.tr('weather');
 
   @override
   void dispose() {
@@ -98,7 +126,7 @@ class _HomePageState extends State<HomePage> {
             if (!isSearching) ...[
               _MyCityCard(
                 label: context.tr('my_city'),
-                weather: context.tr('weather'),
+                weather: _displayWeather(context),
                 offline: context.tr('offline_42mb'),
                 onTap: () => _toCity(context),
               ),
@@ -153,9 +181,7 @@ class _HomePageState extends State<HomePage> {
                 if (results[i].isMyCity)
                   _MyCityCard(
                     label: context.tr(results[i].nameKey),
-                    weather: results[i].subtitleKey == null
-                        ? ''
-                        : context.tr(results[i].subtitleKey!),
+                    weather: _displayWeather(context),
                     offline: results[i].offlineKey == null
                         ? ''
                         : context.tr(results[i].offlineKey!),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
+import '../../core/data/network.dart';
 import '../../core/tokens.dart';
 
 /// p8 · 汇率换算
@@ -15,12 +16,58 @@ class CurrencyPage extends StatefulWidget {
 }
 
 class _CurrencyPageState extends State<CurrencyPage> {
-  static const _rate = 21.42;
   static const _keys = [
     ['7', '8', '9', '⌫'],
     ['4', '5', '6', 'C'],
     ['1', '2', '3', '＝'],
   ];
+
+  double _rate = 21.42;
+  DateTime? _updatedAt;
+  bool _loading = false;
+  bool _hasError = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_loadRequested) {
+      _loadRequested = true;
+      _loadRate();
+    }
+  }
+
+  bool _loadRequested = false;
+
+  Future<void> _loadRate() async {
+    setState(() {
+      _loading = true;
+      _hasError = false;
+    });
+
+    try {
+      final result =
+          await ServicesScope.of(context).currency.latestCnyToJpy();
+      if (!mounted) return;
+      setState(() {
+        _rate = result.rate;
+        _updatedAt = result.updatedAt;
+      });
+    } on Object {
+      if (!mounted) return;
+      setState(() => _hasError = true);
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
+
+  String _formatTime() {
+    final time = _updatedAt ?? DateTime.now();
+    final hour = time.hour.toString().padLeft(2, '0');
+    final minute = time.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
+  }
 
   String _raw = '1280';
 
@@ -86,7 +133,16 @@ class _CurrencyPageState extends State<CurrencyPage> {
         ),
         title: Text(context.tr('p8_title')),
         actions: [
-          IconButton(onPressed: () {}, icon: const Icon(Icons.refresh)),
+          IconButton(
+            onPressed: _loading ? null : _loadRate,
+            icon: _loading
+                ? const SizedBox(
+                    width: WSpace.x4,
+                    height: WSpace.x4,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.refresh),
+          ),
           const SizedBox(width: WSpace.x2),
         ],
       ),
@@ -123,8 +179,9 @@ class _CurrencyPageState extends State<CurrencyPage> {
               children: [
                 Expanded(
                   child: Text(
-                    context.tr('rate_line'),
-                    style: WType.caption.copyWith(color: scheme.outline),
+                    '1 CNY = ${_rate.toStringAsFixed(2)} JPY',
+                    style:
+                        WType.caption.copyWith(color: scheme.outline),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -132,8 +189,11 @@ class _CurrencyPageState extends State<CurrencyPage> {
                 const SizedBox(width: WSpace.x2),
                 Flexible(
                   child: Text(
-                    '${context.tr('updated')} ${context.tr('updated_val')}',
-                    style: WType.caption.copyWith(color: scheme.outline),
+                    _updatedAt == null
+                        ? '${context.tr('updated')} ${context.tr('updated_val')}'
+                        : '${context.tr('updated')} ${_formatTime()}',
+                    style:
+                        WType.caption.copyWith(color: scheme.outline),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.end,
@@ -141,6 +201,28 @@ class _CurrencyPageState extends State<CurrencyPage> {
                 ),
               ],
             ),
+            if (_hasError) ...[
+              const SizedBox(height: WSpace.x1),
+              Row(
+                children: [
+                  Icon(Icons.wifi_off_outlined,
+                      size: WSpace.x4, color: scheme.error),
+                  const SizedBox(width: WSpace.x1),
+                  Expanded(
+                    child: Text(
+                      context.tr('error_msg'),
+                      style: WType.caption.copyWith(color: scheme.error),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _loading ? null : _loadRate,
+                    child: Text(context.tr('retry')),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: WSpace.x4),
             for (final row in _keys) ...[
               Row(

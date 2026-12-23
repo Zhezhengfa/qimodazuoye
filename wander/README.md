@@ -15,11 +15,12 @@
 | --- | --- |
 | 框架 | Flutter（stable），Dart，Material 3 |
 | 状态管理 | 自带 `InheritedWidget`（`WScope` 下发语言/主题、`FavoritesScope` 下发收藏），未引入额外状态管理库 |
-| 本地存储 | `shared_preferences` 持久化收藏点位、语言与主题设置，重启后恢复 |
+| 本地存储 | `shared_preferences` 持久化收藏点位、语言、主题设置和网络响应缓存，重启后恢复 |
+| 联网能力 | `http` 访问汇率、天气、翻译接口；统一超时、错误模型、过期缓存与离线兜底，失败时可重试 |
 | 国际化 | `core/i18n.dart` 内置中 / 英 / 韩三语词典，页面统一 `context.tr(key)` 取文案 |
 | 主题 | `core/theme.dart` 浅 / 深两套 `ColorScheme`；颜色 / 间距 / 圆角 / 字级全部取自 `core/tokens.dart` |
 | 测试 | `flutter_test` 组件测试 + golden 快照（`test/goldens/`）人工目检 |
-| 第三方依赖 | 仅 `cupertino_icons`；网络相关能力（汇率 / 天气 / 翻译 / 城市包）以 TODO 预留，未发请求 |
+| 第三方依赖 | `cupertino_icons`、`shared_preferences`、`http`；城市包文件下载与离线包管理仍为预留能力 |
 
 ## 三、功能清单（12 屏）
 
@@ -32,13 +33,13 @@
 | `/p5` | 点位详情 | `lib/features/spot/spot_detail_page.dart` |
 | `/p6` | 短语卡 · 分组 / 语速 | `lib/features/phrase/phrase_card_page.dart` |
 | `/p7` | 工具中心 | `lib/features/tools/tools_page.dart` |
-| `/p8` | 汇率换算 · 本地键盘 | `lib/features/currency/currency_page.dart` |
+| `/p8` | 汇率换算 · 真实汇率、键盘与失败重试 | `lib/features/currency/currency_page.dart` |
 | `/p9` | 时区 · 多城对照 + 滑块 | `lib/features/timezone/timezone_page.dart` |
-| `/p10` | 翻译 · 本地预置译文 | `lib/features/translate/translate_page.dart` |
+| `/p10` | 翻译 · 防抖请求、缓存、失败重试与本地示例兜底 | `lib/features/translate/translate_page.dart` |
 | `/p11` | 我的 · 资料 / 统计 / 菜单 | `lib/features/profile/profile_page.dart` |
 | `/p12` | 设置与关于 | `lib/features/settings/settings_page.dart` |
 
-已实现的能力：三语切换、深浅/跟随系统主题切换（设置页与我的页均可操作并持久化）、点位收藏（星标联动、本地持久化、个人中心数量统计）、首页城市搜索（三语名称/副标题索引、空结果与一键清空）、底部导航四项（首页 / 城市 / 工具 / 我的）、列表与详情跳转闭环。
+已实现的能力：三语切换、深浅/跟随系统主题切换（设置页与我的页均可操作并持久化）、点位收藏（星标联动、本地持久化、个人中心数量统计）、首页城市搜索（三语名称/副标题索引、空结果与一键清空）、首页实时天气、汇率在线换算、在线翻译与缓存兜底、底部导航四项（首页 / 城市 / 工具 / 我的）、列表与详情跳转闭环。
 
 ## 四、目录结构
 
@@ -52,6 +53,7 @@ wander/
 │   │   ├── theme.dart             # 浅 / 深两套 ColorScheme
 │   │   ├── app_state.dart         # AppSettingsModel + WScope + context.tr 扩展
 │   │   ├── favorites.dart         # 收藏集合 + SharedPreferences 持久化 + FavoritesScope
+│   │   ├── data/network.dart      # HTTP 客户端、缓存、汇率/天气/翻译仓库与 ServicesScope
 │   │   └── i18n.dart              # 中 / 英 / 韩三语词典
 │   ├── ui/
 │   │   ├── w_bottom_nav.dart      # 公共底部导航
@@ -107,11 +109,12 @@ flutter test --update-goldens
 - 界面文案一律 `context.tr(key)`，禁止中文硬编码；`Row` 内 `Text` 必须 `Expanded` / `Flexible` + `maxLines: 1` + `ellipsis`。
 - 单页尽量不超过 200 行，超出部分拆到 `widgets/` 子目录。
 
-**联网预留（TODO，未接后端）**：
+**联网实现与边界**：
 
-- 汇率：`https://open.er-api.com/v6/latest/CNY`
-- 天气：`https://api.open-meteo.com/v1/forecast`
-- 翻译：`https://api.mymemory.translated.net/get`
-- 城市包：`https://cdn.jsdelivr.net/gh/<owner>/<repo>@main/packs/index.json`
+- 汇率：`https://open.er-api.com/v6/latest/CNY`；成功后更新换算率和时间，失败时优先读取过期缓存，没有缓存则保留本地演示汇率并显示重试。
+- 天气：`https://api.open-meteo.com/v1/forecast`；当前只展示东京实时温度，失败时保留首页原有天气文案。
+- 翻译：`https://api.mymemory.translated.net/get`；输入停顿 500ms 后请求，按“目标语言 + 原文”缓存 1 天，失败时优先读取旧缓存，空输入仍展示内置短语示例。
+- 所有请求统一 10 秒超时；网络层位于 `lib/core/data/network.dart`，页面通过 `ServicesScope.of(context)` 获取仓库。
+- 城市包下载、`path_provider` 文件缓存、离线包管理页仍未实现；规划地址为 `https://cdn.jsdelivr.net/gh/<owner>/<repo>@main/packs/index.json`。
 
-**已知限制**：无真机 / 模拟器验证，未打出 APK；除收藏、语言、主题外的统计、短语、行程等仍为本地示例数据，首页搜索范围为内置城市包；地图为格纹示意，未接入真实瓦片。
+**已知限制**：无真机 / 模拟器验证，未打出 APK；除收藏、语言、主题、汇率、天气和翻译外的统计、短语、行程等仍为本地示例数据，首页搜索范围为内置城市包；地图为格纹示意，未接入真实瓦片。翻译接口存在免费调用额度，频繁请求可能返回限流错误，当前会进入失败/缓存兜底。

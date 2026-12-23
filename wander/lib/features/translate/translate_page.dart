@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
+import '../../core/data/network.dart';
 import '../../core/i18n.dart';
 import '../../core/tokens.dart';
 
@@ -20,22 +23,123 @@ class _TranslatePageState extends State<TranslatePage> {
   static const _langKeys = ['lang_zh', 'lang_en', 'lang_ko'];
 
   final _controller = TextEditingController();
+  Timer? _debounce;
+  String? _onlineResult;
+  bool _loading = false;
+  bool _hasError = false;
 
   String _target = 'en';
 
   @override
   void initState() {
     super.initState();
-    _controller.addListener(() => setState(() {}));
+    _controller.addListener(_onControllerChanged);
   }
 
   @override
   void dispose() {
+    _debounce?.cancel();
+    _controller.removeListener(_onControllerChanged);
     _controller.dispose();
     super.dispose();
   }
 
+  void _onControllerChanged() {
+    setState(() {});
+    _debounce?.cancel();
+    final query = _controller.text.trim();
+    if (query.isEmpty) {
+      setState(() {
+        _onlineResult = null;
+        _hasError = false;
+        _loading = false;
+      });
+      return;
+    }
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      _translate(query);
+    });
+  }
+
+  void _switchTarget(String lang) {
+    if (lang == _target) return;
+    setState(() => _target = lang);
+    final query = _controller.text.trim();
+    if (query.isNotEmpty) {
+      _debounce?.cancel();
+      _translate(query);
+    }
+  }
+
+  Future<void> _translate(String query) async {
+    setState(() {
+      _loading = true;
+      _hasError = false;
+    });
+
+    try {
+      final result = await ServicesScope.of(context).translation.translate(
+        text: query,
+        targetLang: _target,
+      );
+      if (!mounted) return;
+      setState(() {
+        _onlineResult = result.text;
+        _hasError = false;
+      });
+    } on Object {
+      if (!mounted) return;
+      setState(() => _hasError = true);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
   void _fill(String text) => _controller.text = text;
+
+  Widget _buildResult(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final query = _controller.text.trim();
+
+    if (_loading && _onlineResult == null) {
+      return Text(
+        context.tr('loading'),
+        style: WType.title.copyWith(color: scheme.outline),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+
+    if (_hasError && _onlineResult == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.tr('error_msg'),
+            style: WType.body.copyWith(color: scheme.error),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          TextButton(
+            onPressed: _loading
+                ? null
+                : () => _translate(query),
+            child: Text(context.tr('retry')),
+          ),
+        ],
+      );
+    }
+
+    final text = query.isEmpty
+        ? AppStrings.of(_target, 'tr_result')
+        : (_onlineResult ?? '');
+    return Text(
+      text,
+      style: WType.title.copyWith(color: scheme.onSurface),
+      maxLines: 4,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +168,7 @@ class _TranslatePageState extends State<TranslatePage> {
                     child: _Pill(
                       text: context.tr(_langKeys[i]),
                       selected: _langs[i] == _target,
-                      onTap: () => setState(() => _target = _langs[i]),
+                      onTap: () => _switchTarget(_langs[i]),
                     ),
                   ),
                 ],
@@ -110,18 +214,15 @@ class _TranslatePageState extends State<TranslatePage> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(
-                            // TODO: 接翻译接口后替换为在线结果。
-                            AppStrings.of(_target, 'tr_result'),
-                            style:
-                                WType.title.copyWith(color: scheme.onSurface),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                        Expanded(child: _buildResult(context)),
+                        if (!_hasError) ...[
+                          const SizedBox(width: WSpace.x2),
+                          _StaticPill(
+                            text: _loading
+                                ? context.tr('loading')
+                                : context.tr('result_online'),
                           ),
-                        ),
-                        const SizedBox(width: WSpace.x2),
-                        _StaticPill(text: context.tr('result_online')),
+                        ],
                       ],
                     ),
                     const SizedBox(height: WSpace.x3),

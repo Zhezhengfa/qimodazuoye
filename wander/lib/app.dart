@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'core/app_state.dart';
+import 'core/data/network.dart';
 import 'core/favorites.dart';
 import 'core/theme.dart';
 import 'ui/w_device_frame.dart';
@@ -28,10 +29,12 @@ class WanderApp extends StatefulWidget {
 class _WanderAppState extends State<WanderApp> {
   final AppSettingsModel _settings = AppSettingsModel();
   final FavoritesModel _favorites = FavoritesModel();
+  late final Future<AppServices> _servicesFuture;
 
   @override
   void initState() {
     super.initState();
+    _servicesFuture = AppServices.create();
     _settings.load();
     _favorites.load();
   }
@@ -45,36 +48,54 @@ class _WanderAppState extends State<WanderApp> {
 
   @override
   Widget build(BuildContext context) {
-    return FavoritesScope(
-      model: _favorites,
-      child: WScope(
-        model: _settings,
-        child: MaterialApp(
-          title: 'Wander',
-          debugShowCheckedModeBanner: false,
-          theme: WTheme.light(),
-          darkTheme: WTheme.dark(),
-          themeMode: _settings.themeMode,
-          builder: (context, child) =>
-              WDeviceFrame(child: child ?? const SizedBox.shrink()),
-          initialRoute: DevIndexPage.route,
-          routes: {
-            DevIndexPage.route: (_) => const DevIndexPage(),
-            OnboardingPage.route: (_) => const OnboardingPage(),
-            HomePage.route: (_) => const HomePage(),
-            CityDetailPage.route: (_) => const CityDetailPage(),
-            MapPage.route: (_) => const MapPage(),
-            SpotDetailPage.route: (_) => const SpotDetailPage(),
-            PhraseCardPage.route: (_) => const PhraseCardPage(),
-            ToolsPage.route: (_) => const ToolsPage(),
-            CurrencyPage.route: (_) => const CurrencyPage(),
-            TimezonePage.route: (_) => const TimezonePage(),
-            TranslatePage.route: (_) => const TranslatePage(),
-            ProfilePage.route: (_) => const ProfilePage(),
-            SettingsPage.route: (_) => const SettingsPage(),
-          },
-        ),
-      ),
+    return FutureBuilder<AppServices>(
+      future: _servicesFuture,
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const Directionality(
+            textDirection: TextDirection.ltr,
+            child: Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            ),
+          );
+        }
+
+        return ServicesScope(
+          services: snapshot.data!,
+          child: FavoritesScope(
+            model: _favorites,
+            child: WScope(
+              model: _settings,
+              child: MaterialApp(
+                title: 'Wander',
+                debugShowCheckedModeBanner: false,
+                theme: WTheme.light(),
+                darkTheme: WTheme.dark(),
+                themeMode: _settings.themeMode,
+                builder: (context, child) => WDeviceFrame(
+                  child: child ?? const SizedBox.shrink(),
+                ),
+                initialRoute: DevIndexPage.route,
+                routes: {
+                  DevIndexPage.route: (_) => const DevIndexPage(),
+                  OnboardingPage.route: (_) => const OnboardingPage(),
+                  HomePage.route: (_) => const HomePage(),
+                  CityDetailPage.route: (_) => const CityDetailPage(),
+                  MapPage.route: (_) => const MapPage(),
+                  SpotDetailPage.route: (_) => const SpotDetailPage(),
+                  PhraseCardPage.route: (_) => const PhraseCardPage(),
+                  ToolsPage.route: (_) => const ToolsPage(),
+                  CurrencyPage.route: (_) => const CurrencyPage(),
+                  TimezonePage.route: (_) => const TimezonePage(),
+                  TranslatePage.route: (_) => const TranslatePage(),
+                  ProfilePage.route: (_) => const ProfilePage(),
+                  SettingsPage.route: (_) => const SettingsPage(),
+                },
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

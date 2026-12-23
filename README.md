@@ -16,16 +16,7 @@
 | --- | --- | --- |
 | ![浅草寺](wander/assets/images/spots/senso_ji.jpg) | ![筑地市场](wander/assets/images/spots/tsukiji.jpg) | ![涩谷十字路口](wander/assets/images/spots/shibuya.jpg) |
 
-真机界面截图建议放入 `wander/screenshots/`，可按以下文件名补充：
-
-```text
-wander/screenshots/android_01_onboarding.png
-wander/screenshots/android_02_home.png
-wander/screenshots/android_03_city.png
-wander/screenshots/android_04_spot.png
-wander/screenshots/android_05_trip.png
-wander/screenshots/android_06_profile.png
-```
+完整截图清单、文件名和建议操作见 [真机截图目录](wander/screenshots/README.md)。除首屏 6 张核心页面外，建议再补搜索、地图路线、短语、汇率、时区、翻译和设置页，以证明主要功能闭环。
 
 补图后可使用下面的网格：
 
@@ -41,7 +32,19 @@ wander/screenshots/android_06_profile.png
 
 ## 下载安装
 
-当前提供 Android Debug APK 构建方式；仓库暂未发布正式 Release。
+当前课程验收版本为 Android Debug APK，仓库暂未发布正式 GitHub Release，也未提供 iOS 安装包。
+
+- **Android**：可直接下载 `wander/build/app/outputs/flutter-apk/app-debug.apk`，或按下面的命令重新构建。
+- **iOS**：本次课程验收未配置签名和发布流程，暂不提供安装包。
+- **扫码安装**：将 APK 上传到 GitHub Releases 或任意可直接下载的 HTTPS 地址后，把下载链接生成二维码并保存为 `wander/screenshots/download-qr.png`，即可使用下面的展示形式：
+
+```markdown
+<img src="wander/screenshots/download-qr.png" width="220" alt="Android APK 下载二维码">
+```
+
+扫码后若微信或系统浏览器拦截下载，请点击右上角菜单选择“在浏览器打开”；安装时允许当前浏览器或文件管理器安装未知来源应用。
+
+构建命令：
 
 ```bash
 cd wander
@@ -55,8 +58,6 @@ flutter build apk --debug
 wander/build/app/outputs/flutter-apk/app-debug.apk
 ```
 
-将 APK 传到 Android 手机后安装；如系统提示未知来源，请在系统设置中允许当前文件管理器或浏览器安装应用。
-
 也可以运行到已连接的真机、模拟器或桌面端：
 
 ```bash
@@ -65,7 +66,7 @@ flutter devices
 flutter run -d <device-id>
 ```
 
-已在 Windows 中文项目路径下通过 `android.overridePathCheck=true` 放开 Android Gradle 路径检查，并成功生成 Debug APK。iOS 未纳入本次课程验收，未提供 iOS 签名和发布流程。
+已在 Windows 中文项目路径下通过 `android.overridePathCheck=true` 放开 Android Gradle 路径检查，并成功生成 Debug APK。
 
 ## 功能
 

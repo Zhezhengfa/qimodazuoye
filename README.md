@@ -24,7 +24,7 @@
 | --- | --- | --- |
 | ![埃菲尔铁塔](wander/assets/images/spots/eiffel.jpg) | ![卢浮宫](wander/assets/images/spots/louvre.jpg) | ![花神咖啡馆](wander/assets/images/spots/cafe_flore.jpg) |
 
-完整截图清单、文件名和建议操作见 [真机截图目录](wander/screenshots/README.md)。首批已归档引导、首页、三城列表、景点详情、地图、朗读反馈、个人中心、工具、汇率和三语翻译截图。行程规划、有效搜索结果、时区、设置与关于，以及京都/巴黎的独立景点详情仍建议补拍；设置页建议安装 v1.0.2 后再截取，避免版本号仍显示旧版。
+完整截图清单、文件名和建议操作见 [真机截图目录](wander/screenshots/README.md)。首批已归档引导、首页、三城列表、京都景点详情、浅草寺详情、行程、地图、朗读反馈、个人中心、工具、汇率、时区和三语翻译截图。有效搜索结果、设置与关于、巴黎独立景点详情仍建议补拍；设置页建议安装 v1.0.2 后再截取，避免版本号仍显示旧版。巴黎景点截图若使用带明显图库水印的素材，不建议直接放入公开 README，可替换为授权图片、自行拍摄素材或重新截取无水印页面。
 
 ### 核心页面
 
@@ -39,6 +39,10 @@
 | 地图路线 | 短语朗读反馈 | 个人中心 |
 | --- | --- | --- |
 | ![地图路线](wander/screenshots/android_08_map_route.png) | ![短语朗读反馈](wander/screenshots/android_09b_phrase_tts.png) | ![个人中心](wander/screenshots/android_06_profile.png) |
+
+| 京都景点详情 | 行程规划 | 时区对照 |
+| --- | --- | --- |
+| ![京都景点详情](wander/screenshots/android_04b_kyoto_spot.png) | ![行程规划](wander/screenshots/android_05_trip.png) | ![时区对照](wander/screenshots/android_12_timezone.png) |
 
 ### 工具与翻译
 

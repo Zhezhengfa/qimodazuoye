@@ -2,7 +2,7 @@
 
 建议使用 Android 真机截取竖屏全屏图，优先保持中文界面、浅色主题、系统字号为默认。截图不要包含开发索引页、调试边框、崩溃提示或测试 SnackBar；如要展示提示，可保留一次正常的成功反馈。
 
-首批已归档 13 张：`android_01`、`android_02`、`android_03`、`android_03b`、`android_03c`、`android_04`、`android_06`、`android_08`、`android_09b`、`android_10`、`android_11`、`android_13` 和 `android_13b`。行程、有效搜索结果、时区、设置、京都/巴黎景点详情及系统 TTS 设置页仍可补拍；设置页请在 v1.0.2 或更新版本上截取。
+首批已归档 16 张：`android_01`、`android_02`、`android_03`、`android_03b`、`android_03c`、`android_04`、`android_04b`、`android_05`、`android_06`、`android_08`、`android_09b`、`android_10`、`android_11`、`android_12`、`android_13` 和 `android_13b`。有效搜索结果、设置、巴黎景点详情及系统 TTS 设置页仍可补拍；设置页请在 v1.0.2 或更新版本上截取。巴黎景点图若带有明显图库水印，不建议直接用于公开 README。
 
 ## 首屏与三城验证（建议 10 张）
 

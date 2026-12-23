@@ -86,6 +86,29 @@ void main() {
     expect(find.text('1'), findsWidgets);
   });
 
+  testWidgets('P2 搜索过滤：跨语言命中、空结果、清空恢复', (tester) async {
+    await _pump(tester, const HomePage(), 'zh', 1.0);
+
+    expect(find.text('京都'), findsOneWidget);
+    expect(find.text('巴黎'), findsOneWidget);
+
+    // 界面是中文，但输入英文 Tokyo 也应通过三语索引命中「东京」。
+    await tester.enterText(find.byType(TextField), 'Tokyo');
+    await tester.pumpAndSettle();
+    expect(find.text('东京'), findsOneWidget);
+    expect(find.text('京都'), findsNothing);
+    expect(find.text('巴黎'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'not-a-city');
+    await tester.pumpAndSettle();
+    expect(find.text('没有找到匹配的城市'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.cancel));
+    await tester.pumpAndSettle();
+    expect(find.text('京都'), findsOneWidget);
+    expect(find.text('巴黎'), findsOneWidget);
+  });
+
   testWidgets('P4 地图 · 渲染快照（人工目检用）', (tester) async {
     await _pump(tester, const MapPage(), 'zh', 1.0);
     await expectLater(

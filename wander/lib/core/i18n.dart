@@ -4,7 +4,7 @@
 class AppStrings {
   AppStrings._();
 
-  static const List<String> supported = ["zh", "en", "ko"];
+  static const List<String> supported = ["ko", "en", "zh"];
 
   static const Map<String, Map<String, String>> _data = {
     "zh": {
@@ -59,6 +59,7 @@ class AppStrings {
       "lang_ko": "한국어",
       "no_login": "无需登录，数据只存本机",
       "search_hint": "搜索城市、点位、短语",
+      "search_no_result": "没有找到匹配的城市",
       "my_city": "东京",
       "offline_42mb": "离线 42MB",
       "city_packs": "城市包",
@@ -254,6 +255,7 @@ class AppStrings {
       "lang_ko": "한국어",
       "no_login": "No login · data stays on device",
       "search_hint": "Search cities, spots, phrases",
+      "search_no_result": "No matching cities found",
       "my_city": "Tokyo",
       "offline_42mb": "Offline 42MB",
       "city_packs": "City Packs",
@@ -449,6 +451,7 @@ class AppStrings {
       "lang_ko": "한국어",
       "no_login": "로그인 불필요 · 데이터는 기기에만 저장",
       "search_hint": "도시, 장소, 구문 검색",
+      "search_no_result": "일치하는 도시를 찾을 수 없어요",
       "my_city": "도쿄",
       "offline_42mb": "오프라인 42MB",
       "city_packs": "도시 팩",

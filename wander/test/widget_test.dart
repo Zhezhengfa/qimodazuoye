@@ -12,7 +12,9 @@ import 'package:wander/core/data/network.dart';
 import 'package:wander/core/data/pack_file_backend.dart';
 import 'package:wander/core/data/packs.dart';
 import 'package:wander/core/favorites.dart';
+import 'package:wander/core/saved_places.dart';
 import 'package:wander/core/theme.dart';
+import 'package:wander/core/trips.dart';
 import 'package:wander/features/city/city_detail_page.dart';
 import 'package:wander/features/home/home_page.dart';
 import 'package:wander/features/map/map_page.dart';
@@ -25,6 +27,7 @@ import 'package:wander/features/currency/currency_page.dart';
 import 'package:wander/features/timezone/timezone_page.dart';
 import 'package:wander/features/translate/translate_page.dart';
 import 'package:wander/features/profile/profile_page.dart';
+import 'package:wander/features/saved/saved_places_page.dart';
 import 'package:wander/features/settings/settings_page.dart';
 
 /// 逐屏布局冒烟测试。每实现一屏，往 pages 里加一条。
@@ -80,9 +83,10 @@ void main() {
     expect(find.byIcon(Icons.star), findsNWidgets(2));
 
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getStringList(FavoritesModel.storageKey), [
-      SpotDetailPage.defaultSpotId,
-    ]);
+    final storedIds = _storedPlaceIds(
+      prefs.getStringList(FavoritesModel.storageKey),
+    );
+    expect(storedIds, {SpotDetailPage.defaultSpotId});
 
     await tester.tap(find.byIcon(Icons.star).first);
     await tester.pumpAndSettle();
@@ -129,7 +133,7 @@ void main() {
     expect(find.byIcon(Icons.star), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect(
-      prefs.getStringList(FavoritesModel.storageKey),
+      _storedPlaceIds(prefs.getStringList(FavoritesModel.storageKey)),
       contains(CityDetailPage.cityFavoriteId),
     );
     expect(pump.favorites.isFavorite(CityDetailPage.cityFavoriteId), isTrue);
@@ -213,7 +217,7 @@ void main() {
     );
     final prefs = await SharedPreferences.getInstance();
     expect(
-      prefs.getStringList(FavoritesModel.storageKey),
+      _storedPlaceIds(prefs.getStringList(FavoritesModel.storageKey)),
       contains('tokyo_dynamic_spot'),
     );
   });
@@ -248,6 +252,55 @@ void main() {
     await tester.tap(find.text('复制'));
     await tester.pump();
     expect(find.text('地址已复制'), findsOneWidget);
+  });
+
+  testWidgets('P5 加入行程后更新统计、持久化并可进入行程页', (tester) async {
+    final pump = await _pump(tester, const SpotDetailPage(), 'zh', 1.0);
+
+    await tester.tap(find.text('加入行程'));
+    await tester.pumpAndSettle();
+
+    expect(pump.trips.count, 1);
+    expect(find.text('已加入'), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+      _storedPlaceIds(prefs.getStringList(TripModel.storageKey)),
+      contains(SpotDetailPage.defaultSpotId),
+    );
+
+    final profilePump = await _pump(
+      tester,
+      const ProfilePage(),
+      'zh',
+      1.0,
+      trips: pump.trips,
+    );
+    expect(profilePump.trips.count, 1);
+
+    await tester.tap(find.text('我的行程'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TripPage), findsOneWidget);
+    expect(find.text('浅草寺'), findsOneWidget);
+  });
+
+  testWidgets('P11 收藏列表展示已保存地点', (tester) async {
+    final favorites = FavoritesModel(
+      initialIds: {SpotDetailPage.defaultSpotId},
+    );
+    await _pump(
+      tester,
+      const ProfilePage(),
+      'zh',
+      1.0,
+      favorites: favorites,
+    );
+
+    await tester.tap(find.text('我的收藏'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FavoritesPage), findsOneWidget);
+    expect(find.text('浅草寺'), findsOneWidget);
   });
 
   testWidgets('P4 地图 · 渲染快照（人工目检用）', (tester) async {
@@ -550,7 +603,21 @@ void main() {
   });
 }
 
-typedef PumpResult = ({FavoritesModel favorites, AppSettingsModel settings});
+Set<String> _storedPlaceIds(List<String>? raw) {
+  return (raw ?? const <String>{}).map((item) {
+    try {
+      return SavedPlace.fromJson(jsonDecode(item) as Map<String, dynamic>).id;
+    } on Object {
+      return item;
+    }
+  }).toSet();
+}
+
+typedef PumpResult = ({
+  FavoritesModel favorites,
+  TripModel trips,
+  AppSettingsModel settings,
+});
 
 class _InMemoryPackFiles implements PackFileBackend {
   final Map<String, List<int>> _files = {};
@@ -573,6 +640,7 @@ Future<PumpResult> _pump(
   String lang,
   double scale, {
   FavoritesModel? favorites,
+  TripModel? trips,
   http.Client? client,
   AppServices? services,
 }) async {
@@ -583,6 +651,7 @@ Future<PumpResult> _pump(
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
   final favoriteModel = favorites ?? FavoritesModel();
+  final tripModel = trips ?? TripModel();
   final settingsModel = AppSettingsModel(lang: lang);
   final appServices = services ??
       AppServices.test(
@@ -592,15 +661,29 @@ Future<PumpResult> _pump(
   await tester.pumpWidget(
     ServicesScope(
       services: appServices,
-      child: FavoritesScope(
-        model: favoriteModel,
-        child: WScope(
-          model: settingsModel,
-          child: MaterialApp(theme: WTheme.light(), home: page),
+      child: TripScope(
+        model: tripModel,
+        child: FavoritesScope(
+          model: favoriteModel,
+          child: WScope(
+            model: settingsModel,
+            child: MaterialApp(
+            theme: WTheme.light(),
+            home: page,
+            routes: {
+              TripPage.route: (_) => const TripPage(),
+              FavoritesPage.route: (_) => const FavoritesPage(),
+            },
+          ),
+          ),
         ),
       ),
     ),
   );
   await tester.pumpAndSettle();
-  return (favorites: favoriteModel, settings: settingsModel);
+  return (
+    favorites: favoriteModel,
+    trips: tripModel,
+    settings: settingsModel,
+  );
 }

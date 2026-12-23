@@ -11,6 +11,7 @@ import '../onboarding/onboarding_page.dart';
 import '../packs/offline_packs_page.dart';
 import '../phrase/phrase_card_page.dart';
 import '../profile/profile_page.dart';
+import '../saved/saved_places_page.dart';
 import '../settings/settings_page.dart';
 import '../spot/spot_detail_page.dart';
 import '../timezone/timezone_page.dart';
@@ -37,6 +38,8 @@ class DevIndexPage extends StatelessWidget {
     (ProfilePage.route, 'p11'),
     (SettingsPage.route, 'p12'),
     (OfflinePacksPage.route, 'packs_title'),
+    (TripPage.route, 'trip_title'),
+    (FavoritesPage.route, 'favorites_title'),
   ];
 
   @override

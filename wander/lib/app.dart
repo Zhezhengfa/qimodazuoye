@@ -4,6 +4,7 @@ import 'core/app_state.dart';
 import 'core/data/network.dart';
 import 'core/favorites.dart';
 import 'core/theme.dart';
+import 'core/trips.dart';
 import 'ui/w_device_frame.dart';
 import 'features/city/city_detail_page.dart';
 import 'features/currency/currency_page.dart';
@@ -14,6 +15,7 @@ import 'features/onboarding/onboarding_page.dart';
 import 'features/packs/offline_packs_page.dart';
 import 'features/phrase/phrase_card_page.dart';
 import 'features/profile/profile_page.dart';
+import 'features/saved/saved_places_page.dart';
 import 'features/settings/settings_page.dart';
 import 'features/spot/spot_detail_page.dart';
 import 'features/timezone/timezone_page.dart';
@@ -30,6 +32,7 @@ class WanderApp extends StatefulWidget {
 class _WanderAppState extends State<WanderApp> {
   final AppSettingsModel _settings = AppSettingsModel();
   final FavoritesModel _favorites = FavoritesModel();
+  final TripModel _trips = TripModel();
   late final Future<AppServices> _servicesFuture;
 
   @override
@@ -38,12 +41,14 @@ class _WanderAppState extends State<WanderApp> {
     _servicesFuture = AppServices.create();
     _settings.load();
     _favorites.load();
+    _trips.load();
   }
 
   @override
   void dispose() {
     _settings.dispose();
     _favorites.dispose();
+    _trips.dispose();
     _servicesFuture.then((services) => services.dispose());
     super.dispose();
   }
@@ -64,11 +69,13 @@ class _WanderAppState extends State<WanderApp> {
 
         return ServicesScope(
           services: snapshot.data!,
-          child: FavoritesScope(
-            model: _favorites,
-            child: WScope(
-              model: _settings,
-              child: MaterialApp(
+          child: TripScope(
+            model: _trips,
+            child: FavoritesScope(
+              model: _favorites,
+              child: WScope(
+                model: _settings,
+                child: MaterialApp(
                 title: 'Wander',
                 debugShowCheckedModeBanner: false,
                 theme: WTheme.light(),
@@ -131,10 +138,13 @@ class _WanderAppState extends State<WanderApp> {
                   TimezonePage.route: (_) => const TimezonePage(),
                   TranslatePage.route: (_) => const TranslatePage(),
                   ProfilePage.route: (_) => const ProfilePage(),
+                  FavoritesPage.route: (_) => const FavoritesPage(),
+                  TripPage.route: (_) => const TripPage(),
                   SettingsPage.route: (_) => const SettingsPage(),
                   OfflinePacksPage.route: (_) =>
                       const OfflinePacksPage(),
                 },
+              ),
               ),
             ),
           ),

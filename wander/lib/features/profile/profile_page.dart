@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../core/app_state.dart';
 import '../../core/favorites.dart';
 import '../../core/tokens.dart';
+import '../../core/trips.dart';
 import '../../ui/w_bottom_nav.dart';
+import '../saved/saved_places_page.dart';
 import '../settings/settings_page.dart';
 
 /// p11 · 我的
@@ -17,13 +19,14 @@ class ProfilePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final favorites = FavoritesScope.of(context);
+    final trips = TripScope.of(context);
     final settings = WScope.of(context);
     final isDark = settings.themeMode == ThemeMode.dark;
     final stats = <List<String>>[
       ['3', 'stat_cities'],
       [favorites.count.toString(), 'stat_fav'],
       ['48', 'stat_phrase'],
-      ['2', 'stat_trip'],
+      [trips.count.toString(), 'stat_trip'],
     ];
     return Scaffold(
       appBar: AppBar(
@@ -156,11 +159,20 @@ class ProfilePage extends StatelessWidget {
               child: Column(
                 children: [
                   _MenuRow(
+                    icon: Icons.route_outlined,
+                    title: context.tr('my_trip'),
+                    trailingText: trips.count.toString(),
+                    divider: true,
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(TripPage.route),
+                  ),
+                  _MenuRow(
                     icon: Icons.star_border,
                     title: context.tr('my_fav'),
                     trailingText: favorites.count.toString(),
                     divider: true,
-                    onTap: () {},
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(FavoritesPage.route),
                   ),
                   _MenuRow(
                     icon: Icons.cloud_download_outlined,

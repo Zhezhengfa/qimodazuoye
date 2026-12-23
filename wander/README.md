@@ -14,14 +14,14 @@
 | 项 | 说明 |
 | --- | --- |
 | 框架 | Flutter（stable），Dart，Material 3 |
-| 状态管理 | 自带 `InheritedWidget`（`WScope` 下发语言/主题、`FavoritesScope` 下发收藏），未引入额外状态管理库 |
-| 本地存储 | `shared_preferences` 持久化收藏的城市/点位 ID、语言、主题设置、网络响应缓存、城市包元数据和 Web 端城市包正文；原生端城市包正文写入应用文档目录 |
+| 状态管理 | 自带 `InheritedWidget`（`WScope` 下发语言/主题、`FavoritesScope` 下发收藏、`TripScope` 下发行程），未引入额外状态管理库 |
+| 本地存储 | `shared_preferences` 持久化收藏/行程条目（含标题与三语键，兼容旧版纯 ID）、语言、主题设置、网络响应缓存、城市包元数据和 Web 端城市包正文；原生端城市包正文写入应用文档目录 |
 | 联网能力 | `http` 访问汇率、天气、翻译接口与城市包清单/下载；统一超时、错误模型、过期缓存、下载进度、失败重试和离线兜底 |
 | 城市包 | `path_provider` 管理本地 JSON 文件；P12 进入离线包管理页，支持下载、重新下载、删除、版本/大小/时间展示。P3 优先读取包内 `spots` 渲染列表，未下载、解析失败或无点位时回退内置数据；点击点位携带稳定 ID 进入 P5 |
 | 国际化 | `core/i18n.dart` 内置中 / 英 / 韩三语词典，页面统一 `context.tr(key)` 取文案 |
 | 主题 | `core/theme.dart` 浅 / 深两套 `ColorScheme`；颜色 / 间距 / 圆角 / 字级全部取自 `core/tokens.dart` |
 | 测试 | `flutter_test` 组件测试 + golden 快照（`test/goldens/`）人工目检 |
-| 第三方依赖 | `cupertino_icons`、`shared_preferences`、`http`；城市包文件下载与离线包管理仍为预留能力 |
+| 第三方依赖 | `cupertino_icons`、`shared_preferences`、`http`、`path_provider` |
 
 ## 三、功能清单（12 屏）
 
@@ -40,8 +40,10 @@
 | `/p11` | 我的 · 资料 / 统计 / 菜单 | `lib/features/profile/profile_page.dart` |
 | `/p12` | 设置与关于 | `lib/features/settings/settings_page.dart` |
 | `/packs` | 扩展页 · 离线城市包管理 | `lib/features/packs/offline_packs_page.dart` |
+| `/trips` | 扩展页 · 我的行程列表 | `lib/features/saved/saved_places_page.dart` |
+| `/favorites` | 扩展页 · 我的收藏列表 | `lib/features/saved/saved_places_page.dart` |
 
-已实现的能力：三语切换、深浅/跟随系统主题切换（设置页与我的页均可操作并持久化）、城市与点位收藏（P3 城市星标、P5 点位星标、本地持久化、个人中心数量统计）、首页城市搜索（三语名称/副标题索引、空结果与一键清空）、首页实时天气、汇率在线换算、在线翻译与缓存兜底、城市包清单/下载/文件缓存/删除/进度与重试、P3 离线点位渲染及点位参数跳转、底部导航四项（首页 / 城市 / 工具 / 我的）、列表与详情跳转闭环。
+已实现的能力：三语切换、深浅/跟随系统主题切换（设置页与我的页均可操作并持久化）、城市与点位收藏、P5 加入/移出行程、收藏与行程列表查看/删除/重新进入详情、P11 数量统计与菜单联动、首页城市搜索（三语名称/副标题索引、空结果与一键清空）、首页实时天气、汇率在线换算、在线翻译与缓存兜底、城市包清单/下载/文件缓存/删除/进度与重试、P3 离线点位渲染及点位参数跳转、底部导航四项（首页 / 城市 / 工具 / 我的）、列表与详情跳转闭环。
 
 ## 四、目录结构
 
@@ -54,7 +56,9 @@ wander/
 │   │   ├── tokens.dart            # 设计令牌（颜色 / 间距 / 圆角 / 字级 / 尺寸）
 │   │   ├── theme.dart             # 浅 / 深两套 ColorScheme
 │   │   ├── app_state.dart         # AppSettingsModel + WScope + context.tr 扩展
-│   │   ├── favorites.dart         # 收藏集合 + SharedPreferences 持久化 + FavoritesScope
+│   │   ├── favorites.dart         # 收藏模型 + FavoritesScope
+│   │   ├── trips.dart             # 行程模型 + TripScope
+│   │   ├── saved_places.dart      # 收藏/行程共用的地点条目、迁移与持久化
 │   │   ├── data/network.dart      # HTTP 客户端、汇率/天气/翻译仓库与服务注入
 │   │   ├── data/packs.dart        # 城市包清单、下载进度、元数据与状态管理
 │   │   ├── data/pack_file_*.dart  # 原生文件存储与 Web 本地缓存的平台实现
@@ -62,7 +66,7 @@ wander/
 │   ├── ui/
 │   │   ├── w_bottom_nav.dart      # 公共底部导航
 │   │   └── w_device_frame.dart    # 桌面 / 宽屏下的手机画框
-│   ├── features/                  # 12 屏 + 开发索引页
+│   ├── features/                  # 12 个主页面、离线包/收藏/行程扩展页与开发索引
 │   └── ...
 ├── test/
 │   ├── widget_test.dart           # 三语言 × 字号 + golden 快照用例
@@ -92,7 +96,7 @@ flutter pub get
 # 运行（可选 -d chrome / -d windows / -d <android 设备>）
 flutter run
 
-# 跑全部组件测试、仓库测试与快照（当前 85 个测试用例）
+# 跑全部组件测试、仓库测试与快照（当前 84 个测试用例）
 flutter test
 
 # 更新 golden 快照（布局改动后）
@@ -120,7 +124,7 @@ flutter test --update-goldens
 - 翻译：`https://api.mymemory.translated.net/get`；输入停顿 500ms 后请求，按“目标语言 + 原文”缓存 1 天，失败时优先读取旧缓存，空输入仍展示内置短语示例。
 - 所有请求统一 10 秒超时；网络层位于 `lib/core/data/network.dart`，页面通过 `ServicesScope.of(context)` 获取仓库。
 - 城市包：先拉取 `packs/index.json` 清单，再按版本化 URL 下载 JSON；原生端保存到应用文档目录的 `wander_packs/`，Web 端保存到 `SharedPreferences`，元数据记录版本、大小、下载时间和存储位置。
-- 城市包当前已打通下载、缓存、删除、重试、P3 状态展示和包内点位渲染：P3 会优先读取已安装 JSON 的 `spots`，点位名称、外文原名、时间、分类、标签、地址和简介均由城市包字段与三语键共同驱动；删除城市包或包内无有效点位时回退内置示例。P5 地址复制已接入系统剪贴板，“加入行程”和导航仍有后续交互待补。
+- 城市包当前已打通下载、缓存、删除、重试、P3 状态展示和包内点位渲染：P3 会优先读取已安装 JSON 的 `spots`，点位名称、外文原名、时间、分类、标签、地址和简介均由城市包字段与三语键共同驱动；删除城市包或包内无有效点位时回退内置示例。P5 地址复制、加入/移出行程已接通；行程和收藏均可在独立列表中删除并重新进入对应页面。P5 的地图导航仍进入示意地图，尚未接入真实地图瓦片和路线规划。
 - 所有请求统一 10 秒超时；网络层位于 `lib/core/data/`，页面通过 `ServicesScope.of(context)` 获取仓库或 `PackController`。
 
 **已知限制**：无真机 / 模拟器验证，未打出 APK；除收藏、语言、主题、汇率、天气和翻译外的统计、短语、行程等仍为本地示例数据，首页搜索范围为内置城市包；地图为格纹示意，未接入真实瓦片。翻译接口存在免费调用额度，频繁请求可能返回限流错误，当前会进入失败/缓存兜底。

@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../../core/app_state.dart';
 import '../../core/favorites.dart';
+import '../../core/saved_places.dart';
 import '../../core/tokens.dart';
+import '../../core/trips.dart';
 import '../map/map_page.dart';
 
 /// 从城市包点位列表进入 P5 时携带的参数。
@@ -66,6 +68,12 @@ class SpotDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final place = SavedPlace(
+      id: spotId,
+      titleKey: titleKey,
+      localKey: localKey,
+      romaKey: romaKey,
+    );
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       body: SafeArea(
@@ -74,7 +82,7 @@ class SpotDetailPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Hero(scheme: scheme, spotId: spotId),
+              _Hero(scheme: scheme, place: place),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   WSize.pagePadding,
@@ -164,22 +172,22 @@ class SpotDetailPage extends StatelessWidget {
       ),
       bottomNavigationBar: _BottomBar(
         scheme: scheme,
-        spotId: spotId,
+        place: place,
       ),
     );
   }
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.scheme, required this.spotId});
+  const _Hero({required this.scheme, required this.place});
 
   final ColorScheme scheme;
-  final String spotId;
+  final SavedPlace place;
 
   @override
   Widget build(BuildContext context) {
     final favorites = FavoritesScope.of(context);
-    final isFav = favorites.isFavorite(spotId);
+    final isFav = favorites.isFavorite(place.id);
     return SizedBox(
       height: SpotDetailPage._heroHeight,
       child: Stack(
@@ -211,7 +219,7 @@ class _Hero extends StatelessWidget {
               scheme: scheme,
               icon: isFav ? Icons.star : Icons.star_border,
               color: scheme.primary,
-              onTap: () => favorites.toggle(spotId),
+              onTap: () => favorites.toggle(place),
             ),
           ),
         ],
@@ -352,15 +360,17 @@ class _CopyChip extends StatelessWidget {
 }
 
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.scheme, required this.spotId});
+  const _BottomBar({required this.scheme, required this.place});
 
   final ColorScheme scheme;
-  final String spotId;
+  final SavedPlace place;
 
   @override
   Widget build(BuildContext context) {
     final favorites = FavoritesScope.of(context);
-    final isFav = favorites.isFavorite(spotId);
+    final trips = TripScope.of(context);
+    final isFav = favorites.isFavorite(place.id);
+    final inTrip = trips.contains(place.id);
     return Container(
       decoration: BoxDecoration(
         color: scheme.surface,
@@ -380,7 +390,7 @@ class _BottomBar extends StatelessWidget {
               SizedBox(
                 width: WSize.tab,
                 child: OutlinedButton(
-                  onPressed: () => favorites.toggle(spotId),
+                  onPressed: () => favorites.toggle(place),
                   style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.zero,
                     minimumSize: const Size.fromHeight(WSize.button),
@@ -395,11 +405,42 @@ class _BottomBar extends StatelessWidget {
               const SizedBox(width: WSpace.x2),
               Expanded(
                 child: OutlinedButton(
-                  onPressed: () {},
-                  child: Text(
-                    context.tr('add_trip'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    await trips.toggle(place);
+                    if (!context.mounted) return;
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          context.tr(
+                            inTrip ? 'trip_removed' : 'trip_added',
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    );
+                  },
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        inTrip
+                            ? Icons.check_circle_outline
+                            : Icons.add_circle_outline,
+                        size: WSpace.x4,
+                      ),
+                      const SizedBox(width: WSpace.x1),
+                      Flexible(
+                        child: Text(
+                          context.tr(
+                            inTrip ? 'added_trip' : 'add_trip',
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

@@ -40,26 +40,38 @@
 
 ## 下载安装
 
-当前课程验收版本为 Android Debug APK，已发布到 GitHub Release；iOS 未纳入本次课程验收，暂未提供安装包。
+当前课程验收版本为 Android `arm64-v8a` Debug 分包，已发布到 GitHub Release；iOS 未纳入本次课程验收，暂未提供安装包。
 
 - **iOS**：暂未提供 App Store 或 TestFlight 安装包。
-- **Android**：扫码下载，或从 [GitHub Releases](https://github.com/Zhezhengfa/qimodazuoye/releases/tag/v1.0.1) 下载 `Wander-v1.0.1-android-debug.apk`。
+- **Android**：扫码下载，或从 [GitHub Releases](https://github.com/Zhezhengfa/qimodazuoye/releases/latest) 下载 `Wander-v1.0.2-android-arm64-debug.apk`。该包适用于近年的 64 位 ARM 真机；若使用较老的 32 位设备，可改用通用包构建。
 
 <p align="center">
   <img src="wander/screenshots/download-qr.png" width="220" alt="Wander Android APK 下载二维码">
 </p>
 
-扫码后若微信或系统浏览器拦截下载，请点击右上角菜单选择“在浏览器打开”；下载完成后点击 APK 安装，并允许当前浏览器或文件管理器安装未知来源应用。
+二维码指向 GitHub 最新 Release 页面；扫码后若微信或系统浏览器拦截下载，请点击右上角菜单选择“在浏览器打开”。下载完成后点击 APK 安装，并允许当前浏览器或文件管理器安装未知来源应用。
 
-也可以在本地重新构建：
+也可以在本地重新构建 64 位 ARM 分包：
 
 ```bash
 cd wander
 flutter pub get
-flutter build apk --debug
+flutter build apk --debug --split-per-abi --target-platform android-arm64
 ```
 
 本地构建产物位于：
+
+```text
+wander/build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk
+```
+
+如需同时生成所有 ABI 的通用 Debug 包：
+
+```bash
+flutter build apk --debug
+```
+
+通用包产物为：
 
 ```text
 wander/build/app/outputs/flutter-apk/app-debug.apk
@@ -84,7 +96,7 @@ flutter run -d <device-id>
 - **行程规划**：按日期分组，支持时间、交通、备注、同日排序、点击日期跨日移动。
 - **行程导出**：导出文本、JSON 备份、合并/覆盖导入，以及生成行程长图并系统分享。
 - **旅行工具**：地图路线估算、汇率、时区、翻译、日语短语 TTS、单位换算等。
-- **短语朗读**：默认使用 `ja-JP`，设备缺少日语语音时会尝试 `ja` 等兼容语种；仍不可用时提示前往系统设置安装或启用日语语音包，避免点击后无反馈。
+- **短语朗读**：默认使用 `ja-JP`，设备缺少日语语音时会尝试 `ja` 等兼容语种；仍不可用时会显示提示，并提供“语音设置”操作直接跳转系统 TTS 设置页（厂商无独立页面时回退到应用详情页）。
 - **个性化**：中/英/韩切换、浅色/深色/跟随系统、城市与景点收藏、短语和翻译收藏、本地统计。
 - **本地优先**：收藏、行程、设置、时区、翻译缓存、城市包等数据保存在设备本地；网络不可用时保留缓存、本地数据或估算结果。
 

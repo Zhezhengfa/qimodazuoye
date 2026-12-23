@@ -24,7 +24,7 @@
 | `android_07_search.png` | 搜索结果 | 输入 `东京`、`Tokyo` 或 `とうきょう`，展示跨语言搜索。 |
 | `android_08_map_route.png` | 地图路线 | 从景点或行程进入，展示路线、距离、用时和交通方式。 |
 | `android_09_phrase.png` | 短语卡 | 展示分类、日语原文、中文释义和朗读按钮。 |
-| `android_09b_phrase_tts.png` | 朗读反馈 | 若设备没有日语语音包，截取点击朗读后的 SnackBar 提示；正常朗读可截取播放中的停止按钮状态。 |
+| `android_09b_phrase_tts.png` | 朗读反馈 | 若设备没有日语语音包，截取点击朗读后的 SnackBar 提示和“语音设置”按钮；正常朗读可截取播放中的停止按钮状态。 |
 | `android_10_tools.png` | 工具中心 | 展示汇率、时区、翻译等入口。 |
 | `android_11_currency.png` | 汇率页 | 最好保留一次成功换算结果；失败兜底也可另拍。 |
 | `android_12_timezone.png` | 时区页 | 展示多个城市对照；如新增城市或删除城市，可展示交互结果。 |

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 /// P6 短语朗读服务。
@@ -11,8 +12,11 @@ class PhraseTtsService {
   static const String phraseLanguage = 'ja-JP';
   static const String unavailableFailureKey = 'phrase_audio_unavailable';
   static const String genericFailureKey = 'phrase_audio_failed';
+  static const String settingsChannel = 'wander/tts_settings';
 
   final FlutterTts? _injectedTts;
+  final MethodChannel _settingsChannel =
+      const MethodChannel(settingsChannel);
   FlutterTts? _engine;
   bool _handlersBound = false;
   String? _lastEngineError;
@@ -82,6 +86,18 @@ class PhraseTtsService {
       await _resolvedEngine.stop();
     } on Object {
       // 停止失败不影响下一次朗读，状态仍需立即复位。
+    }
+  }
+
+  /// 打开 Android 的 TTS 设置；厂商没有独立页面时由原生端回退到应用详情。
+  Future<bool> openSystemSettings() async {
+    try {
+      return await _settingsChannel.invokeMethod<bool>(
+            'openTtsSettings',
+          ) ??
+          false;
+    } on Object {
+      return false;
     }
   }
 

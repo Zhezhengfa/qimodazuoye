@@ -119,6 +119,13 @@ class _PhraseCardPageState extends State<PhraseCardPage> {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
+          action: SnackBarAction(
+            key: const ValueKey('phrase-open-tts-settings'),
+            label: context.tr('phrase_open_settings'),
+            onPressed: () {
+              _tts.openSystemSettings();
+            },
+          ),
         ),
       );
     }

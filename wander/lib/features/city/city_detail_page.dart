@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_state.dart';
 import '../../core/data/network.dart';
 import '../../core/data/packs.dart';
+import '../../core/favorites.dart';
 import '../../core/tokens.dart';
 import '../map/map_page.dart';
 import '../packs/offline_packs_page.dart';
@@ -16,25 +17,137 @@ part 'widgets/city_widgets.dart';
 /// P3 · 城市详情
 /// 对应原型 prototype/wander.html 的 <!-- PAGE:P3:START --> 段。
 /// 颜色取 Theme.of(context).colorScheme；尺寸/间距/圆角/字级取 tokens.dart。
-class CityDetailPage extends StatelessWidget {
+class CityDetailPage extends StatefulWidget {
   const CityDetailPage({super.key});
 
   static const route = '/p3';
+  static const cityFavoriteId = 'city_tokyo';
 
   /// 头图展开高度（屏内常量，与 P1 插画 300 同类，非通用令牌）。
   static const double _heroHeight = 160;
 
   @override
+  State<CityDetailPage> createState() => _CityDetailPageState();
+}
+
+class _CityDetailPageState extends State<CityDetailPage> {
+  PackController? _packs;
+  CityPackContent? _packContent;
+  bool _loadingPack = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = ServicesScope.of(context).packs;
+    if (identical(controller, _packs)) return;
+
+    _packs?.removeListener(_onPackChanged);
+    _packs = controller..addListener(_onPackChanged);
+    _maybeLoadPack();
+  }
+
+  @override
+  void dispose() {
+    _packs?.removeListener(_onPackChanged);
+    super.dispose();
+  }
+
+  void _onPackChanged() {
+    if (!mounted) return;
+    final state =
+        _packs?.state(OfflinePacksPage.tokyoPackId) ?? const PackState();
+    if (state.status == PackStatus.installed) {
+      _maybeLoadPack();
+    } else if (state.status == PackStatus.idle) {
+      setState(() => _packContent = null);
+    }
+  }
+
+  Future<void> _maybeLoadPack() async {
+    if (_loadingPack) return;
+    final id = OfflinePacksPage.tokyoPackId;
+    if (_packs?.state(id).metadata == null) return;
+
+    _loadingPack = true;
+    try {
+      final content = await _packs?.loadContent(id);
+      if (mounted && content != null) {
+        setState(() => _packContent = content);
+      }
+    } finally {
+      _loadingPack = false;
+    }
+  }
+
+  List<_SpotViewModel> _spotViewModels() {
+    final packSpots = _packContent?.spots ?? const <CityPackSpot>[];
+    if (packSpots.isNotEmpty) {
+      return packSpots
+          .map(
+            (spot) => _SpotViewModel(
+              id: spot.id,
+              titleKey: spot.nameKey,
+              hoursKey: spot.hoursKey,
+              categoryKey: spot.categoryKey,
+              tagKey: spot.tagKey,
+            ),
+          )
+          .toList();
+    }
+
+    return const [
+      _SpotViewModel(
+        id: SpotDetailPage.defaultSpotId,
+        titleKey: 'spot1',
+        hoursKey: 'spot1_hours',
+        categoryKey: 'spot1_cat',
+        tagKey: 'tag_free',
+      ),
+      _SpotViewModel(
+        id: 'spot_demo_tokyo_2',
+        titleKey: 'spot2',
+        hoursKey: 'spot2_hours',
+        categoryKey: 'spot2_cat',
+        tagKey: 'tag_must',
+      ),
+      _SpotViewModel(
+        id: 'spot_demo_tokyo_3',
+        titleKey: 'spot3',
+        hoursKey: 'spot3_hours',
+        categoryKey: 'spot3_cat',
+        tagKey: 'tag_must',
+      ),
+    ];
+  }
+
+  void _openSpot(_SpotViewModel spot) {
+    Navigator.of(context).pushNamed(
+      SpotDetailPage.route,
+      arguments: SpotDetailArguments(
+        spotId: spot.id,
+        titleKey: spot.titleKey,
+      ),
+    );
+  }
+
+  void _to(String route) => Navigator.of(context).pushNamed(route);
+
+  @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final tr = context.tr;
+    final favorites = FavoritesScope.of(context);
+    final isCityFavorite =
+        favorites.isFavorite(CityDetailPage.cityFavoriteId);
+    final spots = _spotViewModels();
+
     return Scaffold(
       backgroundColor: scheme.surface,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
             pinned: true,
-            expandedHeight: _heroHeight,
+            expandedHeight: CityDetailPage._heroHeight,
             elevation: 0,
             surfaceTintColor: Colors.transparent,
             backgroundColor: scheme.surface,
@@ -44,9 +157,9 @@ class CityDetailPage extends StatelessWidget {
             ),
             actions: [
               _CircleIconButton(
-                icon: Icons.star_border,
+                icon: isCityFavorite ? Icons.star : Icons.star_border,
                 color: scheme.primary,
-                onTap: () {},
+                onTap: () => favorites.toggle(CityDetailPage.cityFavoriteId),
               ),
               const SizedBox(width: WSpace.x2),
             ],
@@ -68,36 +181,21 @@ class CityDetailPage extends StatelessWidget {
                 const _InfoChipsRow(),
                 const SizedBox(height: WSpace.x4),
                 _QuickActionsRow(
-                  onMap: () => _to(context, MapPage.route),
-                  onPhrase: () => _to(context, PhraseCardPage.route),
-                  onTools: () => _to(context, ToolsPage.route),
+                  onMap: () => _to(MapPage.route),
+                  onPhrase: () => _to(PhraseCardPage.route),
+                  onTools: () => _to(ToolsPage.route),
                 ),
                 const SizedBox(height: WSpace.x4),
                 const _CategoryTabs(),
-                _SpotTile(
-                  title: tr('spot1'),
-                  hours: tr('spot1_hours'),
-                  cat: tr('spot1_cat'),
-                  tag: tr('tag_free'),
-                  divided: true,
-                  onTap: () => _to(context, SpotDetailPage.route),
-                ),
-                _SpotTile(
-                  title: tr('spot2'),
-                  hours: tr('spot2_hours'),
-                  cat: tr('spot2_cat'),
-                  tag: tr('tag_must'),
-                  divided: true,
-                  onTap: () => _to(context, SpotDetailPage.route),
-                ),
-                _SpotTile(
-                  title: tr('spot3'),
-                  hours: tr('spot3_hours'),
-                  cat: tr('spot3_cat'),
-                  tag: tr('tag_must'),
-                  divided: false,
-                  onTap: () => _to(context, SpotDetailPage.route),
-                ),
+                for (var i = 0; i < spots.length; i++)
+                  _SpotTile(
+                    title: tr(spots[i].titleKey),
+                    hours: tr(spots[i].hoursKey),
+                    cat: tr(spots[i].categoryKey),
+                    tag: tr(spots[i].tagKey),
+                    divided: i < spots.length - 1,
+                    onTap: () => _openSpot(spots[i]),
+                  ),
               ]),
             ),
           ),
@@ -106,7 +204,20 @@ class CityDetailPage extends StatelessWidget {
       bottomNavigationBar: const WBottomNav(currentIndex: 1),
     );
   }
+}
 
-  void _to(BuildContext context, String route) =>
-      Navigator.of(context).pushNamed(route);
+class _SpotViewModel {
+  const _SpotViewModel({
+    required this.id,
+    required this.titleKey,
+    required this.hoursKey,
+    required this.categoryKey,
+    required this.tagKey,
+  });
+
+  final String id;
+  final String titleKey;
+  final String hoursKey;
+  final String categoryKey;
+  final String tagKey;
 }

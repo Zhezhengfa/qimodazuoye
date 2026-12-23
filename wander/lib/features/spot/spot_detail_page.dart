@@ -4,15 +4,33 @@ import '../../core/app_state.dart';
 import '../../core/favorites.dart';
 import '../../core/tokens.dart';
 
+/// 从城市包点位列表进入 P5 时携带的参数。
+class SpotDetailArguments {
+  const SpotDetailArguments({
+    required this.spotId,
+    required this.titleKey,
+  });
+
+  final String spotId;
+  final String titleKey;
+}
+
 /// p5 · 点位详情
 /// 对应原型 prototype/wander.html 的 <!-- PAGE:P5:START --> 段。
 class SpotDetailPage extends StatelessWidget {
-  const SpotDetailPage({super.key});
+  const SpotDetailPage({
+    super.key,
+    this.spotId = defaultSpotId,
+    this.titleKey = 'spot1',
+  });
 
   static const route = '/p5';
 
-  /// 当前演示点位的稳定 ID；接入真实城市包后替换为点位数据中的 id。
-  static const spotId = 'spot_demo_kyoto_1';
+  /// 默认演示点位 ID；从城市包进入时使用点位 JSON 中的稳定 id。
+  static const defaultSpotId = 'spot_demo_kyoto_1';
+
+  final String spotId;
+  final String titleKey;
 
   static const double _heroHeight = 180;
 
@@ -26,7 +44,7 @@ class SpotDetailPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Hero(scheme: scheme),
+              _Hero(scheme: scheme, spotId: spotId),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   WSize.pagePadding,
@@ -39,7 +57,7 @@ class SpotDetailPage extends StatelessWidget {
                   children: [
                     const SizedBox(height: WSpace.x4),
                     Text(
-                      context.tr('p5_title'),
+                      context.tr(titleKey),
                       style: WType.h1.copyWith(color: scheme.onSurface),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -112,20 +130,22 @@ class SpotDetailPage extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: _BottomBar(scheme: scheme),
+      bottomNavigationBar:
+          _BottomBar(scheme: scheme, spotId: spotId),
     );
   }
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.scheme});
+  const _Hero({required this.scheme, required this.spotId});
 
   final ColorScheme scheme;
+  final String spotId;
 
   @override
   Widget build(BuildContext context) {
     final favorites = FavoritesScope.of(context);
-    final isFav = favorites.isFavorite(SpotDetailPage.spotId);
+    final isFav = favorites.isFavorite(spotId);
     return SizedBox(
       height: SpotDetailPage._heroHeight,
       child: Stack(
@@ -157,7 +177,7 @@ class _Hero extends StatelessWidget {
               scheme: scheme,
               icon: isFav ? Icons.star : Icons.star_border,
               color: scheme.primary,
-              onTap: () => favorites.toggle(SpotDetailPage.spotId),
+              onTap: () => favorites.toggle(spotId),
             ),
           ),
         ],
@@ -269,14 +289,15 @@ class _CopyChip extends StatelessWidget {
 }
 
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.scheme});
+  const _BottomBar({required this.scheme, required this.spotId});
 
   final ColorScheme scheme;
+  final String spotId;
 
   @override
   Widget build(BuildContext context) {
     final favorites = FavoritesScope.of(context);
-    final isFav = favorites.isFavorite(SpotDetailPage.spotId);
+    final isFav = favorites.isFavorite(spotId);
     return Container(
       decoration: BoxDecoration(
         color: scheme.surface,
@@ -296,7 +317,7 @@ class _BottomBar extends StatelessWidget {
               SizedBox(
                 width: WSize.tab,
                 child: OutlinedButton(
-                  onPressed: () => favorites.toggle(SpotDetailPage.spotId),
+                  onPressed: () => favorites.toggle(spotId),
                   style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.zero,
                     minimumSize: const Size.fromHeight(WSize.button),

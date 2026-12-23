@@ -69,7 +69,7 @@ void main() {
     final pump = await _pump(tester, const SpotDetailPage(), 'zh', 1.0);
     final favorites = pump.favorites;
 
-    expect(favorites.isFavorite(SpotDetailPage.spotId), isFalse);
+    expect(favorites.isFavorite(SpotDetailPage.defaultSpotId), isFalse);
     expect(find.byIcon(Icons.star_border), findsNWidgets(2));
 
     await tester.tap(find.byIcon(Icons.star_border).first);
@@ -80,7 +80,7 @@ void main() {
 
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getStringList(FavoritesModel.storageKey), [
-      SpotDetailPage.spotId,
+      SpotDetailPage.defaultSpotId,
     ]);
 
     await tester.tap(find.byIcon(Icons.star).first);
@@ -89,7 +89,7 @@ void main() {
   });
 
   testWidgets('P5 已收藏时 P11 统计显示真实数量', (tester) async {
-    final favorites = FavoritesModel(initialIds: {SpotDetailPage.spotId});
+    final favorites = FavoritesModel(initialIds: {SpotDetailPage.defaultSpotId});
     await _pump(tester, const ProfilePage(), 'zh', 1.0, favorites: favorites);
 
     expect(find.text('1'), findsWidgets);
@@ -116,6 +116,105 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('京都'), findsOneWidget);
     expect(find.text('巴黎'), findsOneWidget);
+  });
+
+  testWidgets('P3 城市收藏星标写入本地', (tester) async {
+    final pump = await _pump(tester, const CityDetailPage(), 'zh', 1.0);
+
+    expect(find.byIcon(Icons.star_border), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.star_border));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.star), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+      prefs.getStringList(FavoritesModel.storageKey),
+      contains(CityDetailPage.cityFavoriteId),
+    );
+    expect(pump.favorites.isFavorite(CityDetailPage.cityFavoriteId), isTrue);
+  });
+
+  testWidgets('P3 已下载城市包时渲染包内点位', (tester) async {
+    final indexBody = jsonEncode({
+      'packs': [
+        {
+          'id': 'tokyo',
+          'cityKey': 'city_name',
+          'version': '1.0.0',
+          'updatedAt': '2026-12-23T09:00:00+09:00',
+          'sizeBytes': 10,
+          'url': 'tokyo.json',
+        },
+      ],
+    });
+    final packBody = jsonEncode({
+      'id': 'tokyo',
+      'version': '1.0.0',
+      'spots': [
+        {
+          'id': 'tokyo_dynamic_spot',
+          'nameKey': 'city_kyoto',
+          'hoursKey': 'spot1_hours',
+          'categoryKey': 'spot1_cat',
+          'tagKey': 'tag_free',
+        },
+      ],
+    });
+    final client = MockClient((request) async {
+      if (request.url.path.endsWith('/index.json')) {
+        return http.Response(indexBody, 200);
+      }
+      return http.Response(packBody, 200);
+    });
+    final services = AppServices.test(
+      client: client,
+      packFiles: _InMemoryPackFiles(),
+    );
+
+    await _pump(
+      tester,
+      const CityDetailPage(),
+      'zh',
+      1.0,
+      services: services,
+    );
+
+    await tester.runAsync(() async {
+      await services.packs.loadManifest();
+      await services.packs.download('tokyo');
+      await services.packs.loadContent('tokyo');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+
+    expect(find.text('京都'), findsOneWidget);
+    expect(find.text('浅草寺'), findsNothing);
+  });
+
+  testWidgets('P5 接收城市包点位 ID 并收藏该点位', (tester) async {
+    final pump = await _pump(
+      tester,
+      const SpotDetailPage(
+        spotId: 'tokyo_dynamic_spot',
+        titleKey: 'city_kyoto',
+      ),
+      'zh',
+      1.0,
+    );
+
+    expect(find.text('京都'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.star_border).first);
+    await tester.pumpAndSettle();
+
+    expect(
+      pump.favorites.isFavorite('tokyo_dynamic_spot'),
+      isTrue,
+    );
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+      prefs.getStringList(FavoritesModel.storageKey),
+      contains('tokyo_dynamic_spot'),
+    );
   });
 
   testWidgets('P4 地图 · 渲染快照（人工目检用）', (tester) async {

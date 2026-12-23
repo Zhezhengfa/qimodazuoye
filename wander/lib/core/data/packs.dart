@@ -46,6 +46,57 @@ class CityPackManifest {
   final int sizeBytes;
 }
 
+class CityPackSpot {
+  const CityPackSpot({
+    required this.id,
+    required this.nameKey,
+    required this.hoursKey,
+    required this.categoryKey,
+    required this.tagKey,
+  });
+
+  factory CityPackSpot.fromJson(Map<String, dynamic> json) {
+    return CityPackSpot(
+      id: json['id']?.toString() ?? '',
+      nameKey: json['nameKey']?.toString() ?? 'spot1',
+      hoursKey: json['hoursKey']?.toString() ?? 'spot1_hours',
+      categoryKey: json['categoryKey']?.toString() ?? 'spot1_cat',
+      tagKey: json['tagKey']?.toString() ?? 'tag_must',
+    );
+  }
+
+  final String id;
+  final String nameKey;
+  final String hoursKey;
+  final String categoryKey;
+  final String tagKey;
+}
+
+class CityPackContent {
+  const CityPackContent({
+    required this.id,
+    required this.version,
+    required this.spots,
+  });
+
+  factory CityPackContent.fromJson(Map<String, dynamic> json) {
+    final spots = (json['spots'] as List<dynamic>? ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .map(CityPackSpot.fromJson)
+        .where((spot) => spot.id.isNotEmpty)
+        .toList();
+    return CityPackContent(
+      id: json['id']?.toString() ?? '',
+      version: json['version']?.toString() ?? '0.0.0',
+      spots: spots,
+    );
+  }
+
+  final String id;
+  final String version;
+  final List<CityPackSpot> spots;
+}
+
 /// 已下载城市包的元数据。
 class CityPackMetadata {
   const CityPackMetadata({
@@ -155,6 +206,15 @@ class PackStorage {
     }
   }
 
+  Future<List<int>?> readBytes(String id) async {
+    if (kIsWeb) {
+      final prefs = await _prefs();
+      final raw = prefs.getString(_dataKey(id));
+      return raw == null ? null : utf8.encode(raw);
+    }
+    return _files.read(id);
+  }
+
   Future<void> deleteBytes(String id) async {
     if (kIsWeb) {
       final prefs = await _prefs();
@@ -242,6 +302,24 @@ class PackRepository {
     return metadata;
   }
 
+  Future<CityPackMetadata?> metadata(String id) async {
+    final all = await _storage.metadataMap();
+    return all[id];
+  }
+
+  Future<CityPackContent?> readContent(String id) async {
+    final bytes = await _storage.readBytes(id);
+    if (bytes == null || bytes.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(utf8.decode(bytes));
+      if (decoded is! Map<String, dynamic>) return null;
+      final content = CityPackContent.fromJson(decoded);
+      return content.id == id ? content : null;
+    } on Object {
+      return null;
+    }
+  }
+
   Future<List<CityPackMetadata>> installed() => _storage.metadataMap().then(
         (map) => map.values.toList(),
       );
@@ -291,6 +369,7 @@ class PackController extends ChangeNotifier {
 
   final PackRepository repository;
   final Map<String, PackState> _states = {};
+  final Map<String, CityPackContent> _contents = {};
   List<CityPackManifest> manifests = const [];
   bool loadingManifest = false;
   String? manifestError;
@@ -307,6 +386,18 @@ class PackController extends ChangeNotifier {
       );
     }
     notifyListeners();
+  }
+
+  Future<CityPackContent?> loadContent(String id) async {
+    final cached = _contents[id];
+    if (cached != null) return cached;
+
+    final metadata = await repository.metadata(id);
+    if (metadata == null) return null;
+
+    final content = await repository.readContent(id);
+    if (content != null) _contents[id] = content;
+    return content;
   }
 
   Future<void> loadManifest({bool force = false}) async {
@@ -386,6 +477,7 @@ class PackController extends ChangeNotifier {
   }
 
   Future<void> remove(String id) async {
+    _contents.remove(id);
     await repository.remove(id);
     _set(id, const PackState());
   }

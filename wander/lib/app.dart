@@ -78,6 +78,21 @@ class _WanderAppState extends State<WanderApp> {
                   child: child ?? const SizedBox.shrink(),
                 ),
                 initialRoute: DevIndexPage.route,
+                onGenerateRoute: (settings) {
+                  if (settings.name != SpotDetailPage.route) return null;
+                  final arguments = settings.arguments;
+                  return MaterialPageRoute<void>(
+                    settings: settings,
+                    builder: (_) => SpotDetailPage(
+                      spotId: arguments is SpotDetailArguments
+                          ? arguments.spotId
+                          : SpotDetailPage.defaultSpotId,
+                      titleKey: arguments is SpotDetailArguments
+                          ? arguments.titleKey
+                          : 'spot1',
+                    ),
+                  );
+                },
                 routes: {
                   DevIndexPage.route: (_) => const DevIndexPage(),
                   OnboardingPage.route: (_) => const OnboardingPage(),

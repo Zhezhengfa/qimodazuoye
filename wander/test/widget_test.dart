@@ -15,6 +15,7 @@ import 'package:wander/core/favorites.dart';
 import 'package:wander/core/saved_places.dart';
 import 'package:wander/core/theme.dart';
 import 'package:wander/core/trips.dart';
+import 'package:wander/core/translation_favorites.dart';
 import 'package:wander/features/city/city_detail_page.dart';
 import 'package:wander/features/home/home_page.dart';
 import 'package:wander/features/map/map_page.dart';
@@ -26,6 +27,7 @@ import 'package:wander/features/tools/tools_page.dart';
 import 'package:wander/features/currency/currency_page.dart';
 import 'package:wander/features/timezone/timezone_page.dart';
 import 'package:wander/features/translate/translate_page.dart';
+import 'package:wander/features/translate/translation_favorites_page.dart';
 import 'package:wander/features/profile/profile_page.dart';
 import 'package:wander/features/saved/saved_places_page.dart';
 import 'package:wander/features/settings/settings_page.dart';
@@ -304,6 +306,35 @@ void main() {
     expect(find.text('浅草寺'), findsOneWidget);
   });
 
+  testWidgets('P11 可进入翻译收藏列表', (tester) async {
+    final translations = TranslationFavoritesModel(
+      initialEntries: [
+        const TranslationEntry(
+          id: 'en|你好',
+          source: '你好',
+          target: 'en',
+          result: 'Hello',
+          savedAt: '',
+        ),
+      ],
+    );
+    await _pump(
+      tester,
+      const ProfilePage(),
+      'zh',
+      1.0,
+      translations: translations,
+    );
+
+    expect(find.text('翻译收藏'), findsOneWidget);
+    await tester.tap(find.text('翻译收藏'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TranslationFavoritesPage), findsOneWidget);
+    expect(find.text('你好'), findsOneWidget);
+    expect(find.text('Hello'), findsOneWidget);
+  });
+
   testWidgets('P4 地图 · 渲染快照（人工目检用）', (tester) async {
     await _pump(tester, const MapPage(), 'zh', 1.0);
     await expectLater(
@@ -466,7 +497,7 @@ void main() {
       );
     });
 
-    await _pump(
+    final pump = await _pump(
       tester,
       const TranslatePage(),
       'zh',
@@ -493,6 +524,19 @@ void main() {
     await tester.tap(find.byIcon(Icons.copy_outlined));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('复制成功'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.star_border));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(pump.translations.count, 1);
+    expect(find.text('已收藏翻译'), findsOneWidget);
+    expect(pump.translations.count, 1);
+
+    final prefs = await SharedPreferences.getInstance();
+    final stored = prefs.getStringList(
+      TranslationFavoritesModel.storageKey,
+    );
+    expect(stored, hasLength(1));
+    expect(stored!.single, contains('"result":"Hello"'));
   });
 
   testWidgets('P12 用户协议和隐私政策可进入并显示正文', (tester) async {
@@ -648,6 +692,7 @@ Set<String> _storedPlaceIds(List<String>? raw) {
 typedef PumpResult = ({
   FavoritesModel favorites,
   TripModel trips,
+  TranslationFavoritesModel translations,
   AppSettingsModel settings,
 });
 
@@ -673,6 +718,7 @@ Future<PumpResult> _pump(
   double scale, {
   FavoritesModel? favorites,
   TripModel? trips,
+  TranslationFavoritesModel? translations,
   http.Client? client,
   AppServices? services,
 }) async {
@@ -684,6 +730,7 @@ Future<PumpResult> _pump(
 
   final favoriteModel = favorites ?? FavoritesModel();
   final tripModel = trips ?? TripModel();
+  final translationModel = translations ?? TranslationFavoritesModel();
   final settingsModel = AppSettingsModel(lang: lang);
   final appServices = services ??
       AppServices.test(
@@ -695,16 +742,20 @@ Future<PumpResult> _pump(
       services: appServices,
       child: TripScope(
         model: tripModel,
-        child: FavoritesScope(
-          model: favoriteModel,
-          child: WScope(
-            model: settingsModel,
-            child: MaterialApp(
+        child: TranslationFavoritesScope(
+          model: translationModel,
+          child: FavoritesScope(
+            model: favoriteModel,
+            child: WScope(
+              model: settingsModel,
+              child: MaterialApp(
             theme: WTheme.light(),
             home: page,
             routes: {
               TripPage.route: (_) => const TripPage(),
               FavoritesPage.route: (_) => const FavoritesPage(),
+              TranslationFavoritesPage.route: (_) =>
+                  const TranslationFavoritesPage(),
               TermsPage.route: (_) => const TermsPage(),
               PrivacyPage.route: (_) => const PrivacyPage(),
             },
@@ -712,12 +763,14 @@ Future<PumpResult> _pump(
           ),
         ),
       ),
+        ),
     ),
   );
   await tester.pumpAndSettle();
   return (
     favorites: favoriteModel,
     trips: tripModel,
+    translations: translationModel,
     settings: settingsModel,
   );
 }

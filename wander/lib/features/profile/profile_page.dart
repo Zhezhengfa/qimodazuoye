@@ -4,9 +4,11 @@ import '../../core/app_state.dart';
 import '../../core/favorites.dart';
 import '../../core/tokens.dart';
 import '../../core/trips.dart';
+import '../../core/translation_favorites.dart';
 import '../../ui/w_bottom_nav.dart';
 import '../saved/saved_places_page.dart';
 import '../settings/settings_page.dart';
+import '../translate/translation_favorites_page.dart';
 
 /// p11 · 我的
 /// 对应原型 prototype/wander.html 的 <!-- PAGE:P11:START --> 段。
@@ -20,6 +22,7 @@ class ProfilePage extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final favorites = FavoritesScope.of(context);
     final trips = TripScope.of(context);
+    final translations = TranslationFavoritesScope.of(context);
     final settings = WScope.of(context);
     final isDark = settings.themeMode == ThemeMode.dark;
     final stats = <List<String>>[
@@ -173,6 +176,14 @@ class ProfilePage extends StatelessWidget {
                     divider: true,
                     onTap: () =>
                         Navigator.of(context).pushNamed(FavoritesPage.route),
+                  ),
+                  _MenuRow(
+                    icon: Icons.translate_outlined,
+                    title: context.tr('translation_fav_title'),
+                    trailingText: translations.count.toString(),
+                    divider: true,
+                    onTap: () => Navigator.of(context)
+                        .pushNamed(TranslationFavoritesPage.route),
                   ),
                   _MenuRow(
                     icon: Icons.cloud_download_outlined,

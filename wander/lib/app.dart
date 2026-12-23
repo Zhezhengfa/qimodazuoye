@@ -5,6 +5,7 @@ import 'core/data/network.dart';
 import 'core/favorites.dart';
 import 'core/theme.dart';
 import 'core/trips.dart';
+import 'core/translation_favorites.dart';
 import 'ui/w_device_frame.dart';
 import 'features/city/city_detail_page.dart';
 import 'features/currency/currency_page.dart';
@@ -22,6 +23,7 @@ import 'features/spot/spot_detail_page.dart';
 import 'features/timezone/timezone_page.dart';
 import 'features/tools/tools_page.dart';
 import 'features/translate/translate_page.dart';
+import 'features/translate/translation_favorites_page.dart';
 
 class WanderApp extends StatefulWidget {
   const WanderApp({super.key});
@@ -34,6 +36,8 @@ class _WanderAppState extends State<WanderApp> {
   final AppSettingsModel _settings = AppSettingsModel();
   final FavoritesModel _favorites = FavoritesModel();
   final TripModel _trips = TripModel();
+  final TranslationFavoritesModel _translationFavorites =
+      TranslationFavoritesModel();
   late final Future<AppServices> _servicesFuture;
 
   @override
@@ -43,6 +47,7 @@ class _WanderAppState extends State<WanderApp> {
     _settings.load();
     _favorites.load();
     _trips.load();
+    _translationFavorites.load();
   }
 
   @override
@@ -50,6 +55,7 @@ class _WanderAppState extends State<WanderApp> {
     _settings.dispose();
     _favorites.dispose();
     _trips.dispose();
+    _translationFavorites.dispose();
     _servicesFuture.then((services) => services.dispose());
     super.dispose();
   }
@@ -72,11 +78,13 @@ class _WanderAppState extends State<WanderApp> {
           services: snapshot.data!,
           child: TripScope(
             model: _trips,
-            child: FavoritesScope(
-              model: _favorites,
-              child: WScope(
-                model: _settings,
-                child: MaterialApp(
+            child: TranslationFavoritesScope(
+              model: _translationFavorites,
+              child: FavoritesScope(
+                model: _favorites,
+                child: WScope(
+                  model: _settings,
+                  child: MaterialApp(
                 title: 'Wander',
                 debugShowCheckedModeBanner: false,
                 theme: WTheme.light(),
@@ -141,12 +149,15 @@ class _WanderAppState extends State<WanderApp> {
                   ProfilePage.route: (_) => const ProfilePage(),
                   FavoritesPage.route: (_) => const FavoritesPage(),
                   TripPage.route: (_) => const TripPage(),
+                  TranslationFavoritesPage.route: (_) =>
+                      const TranslationFavoritesPage(),
                   SettingsPage.route: (_) => const SettingsPage(),
                   TermsPage.route: (_) => const TermsPage(),
                   PrivacyPage.route: (_) => const PrivacyPage(),
                   OfflinePacksPage.route: (_) =>
                       const OfflinePacksPage(),
                 },
+              ),
               ),
               ),
             ),

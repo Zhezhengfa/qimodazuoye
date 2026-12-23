@@ -4,7 +4,7 @@
 class AppStrings {
   AppStrings._();
 
-  static const List<String> supported = ["en", "zh", "ko"];
+  static const List<String> supported = ["ko", "zh", "en"];
 
   static const Map<String, Map<String, String>> _data = {
     "zh": {
@@ -204,6 +204,10 @@ class AppStrings {
       "trip_empty_hint": "在点位详情页点击“加入行程”，即可离线整理路线。",
       "favorites_empty": "还没有收藏地点",
       "favorites_empty_hint": "点击城市或点位页的星标，把想去的地方收进来。",
+      "translation_fav_title": "翻译收藏",
+      "translation_fav_empty": "还没有收藏翻译",
+      "translation_fav_hint": "在翻译结果下方点击星标，保存常用表达。",
+      "translation_saved": "已收藏翻译",
       "remove": "移除",
       "remove_confirm": "确定从当前列表移除这个地点吗？",
       "removed": "已移除",
@@ -451,6 +455,10 @@ class AppStrings {
       "trip_empty_hint": "Open a spot and tap “Add to trip” to organize your route offline.",
       "favorites_empty": "No saved places yet",
       "favorites_empty_hint": "Tap the star on a city or spot page to save it here.",
+      "translation_fav_title": "Saved translations",
+      "translation_fav_empty": "No saved translations yet",
+      "translation_fav_hint": "Tap the star below a translation to keep a useful phrase.",
+      "translation_saved": "Translation saved",
       "remove": "Remove",
       "remove_confirm": "Remove this place from the list?",
       "removed": "Removed",
@@ -698,6 +706,10 @@ class AppStrings {
       "trip_empty_hint": "장소 상세 페이지에서 ‘일정에 추가’를 눌러 오프라인으로 경로를 정리해 보세요.",
       "favorites_empty": "저장한 장소가 없습니다",
       "favorites_empty_hint": "도시나 장소 페이지의 별표를 눌러 가고 싶은 곳을 모아 보세요.",
+      "translation_fav_title": "번역 즐겨찾기",
+      "translation_fav_empty": "저장된 번역이 없습니다",
+      "translation_fav_hint": "번역 결과 아래 별표를 눌러 자주 쓰는 표현을 보관하세요.",
+      "translation_saved": "번역이 저장되었습니다",
       "remove": "제거",
       "remove_confirm": "현재 목록에서 이 장소를 제거할까요?",
       "removed": "제거되었습니다",

@@ -36,15 +36,16 @@
 | `/p7` | 工具中心 | `lib/features/tools/tools_page.dart` |
 | `/p8` | 汇率换算 · 真实汇率、键盘与失败重试 | `lib/features/currency/currency_page.dart` |
 | `/p9` | 时区 · 多城对照 + 滑块 | `lib/features/timezone/timezone_page.dart` |
-| `/p10` | 翻译 · 防抖请求、缓存、复制结果、失败重试与本地示例兜底 | `lib/features/translate/translate_page.dart` |
+| `/p10` | 翻译 · 防抖请求、缓存、复制/收藏结果、失败重试与本地示例兜底 | `lib/features/translate/translate_page.dart` |
 | `/p11` | 我的 · 资料 / 统计 / 菜单 | `lib/features/profile/profile_page.dart` |
 | `/p12` | 设置与关于 | `lib/features/settings/settings_page.dart` |
 | `/terms`、`/privacy` | 用户协议、隐私政策 | `lib/features/settings/legal_pages.dart` |
 | `/packs` | 扩展页 · 离线城市包管理 | `lib/features/packs/offline_packs_page.dart` |
 | `/trips` | 扩展页 · 我的行程列表 | `lib/features/saved/saved_places_page.dart` |
 | `/favorites` | 扩展页 · 我的收藏列表 | `lib/features/saved/saved_places_page.dart` |
+| `/translation-favorites` | 扩展页 · 翻译收藏列表 | `lib/features/translate/translation_favorites_page.dart` |
 
-已实现的能力：三语切换、深浅/跟随系统主题切换（设置页与我的页均可操作并持久化）、城市与点位收藏、P5 加入/移出行程、收藏与行程列表查看/删除/重新进入详情、P11 数量统计与菜单联动、首页城市搜索（三语名称/副标题索引、空结果与一键清空）、首页实时天气、汇率在线换算、在线翻译与缓存兜底、翻译结果复制、用户协议/隐私政策/开源许可/关于信息、城市包清单/下载/文件缓存/删除/进度与重试、P3 离线点位渲染及点位参数跳转、底部导航四项（首页 / 城市 / 工具 / 我的）、列表与详情跳转闭环。
+已实现的能力：三语切换、深浅/跟随系统主题切换（设置页与我的页均可操作并持久化）、城市与点位收藏、P5 加入/移出行程、收藏与行程列表查看/删除/重新进入详情、翻译结果收藏与独立列表、P11 数量统计与菜单联动、首页城市搜索（三语名称/副标题索引、空结果与一键清空）、首页实时天气、汇率在线换算、在线翻译与缓存兜底、翻译结果复制、用户协议/隐私政策/开源许可/关于信息、城市包清单/下载/文件缓存/删除/进度与重试、P3 离线点位渲染及点位参数跳转、底部导航四项（首页 / 城市 / 工具 / 我的）、列表与详情跳转闭环。
 
 ## 四、目录结构
 
@@ -59,6 +60,7 @@ wander/
 │   │   ├── app_state.dart         # AppSettingsModel + WScope + context.tr 扩展
 │   │   ├── favorites.dart         # 收藏模型 + FavoritesScope
 │   │   ├── trips.dart             # 行程模型 + TripScope
+│   │   ├── translation_favorites.dart # 翻译收藏条目、持久化与作用域
 │   │   ├── saved_places.dart      # 收藏/行程共用的地点条目、迁移与持久化
 │   │   ├── data/network.dart      # HTTP 客户端、汇率/天气/翻译仓库与服务注入
 │   │   ├── data/packs.dart        # 城市包清单、下载进度、元数据与状态管理
@@ -67,7 +69,7 @@ wander/
 │   ├── ui/
 │   │   ├── w_bottom_nav.dart      # 公共底部导航
 │   │   └── w_device_frame.dart    # 桌面 / 宽屏下的手机画框
-│   ├── features/                  # 12 个主页面、协议/隐私/离线包/收藏/行程扩展页与开发索引
+│   ├── features/                  # 12 个主页面、协议/隐私/离线包/行程/地点收藏/翻译收藏扩展页与开发索引
 │   └── ...
 ├── test/
 │   ├── widget_test.dart           # 三语言 × 字号 + golden 快照用例
@@ -97,7 +99,7 @@ flutter pub get
 # 运行（可选 -d chrome / -d windows / -d <android 设备>）
 flutter run
 
-# 跑全部组件测试、仓库测试与快照（当前 85 个测试用例）
+# 跑全部组件测试、仓库测试与快照（当前 86 个测试用例）
 flutter test
 
 # 更新 golden 快照（布局改动后）

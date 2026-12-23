@@ -7,6 +7,7 @@ import '../../core/app_state.dart';
 import '../../core/data/network.dart';
 import '../../core/i18n.dart';
 import '../../core/tokens.dart';
+import '../../core/translation_favorites.dart';
 
 /// p10 · 翻译
 /// 对应原型 prototype/wander.html 的 <!-- PAGE:P10:START --> 段。
@@ -73,6 +74,7 @@ class _TranslatePageState extends State<TranslatePage> {
   }
 
   Future<void> _translate(String query) async {
+    final favorites = TranslationFavoritesScope.of(context);
     setState(() {
       _loading = true;
       _hasError = false;
@@ -84,10 +86,19 @@ class _TranslatePageState extends State<TranslatePage> {
         targetLang: _target,
       );
       if (!mounted) return;
+      final resultText = result.text;
       setState(() {
-        _onlineResult = result.text;
+        _onlineResult = resultText;
         _hasError = false;
       });
+      final entry = TranslationEntry.create(
+        source: query,
+        target: _target,
+        result: resultText,
+      );
+      if (favorites.containsId(entry.id)) {
+        await favorites.upsert(entry);
+      }
     } on Object {
       if (!mounted) return;
       setState(() => _hasError = true);
@@ -104,12 +115,41 @@ class _TranslatePageState extends State<TranslatePage> {
   bool _canCopy(String query) =>
       !_loading && !_hasError && _resultText(query).trim().isNotEmpty;
 
+  TranslationEntry? _currentEntry(String query) {
+    if (!_canCopy(query)) return null;
+    return TranslationEntry.create(
+      source: query,
+      target: _target,
+      result: _resultText(query),
+    );
+  }
+
+  Future<void> _toggleFavorite(TranslationEntry entry) async {
+    final favorites = TranslationFavoritesScope.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = !favorites.containsId(entry.id);
+    unawaited(favorites.toggle(entry));
+    if (!mounted) return;
+
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          saved ? context.tr('translation_saved') : context.tr('removed'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+  }
+
   Future<void> _copyResult(String query) async {
     if (!_canCopy(query)) return;
     final messenger = ScaffoldMessenger.of(context);
     final text = _resultText(query);
     try {
       await Clipboard.setData(ClipboardData(text: text));
+      messenger.hideCurrentSnackBar();
       messenger.showSnackBar(
         SnackBar(
           content: Text(
@@ -120,6 +160,7 @@ class _TranslatePageState extends State<TranslatePage> {
         ),
       );
     } on Object {
+      messenger.hideCurrentSnackBar();
       messenger.showSnackBar(
         SnackBar(
           content: Text(
@@ -181,6 +222,10 @@ class _TranslatePageState extends State<TranslatePage> {
     final scheme = Theme.of(context).colorScheme;
     final count = _controller.text.characters.length;
     final query = _controller.text.trim();
+    final favorites = TranslationFavoritesScope.of(context);
+    final favoriteEntry = _currentEntry(query);
+    final isFavorite = favoriteEntry != null &&
+        favorites.containsId(favoriteEntry.id);
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -283,9 +328,14 @@ class _TranslatePageState extends State<TranslatePage> {
                               size: WSpace.x5, color: scheme.outline),
                         ),
                         IconButton(
-                          onPressed: () {},
-                          icon: Icon(Icons.star_border,
-                              size: WSpace.x5, color: scheme.primary),
+                          onPressed: favoriteEntry == null
+                              ? null
+                              : () => _toggleFavorite(favoriteEntry),
+                          icon: Icon(
+                            isFavorite ? Icons.star : Icons.star_border,
+                            size: WSpace.x5,
+                            color: scheme.primary,
+                          ),
                         ),
                       ],
                     ),

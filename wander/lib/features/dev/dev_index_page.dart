@@ -18,6 +18,7 @@ import '../spot/spot_detail_page.dart';
 import '../timezone/timezone_page.dart';
 import '../tools/tools_page.dart';
 import '../translate/translate_page.dart';
+import '../translate/translation_favorites_page.dart';
 
 /// 开发索页：骨架阶段用来一屏屏点检，交付前把 initialRoute 改回 OnboardingPage。
 class DevIndexPage extends StatelessWidget {
@@ -36,6 +37,7 @@ class DevIndexPage extends StatelessWidget {
     (CurrencyPage.route, 'p8'),
     (TimezonePage.route, 'p9'),
     (TranslatePage.route, 'p10'),
+    (TranslationFavoritesPage.route, 'translation_fav_title'),
     (ProfilePage.route, 'p11'),
     (SettingsPage.route, 'p12'),
     (TermsPage.route, 'a_terms'),

@@ -57,7 +57,8 @@ void main() {
   }
 
   testWidgets('P5 收藏切换：两个星标联动并写入本地', (tester) async {
-    final favorites = await _pump(tester, const SpotDetailPage(), 'zh', 1.0);
+    final pump = await _pump(tester, const SpotDetailPage(), 'zh', 1.0);
+    final favorites = pump.favorites;
 
     expect(favorites.isFavorite(SpotDetailPage.spotId), isFalse);
     expect(find.byIcon(Icons.star_border), findsNWidgets(2));
@@ -157,6 +158,42 @@ void main() {
     );
   });
 
+  testWidgets('P12 语言切换：弹层选择后全局文案与本地存储更新', (tester) async {
+    final pump = await _pump(tester, const SettingsPage(), 'zh', 1.0);
+
+    expect(find.text('设置'), findsOneWidget);
+    await tester.tap(find.text('中文').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('English'), findsOneWidget);
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+
+    expect(pump.settings.lang, 'en');
+    expect(find.text('Settings'), findsOneWidget);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(AppSettingsModel.langStorageKey), 'en');
+  });
+
+  testWidgets('P12 主题切换：选择深色后模型与本地存储更新', (tester) async {
+    final pump = await _pump(tester, const SettingsPage(), 'zh', 1.0);
+
+    await tester.tap(find.text('浅色').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('深色'), findsOneWidget);
+    await tester.tap(find.text('深色'));
+    await tester.pumpAndSettle();
+
+    expect(pump.settings.themeMode, ThemeMode.dark);
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+      prefs.getString(AppSettingsModel.themeStorageKey),
+      ThemeMode.dark.name,
+    );
+  });
+
   testWidgets('全局路由表可构建', (tester) async {
     tester.view.physicalSize = const Size(1125, 2436);
     tester.view.devicePixelRatio = 3.0;
@@ -168,7 +205,9 @@ void main() {
   });
 }
 
-Future<FavoritesModel> _pump(
+typedef PumpResult = ({FavoritesModel favorites, AppSettingsModel settings});
+
+Future<PumpResult> _pump(
   WidgetTester tester,
   Widget page,
   String lang,
@@ -181,18 +220,17 @@ Future<FavoritesModel> _pump(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-  final model = favorites ?? FavoritesModel();
+  final favoriteModel = favorites ?? FavoritesModel();
+  final settingsModel = AppSettingsModel(lang: lang);
   await tester.pumpWidget(
     FavoritesScope(
-      model: model,
+      model: favoriteModel,
       child: WScope(
-        settings: AppSettings(lang: lang),
-        setLang: (_) {},
-        setTheme: (_) {},
+        model: settingsModel,
         child: MaterialApp(theme: WTheme.light(), home: page),
       ),
     ),
   );
   await tester.pumpAndSettle();
-  return model;
+  return (favorites: favoriteModel, settings: settingsModel);
 }

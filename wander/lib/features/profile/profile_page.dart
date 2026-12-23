@@ -8,22 +8,17 @@ import '../settings/settings_page.dart';
 
 /// p11 · 我的
 /// 对应原型 prototype/wander.html 的 <!-- PAGE:P11:START --> 段。
-class ProfilePage extends StatefulWidget {
+class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
   static const route = '/p11';
 
   @override
-  State<ProfilePage> createState() => _ProfilePageState();
-}
-
-class _ProfilePageState extends State<ProfilePage> {
-  bool _dark = false;
-
-  @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final favorites = FavoritesScope.of(context);
+    final settings = WScope.of(context);
+    final isDark = settings.themeMode == ThemeMode.dark;
     final stats = <List<String>>[
       ['3', 'stat_cities'],
       [favorites.count.toString(), 'stat_fav'],
@@ -141,16 +136,16 @@ class _ProfilePageState extends State<ProfilePage> {
                 Expanded(
                   child: _ThemeButton(
                     text: context.tr('theme_light'),
-                    selected: !_dark,
-                    onTap: () => setState(() => _dark = false),
+                    selected: !isDark && settings.themeMode != ThemeMode.system,
+                    onTap: () => settings.setTheme(ThemeMode.light),
                   ),
                 ),
                 const SizedBox(width: WSpace.x2),
                 Expanded(
                   child: _ThemeButton(
                     text: context.tr('theme_dark'),
-                    selected: _dark,
-                    onTap: () => setState(() => _dark = true),
+                    selected: isDark,
+                    onTap: () => settings.setTheme(ThemeMode.dark),
                   ),
                 ),
               ],

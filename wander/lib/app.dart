@@ -26,17 +26,19 @@ class WanderApp extends StatefulWidget {
 }
 
 class _WanderAppState extends State<WanderApp> {
-  AppSettings _settings = const AppSettings();
+  final AppSettingsModel _settings = AppSettingsModel();
   final FavoritesModel _favorites = FavoritesModel();
 
   @override
   void initState() {
     super.initState();
+    _settings.load();
     _favorites.load();
   }
 
   @override
   void dispose() {
+    _settings.dispose();
     _favorites.dispose();
     super.dispose();
   }
@@ -46,11 +48,7 @@ class _WanderAppState extends State<WanderApp> {
     return FavoritesScope(
       model: _favorites,
       child: WScope(
-        settings: _settings,
-        setLang: (lang) =>
-            setState(() => _settings = _settings.copyWith(lang: lang)),
-        setTheme: (mode) =>
-            setState(() => _settings = _settings.copyWith(themeMode: mode)),
+        model: _settings,
         child: MaterialApp(
           title: 'Wander',
           debugShowCheckedModeBanner: false,

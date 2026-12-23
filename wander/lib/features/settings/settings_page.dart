@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
+import '../../core/i18n.dart';
 import '../../core/tokens.dart';
 
 /// p12 · 设置与关于
@@ -13,6 +14,14 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final settings = WScope.of(context);
+    final languageValue = AppStrings.labels[settings.lang] ?? settings.lang;
+    final themeValue = switch (settings.themeMode) {
+      ThemeMode.light => context.tr('theme_light'),
+      ThemeMode.dark => context.tr('theme_dark'),
+      ThemeMode.system => context.tr('s_theme_val'),
+    };
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -23,7 +32,11 @@ class SettingsPage extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
-            WSize.pagePadding, WSpace.x2, WSize.pagePadding, WSpace.x5),
+          WSize.pagePadding,
+          WSpace.x2,
+          WSize.pagePadding,
+          WSpace.x5,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -41,19 +54,17 @@ class SettingsPage extends StatelessWidget {
                 children: [
                   _SettingRow(
                     title: context.tr('s_lang'),
-                    value: context.tr('s_lang_val'),
+                    value: languageValue,
                     icon: Icons.expand_more,
                     divider: true,
-                    // TODO: 接入语言选择弹层。
-                    onTap: () {},
+                    onTap: () => _showLanguageSheet(context),
                   ),
                   _SettingRow(
                     title: context.tr('s_theme'),
-                    value: context.tr('s_theme_val'),
+                    value: themeValue,
                     icon: Icons.expand_more,
                     divider: true,
-                    // TODO: 接入主题选择弹层。
-                    onTap: () {},
+                    onTap: () => _showThemeSheet(context),
                   ),
                   _SettingRow(
                     title: context.tr('s_pack'),
@@ -112,6 +123,108 @@ class SettingsPage extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  void _showLanguageSheet(BuildContext context) {
+    final settings = WScope.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) {
+        final scheme = Theme.of(sheetContext).colorScheme;
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  WSpace.x4,
+                  WSpace.x4,
+                  WSpace.x4,
+                  WSpace.x1,
+                ),
+                child: Text(
+                  sheetContext.tr('s_lang'),
+                  style: WType.title.copyWith(
+                    color: scheme.onSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              for (final code in AppStrings.supported)
+                RadioListTile<String>(
+                  value: code,
+                  groupValue: settings.lang,
+                  activeColor: scheme.primary,
+                  title: Text(
+                    AppStrings.labels[code] ?? code,
+                    style: WType.body.copyWith(color: scheme.onSurface),
+                  ),
+                  onChanged: (value) {
+                    if (value == null) return;
+                    Navigator.of(sheetContext).pop();
+                    settings.setLang(value);
+                  },
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showThemeSheet(BuildContext context) {
+    final settings = WScope.of(context);
+    const options = <ThemeMode, String>{
+      ThemeMode.light: 'theme_light',
+      ThemeMode.dark: 'theme_dark',
+      ThemeMode.system: 's_theme_val',
+    };
+
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) {
+        final scheme = Theme.of(sheetContext).colorScheme;
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  WSpace.x4,
+                  WSpace.x4,
+                  WSpace.x4,
+                  WSpace.x1,
+                ),
+                child: Text(
+                  sheetContext.tr('s_theme'),
+                  style: WType.title.copyWith(
+                    color: scheme.onSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              for (final entry in options.entries)
+                RadioListTile<ThemeMode>(
+                  value: entry.key,
+                  groupValue: settings.themeMode,
+                  activeColor: scheme.primary,
+                  title: Text(
+                    sheetContext.tr(entry.value),
+                    style: WType.body.copyWith(color: scheme.onSurface),
+                  ),
+                  onChanged: (value) {
+                    if (value == null) return;
+                    Navigator.of(sheetContext).pop();
+                    settings.setTheme(value);
+                  },
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

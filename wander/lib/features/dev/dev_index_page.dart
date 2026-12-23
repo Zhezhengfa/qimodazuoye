@@ -58,7 +58,7 @@ class DevIndexPage extends StatelessWidget {
                       for (final code in AppStrings.supported)
                         ChoiceChip(
                           label: Text(AppStrings.labels[code] ?? code),
-                          selected: scope.settings.lang == code,
+                          selected: scope.lang == code,
                           onSelected: (_) => scope.setLang(code),
                         ),
                     ],
@@ -66,12 +66,12 @@ class DevIndexPage extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: () => scope.setTheme(
-                    scope.settings.themeMode == ThemeMode.dark
+                    scope.themeMode == ThemeMode.dark
                         ? ThemeMode.light
                         : ThemeMode.dark,
                   ),
                   icon: Icon(
-                    scope.settings.themeMode == ThemeMode.dark
+                    scope.themeMode == ThemeMode.dark
                         ? Icons.light_mode
                         : Icons.dark_mode,
                   ),
@@ -83,7 +83,8 @@ class DevIndexPage extends StatelessWidget {
           Expanded(
             child: ListView.separated(
               itemCount: _items.length,
-              separatorBuilder: (_, __) => const Divider(height: 1, indent: WSize.pagePadding),
+              separatorBuilder: (_, __) =>
+                  const Divider(height: 1, indent: WSize.pagePadding),
               itemBuilder: (context, i) {
                 final (route, key) = _items[i];
                 return ListTile(

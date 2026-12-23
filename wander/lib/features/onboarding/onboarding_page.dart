@@ -19,7 +19,7 @@ class OnboardingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final scope = WScope.of(context);
-    final lang = scope.settings.lang;
+    final lang = scope.lang;
 
     return Scaffold(
       backgroundColor: scheme.surface,
@@ -31,7 +31,10 @@ class OnboardingPage extends StatelessWidget {
               child: IntrinsicHeight(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
-                    WSize.pagePadding, 0, WSize.pagePadding, WSpace.x6,
+                    WSize.pagePadding,
+                    0,
+                    WSize.pagePadding,
+                    WSpace.x6,
                   ),
                   child: Column(
                     children: [
@@ -144,21 +147,14 @@ class _ImagePlaceholder extends StatelessWidget {
         color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(WRadius.r3),
       ),
-      child: Text(
-        label,
-        style: WType.caption.copyWith(color: scheme.outline),
-      ),
+      child: Text(label, style: WType.caption.copyWith(color: scheme.outline)),
     );
   }
 }
 
 /// 标签 chip：高 24、全圆角、1px outline；选中态主色实心。
 class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.label,
-    this.active = false,
-    required this.onTap,
-  });
+  const _Chip({required this.label, this.active = false, required this.onTap});
 
   final String label;
   final bool active;
@@ -177,9 +173,7 @@ class _Chip extends StatelessWidget {
         decoration: BoxDecoration(
           color: active ? scheme.primary : scheme.surface,
           borderRadius: BorderRadius.circular(WRadius.pill),
-          border: Border.all(
-            color: active ? scheme.primary : scheme.outline,
-          ),
+          border: Border.all(color: active ? scheme.primary : scheme.outline),
         ),
         child: Text(
           label,

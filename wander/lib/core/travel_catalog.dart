@@ -11,6 +11,9 @@ class CityEntry {
   final String? subtitleKey;
   final String? offlineKey;
   final bool isMyCity;
+
+  /// 首页“我的城市”在详情页中对应东京城市资料。
+  String get routeKey => nameKey == 'my_city' ? 'city_name' : nameKey;
 }
 
 class CityCatalog {

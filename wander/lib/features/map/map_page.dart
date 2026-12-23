@@ -160,7 +160,10 @@ class _MapPageState extends State<MapPage> {
     }
 
     var located = raw.where((stop) => stop.point != null).toList();
-    var isDemo = entries.isEmpty && target == null;
+    final initialStops = _routeArguments?.initialStops ?? const <MapStop>[];
+    var isDemo = entries.isEmpty &&
+        target == null &&
+        initialStops.isEmpty;
 
     if (entries.isEmpty && target != null && target.point != null) {
       located = [
@@ -172,6 +175,13 @@ class _MapPageState extends State<MapPage> {
         ...located,
       ];
       isDemo = true;
+    }
+
+    if (located.isEmpty && initialStops.isNotEmpty) {
+      located = initialStops
+          .where((stop) => stop.point != null)
+          .toList(growable: false);
+      isDemo = false;
     }
 
     if (located.isEmpty) {

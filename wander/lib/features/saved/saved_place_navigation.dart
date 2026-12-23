@@ -8,7 +8,10 @@ import '../spot/spot_detail_page.dart';
 /// 从收藏或行程列表打开对应城市/点位详情。
 void openSavedPlace(BuildContext context, SavedPlace place) {
   if (place.type == SavedPlaceType.city) {
-    Navigator.of(context).pushNamed(CityDetailPage.route);
+    Navigator.of(context).pushNamed(
+      CityDetailPage.route,
+      arguments: CityDetailArguments(cityKey: place.id),
+    );
     return;
   }
 

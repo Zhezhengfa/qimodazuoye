@@ -14,6 +14,7 @@ import 'package:wander/core/data/network.dart';
 import 'package:wander/core/data/pack_file_backend.dart';
 import 'package:wander/core/data/packs.dart';
 import 'package:wander/core/favorites.dart';
+import 'package:wander/core/geo.dart';
 import 'package:wander/core/saved_places.dart';
 import 'package:wander/core/phrase_favorites.dart';
 import 'package:wander/core/phrase_tts.dart';
@@ -152,6 +153,79 @@ void main() {
       contains(CityDetailPage.cityFavoriteId),
     );
     expect(pump.favorites.isFavorite(CityDetailPage.cityFavoriteId), isTrue);
+  });
+
+  testWidgets('P3 京都详情使用京都资料而不是东京默认数据', (tester) async {
+    await _pump(
+      tester,
+      const CityDetailPage(cityKey: 'city_kyoto'),
+      'zh',
+      1.0,
+    );
+
+    expect(find.text('京都'), findsOneWidget);
+    expect(find.text('伏见稻荷大社'), findsOneWidget);
+    expect(find.text('金阁寺'), findsOneWidget);
+    expect(find.text('浅草寺'), findsNothing);
+  });
+
+  testWidgets('P3 巴黎详情使用巴黎资料', (tester) async {
+    await _pump(
+      tester,
+      const CityDetailPage(cityKey: 'city_paris'),
+      'zh',
+      1.0,
+    );
+
+    expect(find.text('巴黎'), findsOneWidget);
+    expect(find.text('埃菲尔铁塔'), findsOneWidget);
+    expect(find.text('卢浮宫'), findsOneWidget);
+    expect(find.text('浅草寺'), findsNothing);
+  });
+
+  testWidgets('P3 美食分类只显示可食用/市场点位', (tester) async {
+    await _pump(tester, const CityDetailPage(), 'zh', 1.0);
+
+    expect(find.text('浅草寺'), findsOneWidget);
+    expect(find.text('涩谷十字路口'), findsOneWidget);
+
+    await tester.tap(find.text('美食'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('筑地市场'), findsOneWidget);
+    expect(find.text('浅草寺'), findsNothing);
+    expect(find.text('涩谷十字路口'), findsNothing);
+
+    await tester.tap(find.text('筑地市场'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SpotDetailPage), findsOneWidget);
+    expect(find.text('筑地市场'), findsWidgets);
+  });
+
+  testWidgets('P3 京都美食分类显示锦市场', (tester) async {
+    await _pump(
+      tester,
+      const CityDetailPage(cityKey: 'city_kyoto'),
+      'zh',
+      1.0,
+    );
+
+    await tester.tap(find.text('美食'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('锦市场'), findsOneWidget);
+    expect(find.text('伏见稻荷大社'), findsNothing);
+  });
+
+  testWidgets('P2 点击京都城市卡进入京都详情', (tester) async {
+    await _pump(tester, const HomePage(), 'zh', 1.0);
+
+    await tester.tap(find.text('京都').first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CityDetailPage), findsOneWidget);
+    expect(find.text('伏见稻荷大社'), findsOneWidget);
   });
 
   testWidgets('P3 已下载城市包时渲染包内点位', (tester) async {
@@ -621,6 +695,34 @@ void main() {
     await tester.tap(find.text('地铁'));
     await tester.pumpAndSettle();
     expect(find.textContaining('分钟'), findsAtLeastNWidgets(1));
+  });
+
+  testWidgets('P4 接收当前城市的初始点位', (tester) async {
+    await _pump(
+      tester,
+      MapPage(
+        arguments: MapArguments(
+          initialStops: [
+            MapStop(
+              id: 'spot_kyoto_fushimi',
+              titleKey: 'kyoto_fushimi',
+              point: const GeoPoint(34.9671, 135.7727),
+            ),
+            MapStop(
+              id: 'spot_kyoto_kinkaku',
+              titleKey: 'kyoto_kinkaku',
+              point: const GeoPoint(35.0394, 135.7292),
+            ),
+          ],
+        ),
+      ),
+      'zh',
+      1.0,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MapPage), findsOneWidget);
+    expect(find.textContaining('公里'), findsAtLeastNWidgets(1));
   });
 
   testWidgets('P14 可进入 P4 行程地图', (tester) async {
@@ -1322,6 +1424,7 @@ Future<PumpResult> _pump(
                         Locale('ko'),
                       ],
                       home: page,
+                      onGenerateRoute: wanderOnGenerateRoute,
                       routes: {
                         TripPage.route: (_) => const TripPage(),
                         MapPage.route: (_) => const MapPage(),

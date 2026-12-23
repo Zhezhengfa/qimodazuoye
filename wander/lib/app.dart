@@ -122,61 +122,11 @@ class _WanderAppState extends State<WanderApp> {
                           child: child ?? const SizedBox.shrink(),
                         ),
                         initialRoute: OnboardingPage.route,
-                        onGenerateRoute: (settings) {
-                          if (settings.name != SpotDetailPage.route)
-                            return null;
-                          final arguments = settings.arguments;
-                          return MaterialPageRoute<void>(
-                            settings: settings,
-                            builder: (_) => SpotDetailPage(
-                              spotId: arguments is SpotDetailArguments
-                                  ? arguments.spotId
-                                  : SpotDetailPage.defaultSpotId,
-                              titleKey: arguments is SpotDetailArguments
-                                  ? arguments.titleKey
-                                  : 'spot1',
-                              localKey: arguments is SpotDetailArguments
-                                  ? arguments.localKey
-                                  : 'p5_local',
-                              romaKey: arguments is SpotDetailArguments
-                                  ? arguments.romaKey
-                                  : 'p5_roma',
-                              tagKey: arguments is SpotDetailArguments
-                                  ? arguments.tagKey
-                                  : 'tag_must',
-                              categoryKey: arguments is SpotDetailArguments
-                                  ? arguments.categoryKey
-                                  : 'spot1_cat',
-                              hoursKey: arguments is SpotDetailArguments
-                                  ? arguments.hoursKey
-                                  : 'spot1_hours',
-                              addressKey: arguments is SpotDetailArguments
-                                  ? arguments.addressKey
-                                  : 'p5_addr',
-                              descriptionKeys: arguments is SpotDetailArguments
-                                  ? arguments.descriptionKeys
-                                  : const ['p5_desc1', 'p5_desc2', 'p5_desc3'],
-                              latitude: arguments is SpotDetailArguments
-                                  ? arguments.latitude
-                                  : null,
-                              longitude: arguments is SpotDetailArguments
-                                  ? arguments.longitude
-                                  : null,
-                              imagePath: arguments is SpotDetailArguments
-                                  ? arguments.imagePath
-                                  : null,
-                              imageUrl: arguments is SpotDetailArguments
-                                  ? arguments.imageUrl
-                                  : null,
-                            ),
-                          );
-                        },
+                        onGenerateRoute: wanderOnGenerateRoute,
                         routes: {
                           OnboardingPage.route: (_) => const OnboardingPage(),
                           HomePage.route: (_) => const HomePage(),
-                          CityDetailPage.route: (_) => const CityDetailPage(),
                           MapPage.route: (_) => const MapPage(),
-                          SpotDetailPage.route: (_) => const SpotDetailPage(),
                           PhraseCardPage.route: (_) => const PhraseCardPage(),
                           ToolsPage.route: (_) => const ToolsPage(),
                           CurrencyPage.route: (_) => const CurrencyPage(),
@@ -204,4 +154,66 @@ class _WanderAppState extends State<WanderApp> {
       },
     );
   }
+}
+
+/// 携带页面参数的命名路由。
+///
+/// 城市详情和景点详情必须在 `routes` 表之外处理：若同时登记固定 builder，
+/// 路由表会优先匹配并丢弃 `arguments`，导致始终打开默认城市或景点。
+Route<dynamic>? wanderOnGenerateRoute(RouteSettings settings) {
+  if (settings.name == CityDetailPage.route) {
+    final arguments = settings.arguments;
+    return MaterialPageRoute<void>(
+      settings: settings,
+      builder: (_) => CityDetailPage(
+        cityKey: arguments is CityDetailArguments
+            ? arguments.cityKey
+            : null,
+      ),
+    );
+  }
+
+  if (settings.name != SpotDetailPage.route) return null;
+
+  final arguments = settings.arguments;
+  return MaterialPageRoute<void>(
+    settings: settings,
+    builder: (_) => SpotDetailPage(
+      spotId: arguments is SpotDetailArguments
+          ? arguments.spotId
+          : SpotDetailPage.defaultSpotId,
+      titleKey: arguments is SpotDetailArguments
+          ? arguments.titleKey
+          : 'spot1',
+      localKey: arguments is SpotDetailArguments
+          ? arguments.localKey
+          : 'p5_local',
+      romaKey: arguments is SpotDetailArguments
+          ? arguments.romaKey
+          : 'p5_roma',
+      tagKey: arguments is SpotDetailArguments
+          ? arguments.tagKey
+          : 'tag_must',
+      categoryKey: arguments is SpotDetailArguments
+          ? arguments.categoryKey
+          : 'spot1_cat',
+      hoursKey: arguments is SpotDetailArguments
+          ? arguments.hoursKey
+          : 'spot1_hours',
+      addressKey: arguments is SpotDetailArguments
+          ? arguments.addressKey
+          : 'p5_addr',
+      descriptionKeys: arguments is SpotDetailArguments
+          ? arguments.descriptionKeys
+          : const ['p5_desc1', 'p5_desc2', 'p5_desc3'],
+      latitude:
+          arguments is SpotDetailArguments ? arguments.latitude : null,
+      longitude:
+          arguments is SpotDetailArguments ? arguments.longitude : null,
+      imagePath:
+          arguments is SpotDetailArguments ? arguments.imagePath : null,
+      imageUrl:
+          arguments is SpotDetailArguments ? arguments.imageUrl : null,
+    ),
+  );
 }

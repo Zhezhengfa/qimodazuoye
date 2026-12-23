@@ -98,22 +98,36 @@ class _HeroImage extends StatelessWidget {
 
 /// 信息条：前 3 个城市信息为静态标签，最后一个展示离线包下载状态。
 class _InfoChipsRow extends StatelessWidget {
-  const _InfoChipsRow();
+  const _InfoChipsRow({
+    required this.langKey,
+    required this.timezoneKey,
+    required this.currencyKey,
+    required this.packLabelKey,
+    this.packId,
+  });
 
-  static const _keys = ['c_lang', 'c_tz', 'c_cur'];
+  final String langKey;
+  final String timezoneKey;
+  final String currencyKey;
+  final String packLabelKey;
+  final String? packId;
 
   @override
   Widget build(BuildContext context) {
+    final keys = [langKey, timezoneKey, currencyKey];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          for (var i = 0; i < _keys.length; i++) ...[
+          for (var i = 0; i < keys.length; i++) ...[
             if (i > 0) const SizedBox(width: WSpace.x2),
-            _InfoChip(label: context.tr(_keys[i])),
+            _InfoChip(label: context.tr(keys[i])),
           ],
           const SizedBox(width: WSpace.x2),
-          const _PackStatusChip(),
+          if (packId == null)
+            _InfoChip(label: context.tr(packLabelKey))
+          else
+            _PackStatusChip(packId: packId!),
         ],
       ),
     );
@@ -144,7 +158,9 @@ class _InfoChip extends StatelessWidget {
 }
 
 class _PackStatusChip extends StatefulWidget {
-  const _PackStatusChip();
+  const _PackStatusChip({required this.packId});
+
+  final String packId;
 
   @override
   State<_PackStatusChip> createState() => _PackStatusChipState();
@@ -184,8 +200,7 @@ class _PackStatusChipState extends State<_PackStatusChip> {
   @override
   Widget build(BuildContext context) {
     final state =
-        _controller?.state(OfflinePacksPage.tokyoPackId) ??
-            const PackState();
+        _controller?.state(widget.packId) ?? const PackState();
     final label = switch (state.status) {
       PackStatus.downloading => state.progress == null
           ? context.tr('pack_downloading')
@@ -250,17 +265,16 @@ class _QuickActionsRow extends StatelessWidget {
 }
 
 /// 分类 Tab：三项等高，选中主色 + 2px 下划线，其余 outline + 1px 底线。
-class _CategoryTabs extends StatefulWidget {
-  const _CategoryTabs();
-
-  @override
-  State<_CategoryTabs> createState() => _CategoryTabsState();
-}
-
-class _CategoryTabsState extends State<_CategoryTabs> {
-  int _selected = 0;
+class _CategoryTabs extends StatelessWidget {
+  const _CategoryTabs({
+    required this.selectedIndex,
+    required this.onChanged,
+  });
 
   static const _keys = ['tab_all', 'tab_must', 'tab_food'];
+
+  final int selectedIndex;
+  final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -270,15 +284,16 @@ class _CategoryTabsState extends State<_CategoryTabs> {
         for (var i = 0; i < _keys.length; i++)
           Expanded(
             child: GestureDetector(
-              onTap: () => setState(() => _selected = i),
+              onTap: () => onChanged(i),
               child: Container(
                 height: WSize.tab,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
-                      color: i == _selected ? scheme.primary : scheme.outline,
-                      width: i == _selected ? 2 : 1,
+                      color:
+                          i == selectedIndex ? scheme.primary : scheme.outline,
+                      width: i == selectedIndex ? 2 : 1,
                     ),
                   ),
                 ),
@@ -288,13 +303,43 @@ class _CategoryTabsState extends State<_CategoryTabs> {
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: WType.body.copyWith(
-                    color: i == _selected ? scheme.primary : scheme.outline,
+                    color: i == selectedIndex
+                        ? scheme.primary
+                        : scheme.outline,
                   ),
                 ),
               ),
             ),
           ),
       ],
+    );
+  }
+}
+
+class _CategoryEmpty extends StatelessWidget {
+  const _CategoryEmpty();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: WSpace.x4,
+        vertical: WSpace.x6,
+      ),
+      child: Column(
+        children: [
+          Icon(Icons.restaurant_menu_outlined,
+              size: 32, color: scheme.outline),
+          const SizedBox(height: WSpace.x3),
+          Text(
+            context.tr('category_empty'),
+            textAlign: TextAlign.center,
+            style: WType.caption.copyWith(color: scheme.outline),
+          ),
+        ],
+      ),
     );
   }
 }

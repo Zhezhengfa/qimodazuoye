@@ -61,6 +61,7 @@ class CityPackSpot {
     this.longitude,
     this.imageUrl,
     this.imageAsset,
+    this.filterKey,
   });
 
   factory CityPackSpot.fromJson(Map<String, dynamic> json) {
@@ -84,6 +85,7 @@ class CityPackSpot {
       longitude: (json['lng'] ?? json['longitude']) as num?,
       imageUrl: json['imageUrl']?.toString(),
       imageAsset: json['imageAsset']?.toString(),
+      filterKey: json['filterKey']?.toString(),
     );
   }
 
@@ -100,6 +102,7 @@ class CityPackSpot {
   final num? longitude;
   final String? imageUrl;
   final String? imageAsset;
+  final String? filterKey;
 }
 
 class CityPackContent {

@@ -74,8 +74,12 @@ class _HomePageState extends State<HomePage> {
     setState(() {});
   }
 
-  void _toCity(BuildContext context) =>
-      Navigator.of(context).pushNamed(CityDetailPage.route);
+  void _toCity(BuildContext context, String cityKey) {
+    Navigator.of(context).pushNamed(
+      CityDetailPage.route,
+      arguments: CityDetailArguments(cityKey: cityKey),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +126,7 @@ class _HomePageState extends State<HomePage> {
                 weather: _displayWeather(context),
                 offline: context.tr('offline_42mb'),
                 imagePath: TravelImages.cityForNameKey('my_city'),
-                onTap: () => _toCity(context),
+                onTap: () => _toCity(context, CityDetailPage.defaultCityKey),
               ),
               const SizedBox(height: WSpace.x5),
               Row(
@@ -153,7 +157,7 @@ class _HomePageState extends State<HomePage> {
                       city: context.tr('city_kyoto'),
                       lang: context.tr('lang_jp'),
                       imagePath: TravelImages.cityForNameKey('city_kyoto'),
-                      onTap: () => _toCity(context),
+                      onTap: () => _toCity(context, 'city_kyoto'),
                     ),
                   ),
                   const SizedBox(width: WSpace.x3),
@@ -162,7 +166,7 @@ class _HomePageState extends State<HomePage> {
                       city: context.tr('city_paris'),
                       lang: context.tr('lang_fr'),
                       imagePath: TravelImages.cityForNameKey('city_paris'),
-                      onTap: () => _toCity(context),
+                      onTap: () => _toCity(context, 'city_paris'),
                     ),
                   ),
                 ],
@@ -183,7 +187,7 @@ class _HomePageState extends State<HomePage> {
                         : context.tr(results[i].offlineKey!),
                     imagePath:
                         TravelImages.cityForNameKey(results[i].nameKey),
-                    onTap: () => _toCity(context),
+                    onTap: () => _toCity(context, results[i].routeKey),
                   )
                 else
                   _CityPackCard(
@@ -193,7 +197,7 @@ class _HomePageState extends State<HomePage> {
                         : context.tr(results[i].subtitleKey!),
                     imagePath:
                         TravelImages.cityForNameKey(results[i].nameKey),
-                    onTap: () => _toCity(context),
+                    onTap: () => _toCity(context, results[i].routeKey),
                   ),
               ],
           ],

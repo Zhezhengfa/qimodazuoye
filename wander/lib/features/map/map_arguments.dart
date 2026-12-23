@@ -9,6 +9,7 @@ class MapArguments {
     this.localKey,
     this.romaKey,
     this.point,
+    this.initialStops = const [],
   });
 
   factory MapArguments.fromPlace(SavedPlace place) {
@@ -32,6 +33,7 @@ class MapArguments {
   final String? localKey;
   final String? romaKey;
   final GeoPoint? point;
+  final List<MapStop> initialStops;
 }
 
 /// 地图上的一个停靠点；坐标为空时仍可显示名称，但不能参与距离计算。

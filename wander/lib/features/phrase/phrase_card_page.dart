@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
 import '../../core/tokens.dart';
+import '../../core/travel_catalog.dart';
 
 /// p6 · 短语卡
 /// 对应原型 prototype/wander.html 的 <!-- PAGE:P6:START --> 段。
@@ -15,13 +16,8 @@ class PhraseCardPage extends StatefulWidget {
 }
 
 class _PhraseCardPageState extends State<PhraseCardPage> {
-  static const _groups = ['g_food', 'g_ask', 'g_emergency', 'g_stay'];
+  static final List<String> _groups = PhraseCatalog.groups;
   static const _speeds = ['sp_slow', 'sp_normal', 'sp_fast'];
-  static const _phrases = [
-    ['ph1_local', 'ph1_roma', 'ph1_zh'],
-    ['ph2_local', 'ph2_roma', 'ph2_zh'],
-    ['ph3_local', 'ph3_roma', 'ph3_zh'],
-  ];
 
   int _group = 0;
   int _speed = 1;
@@ -36,15 +32,17 @@ class _PhraseCardPageState extends State<PhraseCardPage> {
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text(context.tr('p6_title')),
-        actions: [
-          IconButton(onPressed: () {}, icon: const Icon(Icons.search)),
-        ],
+        actions: [IconButton(onPressed: () {}, icon: const Icon(Icons.search))],
       ),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
-                WSize.pagePadding, WSpace.x2, WSize.pagePadding, 0),
+              WSize.pagePadding,
+              WSpace.x2,
+              WSize.pagePadding,
+              0,
+            ),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -64,15 +62,19 @@ class _PhraseCardPageState extends State<PhraseCardPage> {
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(
-                  WSize.pagePadding, WSpace.x3, WSize.pagePadding, WSpace.x3),
+                WSize.pagePadding,
+                WSpace.x3,
+                WSize.pagePadding,
+                WSpace.x3,
+              ),
               child: Column(
                 children: [
-                  for (var i = 0; i < _phrases.length; i++)
+                  for (var i = 0; i < PhraseCatalog.phrases.length; i++)
                     _PhraseRow(
-                      local: context.tr(_phrases[i][0]),
-                      roma: context.tr(_phrases[i][1]),
-                      zh: context.tr(_phrases[i][2]),
-                      divider: i < _phrases.length - 1,
+                      local: context.tr(PhraseCatalog.phrases[i].localKey),
+                      roma: context.tr(PhraseCatalog.phrases[i].romaKey),
+                      zh: context.tr(PhraseCatalog.phrases[i].meaningKey),
+                      divider: i < PhraseCatalog.phrases.length - 1,
                     ),
                 ],
               ),
@@ -89,7 +91,11 @@ class _PhraseCardPageState extends State<PhraseCardPage> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-                WSize.pagePadding, WSpace.x3, WSize.pagePadding, WSpace.x3),
+              WSize.pagePadding,
+              WSpace.x3,
+              WSize.pagePadding,
+              WSpace.x3,
+            ),
             child: Row(
               children: [
                 Flexible(
@@ -217,7 +223,9 @@ class _Tag extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(
-              horizontal: WSpace.x3, vertical: WSpace.x1),
+            horizontal: WSpace.x3,
+            vertical: WSpace.x1,
+          ),
           child: Text(
             text,
             textAlign: centered ? TextAlign.center : TextAlign.start,

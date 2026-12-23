@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_state.dart';
 import '../../core/favorites.dart';
 import '../../core/tokens.dart';
+import '../../core/travel_catalog.dart';
 import '../../core/trips.dart';
 import '../../core/translation_favorites.dart';
 import '../../ui/w_bottom_nav.dart';
@@ -26,9 +27,9 @@ class ProfilePage extends StatelessWidget {
     final settings = WScope.of(context);
     final isDark = settings.themeMode == ThemeMode.dark;
     final stats = <List<String>>[
-      ['3', 'stat_cities'],
+      [CityCatalog.count.toString(), 'stat_cities'],
       [favorites.count.toString(), 'stat_fav'],
-      ['48', 'stat_phrase'],
+      [PhraseCatalog.count.toString(), 'stat_phrase'],
       [trips.count.toString(), 'stat_trip'],
     ];
     return Scaffold(
@@ -182,8 +183,9 @@ class ProfilePage extends StatelessWidget {
                     title: context.tr('translation_fav_title'),
                     trailingText: translations.count.toString(),
                     divider: true,
-                    onTap: () => Navigator.of(context)
-                        .pushNamed(TranslationFavoritesPage.route),
+                    onTap: () =>
+                        Navigator.of(context)
+                            .pushNamed(TranslationFavoritesPage.route),
                   ),
                   _MenuRow(
                     icon: Icons.cloud_download_outlined,

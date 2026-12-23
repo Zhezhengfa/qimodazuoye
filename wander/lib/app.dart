@@ -4,6 +4,7 @@ import 'core/app_state.dart';
 import 'core/data/network.dart';
 import 'core/favorites.dart';
 import 'core/theme.dart';
+import 'core/timezone_cities.dart';
 import 'core/trips.dart';
 import 'core/translation_favorites.dart';
 import 'ui/w_device_frame.dart';
@@ -38,6 +39,7 @@ class _WanderAppState extends State<WanderApp> {
   final TripModel _trips = TripModel();
   final TranslationFavoritesModel _translationFavorites =
       TranslationFavoritesModel();
+  final TimezoneCitiesModel _timezoneCities = TimezoneCitiesModel();
   late final Future<AppServices> _servicesFuture;
 
   @override
@@ -48,6 +50,7 @@ class _WanderAppState extends State<WanderApp> {
     _favorites.load();
     _trips.load();
     _translationFavorites.load();
+    _timezoneCities.load();
   }
 
   @override
@@ -56,6 +59,7 @@ class _WanderAppState extends State<WanderApp> {
     _favorites.dispose();
     _trips.dispose();
     _translationFavorites.dispose();
+    _timezoneCities.dispose();
     _servicesFuture.then((services) => services.dispose());
     super.dispose();
   }
@@ -68,9 +72,7 @@ class _WanderAppState extends State<WanderApp> {
         if (!snapshot.hasData) {
           return const Directionality(
             textDirection: TextDirection.ltr,
-            child: Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            ),
+            child: Scaffold(body: Center(child: CircularProgressIndicator())),
           );
         }
 
@@ -82,83 +84,80 @@ class _WanderAppState extends State<WanderApp> {
               model: _translationFavorites,
               child: FavoritesScope(
                 model: _favorites,
-                child: WScope(
-                  model: _settings,
-                  child: MaterialApp(
-                title: 'Wander',
-                debugShowCheckedModeBanner: false,
-                theme: WTheme.light(),
-                darkTheme: WTheme.dark(),
-                themeMode: _settings.themeMode,
-                builder: (context, child) => WDeviceFrame(
-                  child: child ?? const SizedBox.shrink(),
-                ),
-                initialRoute: DevIndexPage.route,
-                onGenerateRoute: (settings) {
-                  if (settings.name != SpotDetailPage.route) return null;
-                  final arguments = settings.arguments;
-                  return MaterialPageRoute<void>(
-                    settings: settings,
-                    builder: (_) => SpotDetailPage(
-                      spotId: arguments is SpotDetailArguments
-                          ? arguments.spotId
-                          : SpotDetailPage.defaultSpotId,
-                      titleKey: arguments is SpotDetailArguments
-                          ? arguments.titleKey
-                          : 'spot1',
-                      localKey: arguments is SpotDetailArguments
-                          ? arguments.localKey
-                          : 'p5_local',
-                      romaKey: arguments is SpotDetailArguments
-                          ? arguments.romaKey
-                          : 'p5_roma',
-                      tagKey: arguments is SpotDetailArguments
-                          ? arguments.tagKey
-                          : 'tag_must',
-                      categoryKey: arguments is SpotDetailArguments
-                          ? arguments.categoryKey
-                          : 'spot1_cat',
-                      hoursKey: arguments is SpotDetailArguments
-                          ? arguments.hoursKey
-                          : 'spot1_hours',
-                      addressKey: arguments is SpotDetailArguments
-                          ? arguments.addressKey
-                          : 'p5_addr',
-                      descriptionKeys: arguments is SpotDetailArguments
-                          ? arguments.descriptionKeys
-                          : const [
-                              'p5_desc1',
-                              'p5_desc2',
-                              'p5_desc3',
-                            ],
+                child: TimezoneCitiesScope(
+                  model: _timezoneCities,
+                  child: WScope(
+                    model: _settings,
+                    child: MaterialApp(
+                      title: 'Wander',
+                      debugShowCheckedModeBanner: false,
+                      theme: WTheme.light(),
+                      darkTheme: WTheme.dark(),
+                      themeMode: _settings.themeMode,
+                      builder: (context, child) =>
+                          WDeviceFrame(child: child ?? const SizedBox.shrink()),
+                      initialRoute: DevIndexPage.route,
+                      onGenerateRoute: (settings) {
+                        if (settings.name != SpotDetailPage.route) return null;
+                        final arguments = settings.arguments;
+                        return MaterialPageRoute<void>(
+                          settings: settings,
+                          builder: (_) => SpotDetailPage(
+                            spotId: arguments is SpotDetailArguments
+                                ? arguments.spotId
+                                : SpotDetailPage.defaultSpotId,
+                            titleKey: arguments is SpotDetailArguments
+                                ? arguments.titleKey
+                                : 'spot1',
+                            localKey: arguments is SpotDetailArguments
+                                ? arguments.localKey
+                                : 'p5_local',
+                            romaKey: arguments is SpotDetailArguments
+                                ? arguments.romaKey
+                                : 'p5_roma',
+                            tagKey: arguments is SpotDetailArguments
+                                ? arguments.tagKey
+                                : 'tag_must',
+                            categoryKey: arguments is SpotDetailArguments
+                                ? arguments.categoryKey
+                                : 'spot1_cat',
+                            hoursKey: arguments is SpotDetailArguments
+                                ? arguments.hoursKey
+                                : 'spot1_hours',
+                            addressKey: arguments is SpotDetailArguments
+                                ? arguments.addressKey
+                                : 'p5_addr',
+                            descriptionKeys: arguments is SpotDetailArguments
+                                ? arguments.descriptionKeys
+                                : const ['p5_desc1', 'p5_desc2', 'p5_desc3'],
+                          ),
+                        );
+                      },
+                      routes: {
+                        DevIndexPage.route: (_) => const DevIndexPage(),
+                        OnboardingPage.route: (_) => const OnboardingPage(),
+                        HomePage.route: (_) => const HomePage(),
+                        CityDetailPage.route: (_) => const CityDetailPage(),
+                        MapPage.route: (_) => const MapPage(),
+                        SpotDetailPage.route: (_) => const SpotDetailPage(),
+                        PhraseCardPage.route: (_) => const PhraseCardPage(),
+                        ToolsPage.route: (_) => const ToolsPage(),
+                        CurrencyPage.route: (_) => const CurrencyPage(),
+                        TimezonePage.route: (_) => const TimezonePage(),
+                        TranslatePage.route: (_) => const TranslatePage(),
+                        ProfilePage.route: (_) => const ProfilePage(),
+                        FavoritesPage.route: (_) => const FavoritesPage(),
+                        TripPage.route: (_) => const TripPage(),
+                        TranslationFavoritesPage.route: (_) =>
+                            const TranslationFavoritesPage(),
+                        SettingsPage.route: (_) => const SettingsPage(),
+                        TermsPage.route: (_) => const TermsPage(),
+                        PrivacyPage.route: (_) => const PrivacyPage(),
+                        OfflinePacksPage.route: (_) => const OfflinePacksPage(),
+                      },
                     ),
-                  );
-                },
-                routes: {
-                  DevIndexPage.route: (_) => const DevIndexPage(),
-                  OnboardingPage.route: (_) => const OnboardingPage(),
-                  HomePage.route: (_) => const HomePage(),
-                  CityDetailPage.route: (_) => const CityDetailPage(),
-                  MapPage.route: (_) => const MapPage(),
-                  SpotDetailPage.route: (_) => const SpotDetailPage(),
-                  PhraseCardPage.route: (_) => const PhraseCardPage(),
-                  ToolsPage.route: (_) => const ToolsPage(),
-                  CurrencyPage.route: (_) => const CurrencyPage(),
-                  TimezonePage.route: (_) => const TimezonePage(),
-                  TranslatePage.route: (_) => const TranslatePage(),
-                  ProfilePage.route: (_) => const ProfilePage(),
-                  FavoritesPage.route: (_) => const FavoritesPage(),
-                  TripPage.route: (_) => const TripPage(),
-                  TranslationFavoritesPage.route: (_) =>
-                      const TranslationFavoritesPage(),
-                  SettingsPage.route: (_) => const SettingsPage(),
-                  TermsPage.route: (_) => const TermsPage(),
-                  PrivacyPage.route: (_) => const PrivacyPage(),
-                  OfflinePacksPage.route: (_) =>
-                      const OfflinePacksPage(),
-                },
-              ),
-              ),
+                  ),
+                ),
               ),
             ),
           ),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
+import '../../core/timezone_cities.dart';
 import '../../core/tokens.dart';
+import 'widgets/timezone_widgets.dart';
 
 /// p9 · 时区
 /// 对应原型 prototype/wander.html 的 <!-- PAGE:P9:START --> 段。
@@ -15,12 +17,6 @@ class TimezonePage extends StatefulWidget {
 }
 
 class _TimezonePageState extends State<TimezonePage> {
-  static const _cities = [
-    _City('tz_city1', 'tz_day', 'tz_time1', 'tz_diff1', true),
-    _City('tz_city2', 'tz_dawn', 'tz_time2', 'tz_diff2', false),
-    _City('tz_city3', 'tz_night', 'tz_time3', 'tz_diff3', false),
-  ];
-
   double _offset = 0;
 
   String _shift(String time, int hours) {
@@ -33,9 +29,67 @@ class _TimezonePageState extends State<TimezonePage> {
     return '$h:$m';
   }
 
+  Future<void> _addCity(TimezoneCitiesModel model) async {
+    await AddTimezoneCitySheet.show(
+      context,
+      onAdd: (name, offset) async {
+        await model.addCustom(name: name, offsetHours: offset);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.tr('tz_added'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _confirmRemove(
+    TimezoneCitiesModel model,
+    TimezoneCity city,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(dialogContext.tr('remove')),
+        content: Text(dialogContext.tr('tz_remove_confirm')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(dialogContext.tr('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(dialogContext.tr('remove')),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+    await model.remove(city.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          context.tr('removed'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final cities = TimezoneCitiesScope.of(context).cities;
+    final model = TimezoneCitiesScope.of(context);
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -44,13 +98,20 @@ class _TimezonePageState extends State<TimezonePage> {
         ),
         title: Text(context.tr('p9_title')),
         actions: [
-          IconButton(onPressed: () {}, icon: const Icon(Icons.add)),
+          IconButton(
+            onPressed: () => _addCity(model),
+            icon: const Icon(Icons.add),
+          ),
           const SizedBox(width: WSpace.x2),
         ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
-            WSize.pagePadding, WSpace.x2, WSize.pagePadding, WSpace.x5),
+          WSize.pagePadding,
+          WSpace.x2,
+          WSize.pagePadding,
+          WSpace.x5,
+        ),
         child: Column(
           children: [
             Card(
@@ -63,11 +124,10 @@ class _TimezonePageState extends State<TimezonePage> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       spacing: WSpace.x2,
                       children: [
-                        _Pill(text: context.tr('city_home')),
+                        _HomePill(text: context.tr('city_home')),
                         Text(
                           context.tr('now'),
-                          style:
-                              WType.caption.copyWith(color: scheme.outline),
+                          style: WType.caption.copyWith(color: scheme.outline),
                         ),
                       ],
                     ),
@@ -95,12 +155,28 @@ class _TimezonePageState extends State<TimezonePage> {
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
-                  for (var i = 0; i < _cities.length; i++)
-                    _CityRow(
-                      city: _cities[i],
-                      time: _shift(context.tr(_cities[i].timeKey),
-                          _offset.round()),
-                      divider: i < _cities.length - 1,
+                  for (var i = 0; i < cities.length; i++)
+                    Builder(
+                      builder: (context) {
+                        final city = cities[i];
+                        final time = _shift(
+                          city.displayTime(context),
+                          _offset.round(),
+                        );
+                        final period = city.periodKey != null
+                            ? context.tr(city.periodKey!)
+                            : city.periodForTime(context, time);
+                        return TimezoneCityRow(
+                          name: city.displayName(context),
+                          period: period,
+                          time: time,
+                          diff: city.offsetLabel,
+                          highlight: city.highlight,
+                          divider: i < cities.length - 1,
+                          removable: city.removable,
+                          onDelete: () => _confirmRemove(model, city),
+                        );
+                      },
                     ),
                 ],
               ),
@@ -122,7 +198,7 @@ class _TimezonePageState extends State<TimezonePage> {
                 min: -12,
                 max: 12,
                 divisions: 24,
-                onChanged: (v) => setState(() => _offset = v),
+                onChanged: (value) => setState(() => _offset = value),
               ),
             ),
             Row(
@@ -154,122 +230,8 @@ class _TimezonePageState extends State<TimezonePage> {
   }
 }
 
-class _City {
-  const _City(this.cityKey, this.periodKey, this.timeKey, this.diffKey,
-      this.highlight);
-
-  final String cityKey;
-  final String periodKey;
-  final String timeKey;
-  final String diffKey;
-  final bool highlight;
-}
-
-class _CityRow extends StatelessWidget {
-  const _CityRow({
-    required this.city,
-    required this.time,
-    required this.divider,
-  });
-
-  final _City city;
-  final String time;
-  final bool divider;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      height: WSize.listItem,
-      padding: const EdgeInsets.symmetric(horizontal: WSpace.x4),
-      decoration: BoxDecoration(
-        border: divider
-            ? Border(bottom: BorderSide(color: scheme.outline))
-            : null,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 3,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.tr(city.cityKey),
-                  style: WType.body.copyWith(
-                    color: scheme.onSurface,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: WSpace.x1),
-                Text(
-                  context.tr(city.periodKey),
-                  style: WType.caption.copyWith(color: scheme.outline),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: WSpace.x3),
-          Expanded(
-            flex: 2,
-            child: Text(
-              time,
-              textAlign: TextAlign.end,
-              style: WType.body.copyWith(
-                color: scheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const SizedBox(width: WSpace.x2),
-          _DiffChip(
-            text: '${context.tr(city.diffKey)}h',
-            highlight: city.highlight,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DiffChip extends StatelessWidget {
-  const _DiffChip({required this.text, required this.highlight});
-
-  final String text;
-  final bool highlight;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-          horizontal: WSpace.x2, vertical: WSpace.x1),
-      decoration: BoxDecoration(
-        color: highlight ? scheme.surface : scheme.surfaceContainerHighest,
-        border: Border.all(
-            color: highlight ? scheme.primary : scheme.outline),
-        borderRadius: BorderRadius.circular(WRadius.pill),
-      ),
-      child: Text(
-        text,
-        style: WType.caption.copyWith(
-            color: highlight ? scheme.primary : scheme.onSurface),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({required this.text});
+class _HomePill extends StatelessWidget {
+  const _HomePill({required this.text});
 
   final String text;
 
@@ -278,7 +240,9 @@ class _Pill extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(
-          horizontal: WSpace.x3, vertical: WSpace.x1),
+        horizontal: WSpace.x3,
+        vertical: WSpace.x1,
+      ),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(WRadius.pill),

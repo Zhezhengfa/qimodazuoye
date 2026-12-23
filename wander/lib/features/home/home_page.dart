@@ -4,6 +4,7 @@ import '../../core/app_state.dart';
 import '../../core/data/network.dart';
 import '../../core/i18n.dart';
 import '../../core/tokens.dart';
+import '../../core/travel_catalog.dart';
 import '../city/city_detail_page.dart';
 import '../../ui/w_bottom_nav.dart';
 
@@ -29,16 +30,7 @@ class _HomePageState extends State<HomePage> {
 
   /// 首页可搜索的城市条目。名称与副标题会用三种语言分别建立索引，
   /// 因此即使当前界面是中文，输入 Tokyo / Paris 也能命中。
-  static const List<_CityEntry> _entries = [
-    _CityEntry(
-      nameKey: 'my_city',
-      subtitleKey: 'weather',
-      offlineKey: 'offline_42mb',
-      isMyCity: true,
-    ),
-    _CityEntry(nameKey: 'city_kyoto', subtitleKey: 'lang_jp'),
-    _CityEntry(nameKey: 'city_paris', subtitleKey: 'lang_fr'),
-  ];
+  static const List<CityEntry> _entries = CityCatalog.entries;
 
   @override
   void didChangeDependencies() {
@@ -51,8 +43,7 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _loadWeather() async {
     try {
-      final weather =
-          await ServicesScope.of(context).weather.currentTokyo();
+      final weather = await ServicesScope.of(context).weather.currentTokyo();
       if (!mounted) return;
       setState(() {
         _weatherText = '${weather.temperatureC.round()}°C';
@@ -91,7 +82,7 @@ class _HomePageState extends State<HomePage> {
     final isSearching = query.isNotEmpty;
     final results = isSearching
         ? _entries.where((entry) => entry.matches(query)).toList()
-        : const <_CityEntry>[];
+        : const <CityEntry>[];
 
     return Scaffold(
       backgroundColor: scheme.surface,
@@ -206,19 +197,7 @@ class _HomePageState extends State<HomePage> {
 
 /// 首页可搜索条目。匹配范围覆盖三语名称与副标题，
 /// 避免当前界面语言导致英文关键词搜不到中文城市。
-class _CityEntry {
-  const _CityEntry({
-    required this.nameKey,
-    this.subtitleKey,
-    this.offlineKey,
-    this.isMyCity = false,
-  });
-
-  final String nameKey;
-  final String? subtitleKey;
-  final String? offlineKey;
-  final bool isMyCity;
-
+extension CityEntryMatch on CityEntry {
   bool matches(String rawQuery) {
     final query = rawQuery.trim().toLowerCase();
     if (query.isEmpty) return true;

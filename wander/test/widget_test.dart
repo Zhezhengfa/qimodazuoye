@@ -14,6 +14,7 @@ import 'package:wander/core/data/packs.dart';
 import 'package:wander/core/favorites.dart';
 import 'package:wander/core/saved_places.dart';
 import 'package:wander/core/theme.dart';
+import 'package:wander/core/timezone_cities.dart';
 import 'package:wander/core/trips.dart';
 import 'package:wander/core/translation_favorites.dart';
 import 'package:wander/features/city/city_detail_page.dart';
@@ -97,7 +98,9 @@ void main() {
   });
 
   testWidgets('P5 已收藏时 P11 统计显示真实数量', (tester) async {
-    final favorites = FavoritesModel(initialIds: {SpotDetailPage.defaultSpotId});
+    final favorites = FavoritesModel(
+      initialIds: {SpotDetailPage.defaultSpotId},
+    );
     await _pump(tester, const ProfilePage(), 'zh', 1.0, favorites: favorites);
 
     expect(find.text('1'), findsWidgets);
@@ -179,13 +182,7 @@ void main() {
       packFiles: _InMemoryPackFiles(),
     );
 
-    await _pump(
-      tester,
-      const CityDetailPage(),
-      'zh',
-      1.0,
-      services: services,
-    );
+    await _pump(tester, const CityDetailPage(), 'zh', 1.0, services: services);
 
     await tester.runAsync(() async {
       await services.packs.loadManifest();
@@ -214,10 +211,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.star_border).first);
     await tester.pumpAndSettle();
 
-    expect(
-      pump.favorites.isFavorite('tokyo_dynamic_spot'),
-      isTrue,
-    );
+    expect(pump.favorites.isFavorite('tokyo_dynamic_spot'), isTrue);
     final prefs = await SharedPreferences.getInstance();
     expect(
       _storedPlaceIds(prefs.getStringList(FavoritesModel.storageKey)),
@@ -248,8 +242,7 @@ void main() {
     );
 
     expect(find.text('筑地市场'), findsOneWidget);
-    expect(find.text('筑地场外市场聚集了大量海鲜、玉子烧和早餐店，适合早起体验东京的市场烟火气。'),
-        findsOneWidget);
+    expect(find.text('筑地场外市场聚集了大量海鲜、玉子烧和早餐店，适合早起体验东京的市场烟火气。'), findsOneWidget);
     expect(find.text('4-16-2 Tsukiji, Chuo City'), findsOneWidget);
 
     await tester.tap(find.text('复制'));
@@ -291,13 +284,7 @@ void main() {
     final favorites = FavoritesModel(
       initialIds: {SpotDetailPage.defaultSpotId},
     );
-    await _pump(
-      tester,
-      const ProfilePage(),
-      'zh',
-      1.0,
-      favorites: favorites,
-    );
+    await _pump(tester, const ProfilePage(), 'zh', 1.0, favorites: favorites);
 
     await tester.tap(find.text('我的收藏'));
     await tester.pumpAndSettle();
@@ -375,6 +362,33 @@ void main() {
     );
   });
 
+  testWidgets('P9 时区 · 添加、删除与本地持久化', (tester) async {
+    final pump = await _pump(tester, const TimezonePage(), 'zh', 1.0);
+    expect(pump.timezones.count, 3);
+
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '伦敦');
+    await tester.tap(find.widgetWithText(FilledButton, '确定'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('伦敦'), findsOneWidget);
+    expect(pump.timezones.count, 4);
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+      prefs.getStringList(TimezoneCitiesModel.storageKey),
+      contains(predicate<String>((json) => json.contains('伦敦'))),
+    );
+
+    await tester.tap(find.byIcon(Icons.close).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, '移除'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('伦敦'), findsNothing);
+    expect(pump.timezones.count, 3);
+  });
+
   testWidgets('P9 时区 · 渲染快照（人工目检用）', (tester) async {
     await _pump(tester, const TimezonePage(), 'zh', 1.0);
     await expectLater(
@@ -389,6 +403,11 @@ void main() {
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/p10_translate.png'),
     );
+  });
+
+  testWidgets('P11 我的 · 城市与短语统计来自真实目录', (tester) async {
+    await _pump(tester, const ProfilePage(), 'zh', 1.0);
+    expect(find.text('3'), findsNWidgets(2));
   });
 
   testWidgets('P11 我的 · 渲染快照（人工目检用）', (tester) async {
@@ -455,13 +474,7 @@ void main() {
       );
     });
 
-    await _pump(
-      tester,
-      const CurrencyPage(),
-      'zh',
-      1.0,
-      client: client,
-    );
+    await _pump(tester, const CurrencyPage(), 'zh', 1.0, client: client);
     await tester.pumpAndSettle();
 
     expect(find.text('1 CNY = 22.10 JPY'), findsOneWidget);
@@ -473,13 +486,7 @@ void main() {
       (_) async => http.Response('service unavailable', 503),
     );
 
-    await _pump(
-      tester,
-      const CurrencyPage(),
-      'zh',
-      1.0,
-      client: client,
-    );
+    await _pump(tester, const CurrencyPage(), 'zh', 1.0, client: client);
     await tester.pumpAndSettle();
 
     expect(find.text('1 CNY = 21.42 JPY'), findsOneWidget);
@@ -532,9 +539,7 @@ void main() {
     expect(pump.translations.count, 1);
 
     final prefs = await SharedPreferences.getInstance();
-    final stored = prefs.getStringList(
-      TranslationFavoritesModel.storageKey,
-    );
+    final stored = prefs.getStringList(TranslationFavoritesModel.storageKey);
     expect(stored, hasLength(1));
     expect(stored!.single, contains('"result":"Hello"'));
   });
@@ -560,22 +565,13 @@ void main() {
       expect(request.url.host, 'api.open-meteo.com');
       return http.Response(
         jsonEncode({
-          'current': {
-            'temperature_2m': 31.4,
-            'weather_code': 0,
-          },
+          'current': {'temperature_2m': 31.4, 'weather_code': 0},
         }),
         200,
       );
     });
 
-    await _pump(
-      tester,
-      const HomePage(),
-      'zh',
-      1.0,
-      client: client,
-    );
+    await _pump(tester, const HomePage(), 'zh', 1.0, client: client);
     await tester.pumpAndSettle();
 
     expect(find.text('31°C'), findsOneWidget);
@@ -651,13 +647,7 @@ void main() {
       client: client,
       packFiles: _InMemoryPackFiles(),
     );
-    await _pump(
-      tester,
-      const CityDetailPage(),
-      'zh',
-      1.0,
-      services: services,
-    );
+    await _pump(tester, const CityDetailPage(), 'zh', 1.0, services: services);
 
     await tester.runAsync(() async {
       await services.packs.loadManifest();
@@ -693,6 +683,7 @@ typedef PumpResult = ({
   FavoritesModel favorites,
   TripModel trips,
   TranslationFavoritesModel translations,
+  TimezoneCitiesModel timezones,
   AppSettingsModel settings,
 });
 
@@ -719,6 +710,7 @@ Future<PumpResult> _pump(
   FavoritesModel? favorites,
   TripModel? trips,
   TranslationFavoritesModel? translations,
+  TimezoneCitiesModel? timezones,
   http.Client? client,
   AppServices? services,
 }) async {
@@ -731,11 +723,13 @@ Future<PumpResult> _pump(
   final favoriteModel = favorites ?? FavoritesModel();
   final tripModel = trips ?? TripModel();
   final translationModel = translations ?? TranslationFavoritesModel();
+  final timezoneModel = timezones ?? TimezoneCitiesModel();
+  await timezoneModel.load();
   final settingsModel = AppSettingsModel(lang: lang);
-  final appServices = services ??
+  final appServices =
+      services ??
       AppServices.test(
-        client: client ??
-            MockClient((_) async => http.Response('error', 500)),
+        client: client ?? MockClient((_) async => http.Response('error', 500)),
       );
   await tester.pumpWidget(
     ServicesScope(
@@ -746,24 +740,27 @@ Future<PumpResult> _pump(
           model: translationModel,
           child: FavoritesScope(
             model: favoriteModel,
-            child: WScope(
-              model: settingsModel,
-              child: MaterialApp(
-            theme: WTheme.light(),
-            home: page,
-            routes: {
-              TripPage.route: (_) => const TripPage(),
-              FavoritesPage.route: (_) => const FavoritesPage(),
-              TranslationFavoritesPage.route: (_) =>
-                  const TranslationFavoritesPage(),
-              TermsPage.route: (_) => const TermsPage(),
-              PrivacyPage.route: (_) => const PrivacyPage(),
-            },
-          ),
+            child: TimezoneCitiesScope(
+              model: timezoneModel,
+              child: WScope(
+                model: settingsModel,
+                child: MaterialApp(
+                  theme: WTheme.light(),
+                  home: page,
+                  routes: {
+                    TripPage.route: (_) => const TripPage(),
+                    FavoritesPage.route: (_) => const FavoritesPage(),
+                    TranslationFavoritesPage.route: (_) =>
+                        const TranslationFavoritesPage(),
+                    TermsPage.route: (_) => const TermsPage(),
+                    PrivacyPage.route: (_) => const PrivacyPage(),
+                  },
+                ),
+              ),
+            ),
           ),
         ),
       ),
-        ),
     ),
   );
   await tester.pumpAndSettle();
@@ -771,6 +768,7 @@ Future<PumpResult> _pump(
     favorites: favoriteModel,
     trips: tripModel,
     translations: translationModel,
+    timezones: timezoneModel,
     settings: settingsModel,
   );
 }

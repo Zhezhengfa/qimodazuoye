@@ -4,7 +4,7 @@
 class AppStrings {
   AppStrings._();
 
-  static const List<String> supported = ["ko", "zh", "en"];
+  static const List<String> supported = ["zh", "en", "ko"];
 
   static const Map<String, Map<String, String>> _data = {
     "zh": {
@@ -180,6 +180,11 @@ class AppStrings {
       "tz_night": "深夜",
       "drag_hint": "拖动看同一时刻",
       "drag_range": "−12h / +12h",
+      "tz_name_hint": "输入城市名称",
+      "tz_offset": "UTC 偏移",
+      "tz_added": "已添加时区城市",
+      "tz_name_required": "请输入城市名称",
+      "tz_remove_confirm": "确定删除这个时区城市吗？",
       "p10_title": "翻译",
       "src_lang": "中文",
       "input_hint": "输入要翻译的文字",
@@ -227,6 +232,7 @@ class AppStrings {
       "s_pack_val": "3 个 · 486MB",
       "packs_title": "离线城市包",
       "cancel": "取消",
+      "confirm": "确定",
       "packs_desc": "下载城市包后，可在无网络环境查看基础资料。当前演示包包含东京城市元数据、示例点位与下载记录。",
       "pack_version": "版本",
       "pack_size": "大小",
@@ -431,6 +437,11 @@ class AppStrings {
       "tz_night": "Night",
       "drag_hint": "Drag to see the same moment",
       "drag_range": "−12h / +12h",
+      "tz_name_hint": "City name",
+      "tz_offset": "UTC offset",
+      "tz_added": "Time zone city added",
+      "tz_name_required": "Enter a city name",
+      "tz_remove_confirm": "Remove this time zone city?",
       "p10_title": "Translate",
       "src_lang": "中文",
       "input_hint": "Enter text to translate",
@@ -478,6 +489,7 @@ class AppStrings {
       "s_pack_val": "3 packs · 486MB",
       "packs_title": "Offline city packs",
       "cancel": "Cancel",
+      "confirm": "Confirm",
       "packs_desc": "Download a city pack for offline access. The demo pack contains Tokyo metadata, sample spots and download records.",
       "pack_version": "Version",
       "pack_size": "Size",
@@ -682,6 +694,11 @@ class AppStrings {
       "tz_night": "심야",
       "drag_hint": "같은 시각을 보려면 드래그하세요",
       "drag_range": "−12h / +12h",
+      "tz_name_hint": "도시 이름 입력",
+      "tz_offset": "UTC 오프셋",
+      "tz_added": "시간대 도시가 추가되었습니다",
+      "tz_name_required": "도시 이름을 입력해 주세요",
+      "tz_remove_confirm": "이 시간대 도시를 삭제할까요?",
       "p10_title": "번역",
       "src_lang": "中文",
       "input_hint": "번역할 텍스트를 입력하세요",
@@ -729,6 +746,7 @@ class AppStrings {
       "s_pack_val": "3개 · 486MB",
       "packs_title": "오프라인 도시 팩",
       "cancel": "취소",
+      "confirm": "확인",
       "packs_desc": "도시 팩을 다운로드하면 네트워크 없이 기본 정보를 볼 수 있습니다. 데모 팩에는 도쿄 메타데이터, 예시 장소와 다운로드 기록이 포함됩니다.",
       "pack_version": "버전",
       "pack_size": "크기",

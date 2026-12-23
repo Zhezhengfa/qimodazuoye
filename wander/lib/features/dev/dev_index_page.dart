@@ -12,6 +12,7 @@ import '../packs/offline_packs_page.dart';
 import '../phrase/phrase_card_page.dart';
 import '../profile/profile_page.dart';
 import '../saved/saved_places_page.dart';
+import '../trip/trip_page.dart';
 import '../settings/settings_page.dart';
 import '../settings/legal_pages.dart';
 import '../spot/spot_detail_page.dart';

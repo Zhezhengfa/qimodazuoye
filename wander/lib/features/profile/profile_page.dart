@@ -8,6 +8,7 @@ import '../../core/trips.dart';
 import '../../core/translation_favorites.dart';
 import '../../ui/w_bottom_nav.dart';
 import '../saved/saved_places_page.dart';
+import '../trip/trip_page.dart';
 import '../settings/settings_page.dart';
 import '../translate/translation_favorites_page.dart';
 

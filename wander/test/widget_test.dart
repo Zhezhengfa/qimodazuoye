@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -28,6 +29,7 @@ import 'package:wander/features/spot/spot_detail_page.dart';
 import 'package:wander/features/tools/tools_page.dart';
 import 'package:wander/features/currency/currency_page.dart';
 import 'package:wander/features/timezone/timezone_page.dart';
+import 'package:wander/features/trip/trip_page.dart';
 import 'package:wander/features/translate/translate_page.dart';
 import 'package:wander/features/translate/translation_favorites_page.dart';
 import 'package:wander/features/profile/profile_page.dart';
@@ -52,6 +54,7 @@ void main() {
     'P11 我的': ProfilePage(),
     'P12 设置与关于': SettingsPage(),
     'P13 离线包': OfflinePacksPage(),
+    'P14 行程': TripPage(),
   };
 
   final langs = ['zh', 'en', 'ko'];
@@ -279,6 +282,154 @@ void main() {
 
     expect(find.byType(TripPage), findsOneWidget);
     expect(find.text('浅草寺'), findsOneWidget);
+  });
+
+  testWidgets('P14 行程可编辑备注、交通并导出文本', (tester) async {
+    String? clipboardText;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (MethodCall call) async {
+        if (call.method == 'Clipboard.setData') {
+          clipboardText = call.arguments['text'] as String?;
+        }
+        return null;
+      },
+    );
+
+    final trip = TripEntry(
+      place: const SavedPlace(
+        id: SpotDetailPage.defaultSpotId,
+        titleKey: 'spot1',
+        romaKey: 'p5_roma',
+      ),
+      date: DateTime(2026, 12, 23),
+      hour: 9,
+      minute: 30,
+      note: '集合点：酒店前台',
+      transportKey: 'trip_transport_subway',
+    );
+    final trips = TripModel(initialEntries: [trip]);
+    await _pump(tester, const TripPage(), 'zh', 1.0, trips: trips);
+
+    expect(find.text('浅草寺'), findsOneWidget);
+    expect(find.text('09:30'), findsOneWidget);
+    expect(find.text('集合点：酒店前台'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('编辑行程').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '改到 10 点集合');
+    await tester.tap(
+      find.descendant(of: find.byType(ChoiceChip), matching: find.text('打车')),
+    );
+    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.pumpAndSettle();
+
+    final saved = trips.entries.single;
+    expect(saved.note, '改到 10 点集合');
+    expect(saved.transportKey, 'trip_transport_taxi');
+    expect(find.text('改到 10 点集合'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('复制行程'));
+    await tester.pumpAndSettle();
+    expect(clipboardText, contains('浅草寺'));
+    expect(clipboardText, contains('09:30'));
+    expect(clipboardText, contains('改到 10 点集合'));
+    expect(clipboardText, contains('打车'));
+  });
+
+  testWidgets('P14 行程按日期分组并支持同日排序', (tester) async {
+    final first = TripEntry(
+      place: const SavedPlace(id: 'a', titleKey: 'spot1'),
+      date: DateTime(2026, 12, 24),
+      hour: 9,
+      order: 0,
+    );
+    final second = TripEntry(
+      place: const SavedPlace(id: 'b', titleKey: 'spot2'),
+      date: DateTime(2026, 12, 24),
+      hour: 11,
+      order: 1,
+    );
+    final trips = TripModel(initialEntries: [first, second]);
+    await _pump(tester, const TripPage(), 'zh', 1.0, trips: trips);
+
+    expect(find.text('12月24日 周四'), findsOneWidget);
+    await trips.reorderGroup(DateTime(2026, 12, 24), 0, 2);
+    expect(trips.sortedEntries.map((e) => e.place.id), ['b', 'a']);
+  });
+
+  test('TripModel 兼容旧版纯地点 JSON 并保留行程字段', () async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(TripModel.storageKey, [
+      jsonEncode({
+        'id': SpotDetailPage.defaultSpotId,
+        'titleKey': 'spot1',
+        'romaKey': 'p5_roma',
+      }),
+      jsonEncode({
+        'version': 2,
+        'place': {'id': 'custom', 'titleKey': 'spot2'},
+        'date': '2026-12-25T00:00:00.000',
+        'hour': 14,
+        'minute': 0,
+        'note': '预约号 A123',
+        'transportKey': 'trip_transport_bus',
+        'order': 1,
+      }),
+    ]);
+
+    final model = TripModel();
+    await model.load();
+
+    expect(model.count, 2);
+    final oldEntry = model.entries.firstWhere(
+      (entry) => entry.place.id == SpotDetailPage.defaultSpotId,
+    );
+    expect(oldEntry.date, isNull);
+    expect(oldEntry.note, isEmpty);
+
+    final custom = model.entries.firstWhere(
+      (entry) => entry.place.id == 'custom',
+    );
+    expect(custom.date, DateTime(2026, 12, 25));
+    expect(custom.hour, 14);
+    expect(custom.minute, 0);
+    expect(custom.note, '预约号 A123');
+    expect(custom.transportKey, 'trip_transport_bus');
+  });
+
+  testWidgets('P14 行程 · 渲染快照（人工目检用）', (tester) async {
+    final trips = TripModel(
+      initialEntries: [
+        TripEntry(
+          place: const SavedPlace(
+            id: SpotDetailPage.defaultSpotId,
+            titleKey: 'spot1',
+            romaKey: 'p5_roma',
+          ),
+          date: DateTime(2026, 12, 23),
+          hour: 9,
+          minute: 30,
+          note: '集合点：酒店前台',
+          transportKey: 'trip_transport_subway',
+        ),
+        TripEntry(
+          place: const SavedPlace(
+            id: 'trip_second',
+            titleKey: 'spot2',
+            romaKey: 'spot2_roma',
+          ),
+          date: DateTime(2026, 12, 23),
+          hour: 14,
+          note: '预留午餐和拍照时间',
+        ),
+      ],
+    );
+    await _pump(tester, const TripPage(), 'zh', 1.0, trips: trips);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/p14_trip.png'),
+    );
   });
 
   testWidgets('P11 收藏列表展示已保存地点', (tester) async {
@@ -735,7 +886,11 @@ void main() {
 Set<String> _storedPlaceIds(List<String>? raw) {
   return (raw ?? const <String>{}).map((item) {
     try {
-      return SavedPlace.fromJson(jsonDecode(item) as Map<String, dynamic>).id;
+      final decoded = jsonDecode(item) as Map<String, dynamic>;
+      if (decoded['place'] is Map) {
+        return TripEntry.fromJson(decoded).place.id;
+      }
+      return SavedPlace.fromJson(decoded).id;
     } on Object {
       return item;
     }
@@ -823,6 +978,17 @@ Future<PumpResult> _pump(
                       theme: WTheme.light(),
                       darkTheme: WTheme.dark(),
                       themeMode: settingsModel.themeMode,
+                      locale: Locale(lang),
+                      localizationsDelegates: const [
+                        GlobalMaterialLocalizations.delegate,
+                        GlobalWidgetsLocalizations.delegate,
+                        GlobalCupertinoLocalizations.delegate,
+                      ],
+                      supportedLocales: const [
+                        Locale('zh'),
+                        Locale('en'),
+                        Locale('ko'),
+                      ],
                       home: page,
                       routes: {
                         TripPage.route: (_) => const TripPage(),

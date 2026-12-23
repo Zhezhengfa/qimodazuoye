@@ -15,13 +15,13 @@
 | --- | --- |
 | 框架 | Flutter（stable），Dart，Material 3 |
 | 状态管理 | 自带 `InheritedWidget`（`WScope` 下发语言/主题、`FavoritesScope` 下发收藏、`TripScope` 下发行程），根 `WanderApp` 监听设置模型并重建 `MaterialApp`，确保主题模式即时生效；未引入额外状态管理库 |
-| 本地存储 | `shared_preferences` 持久化收藏/行程条目（含标题与三语键，兼容旧版纯 ID）、翻译收藏条目、短语收藏 ID、自定义时区城市、语言、主题设置、网络响应缓存、城市包元数据和 Web 端城市包正文；原生端城市包正文写入应用文档目录 |
+| 本地存储 | `shared_preferences` 持久化收藏条目、行程条目（标题与三语键、日期、时间、备注、交通方式、手动顺序；兼容旧版纯 ID 和旧版地点 JSON）、翻译收藏条目、短语收藏 ID、自定义时区城市、语言、主题设置、网络响应缓存、城市包元数据和 Web 端城市包正文；原生端城市包正文写入应用文档目录 |
 | 联网能力 | `http` 访问汇率、天气、翻译接口与城市包清单/下载；统一超时、错误模型、过期缓存、下载进度、失败重试和离线兜底 |
 | 城市包 | `path_provider` 管理本地 JSON 文件；P12 进入离线包管理页，支持下载、重新下载、删除、版本/大小/时间展示。P3 优先读取包内 `spots` 渲染列表，未下载、解析失败或无点位时回退内置数据；点击点位携带稳定 ID 进入 P5 |
 | 国际化 | `core/i18n.dart` 内置中 / 英 / 韩三语词典，页面统一 `context.tr(key)` 取文案 |
 | 主题 | `core/theme.dart` 浅 / 深两套 `ColorScheme`；颜色 / 间距 / 圆角 / 字级全部取自 `core/tokens.dart` |
 | 测试 | `flutter_test` 组件测试 + golden 快照（`test/goldens/`）人工目检 |
-| 第三方依赖 | `cupertino_icons`、`shared_preferences`、`http`、`path_provider` |
+| 第三方依赖 | `cupertino_icons`、`shared_preferences`、`http`、`path_provider`、`share_plus`；日期/时间选择器使用 Flutter SDK 自带的 `flutter_localizations` |
 
 ## 三、功能清单（12 屏）
 
@@ -41,11 +41,11 @@
 | `/p12` | 设置与关于 | `lib/features/settings/settings_page.dart` |
 | `/terms`、`/privacy` | 用户协议、隐私政策 | `lib/features/settings/legal_pages.dart` |
 | `/packs` | 扩展页 · 离线城市包管理 | `lib/features/packs/offline_packs_page.dart` |
-| `/trips` | 扩展页 · 我的行程列表 | `lib/features/saved/saved_places_page.dart` |
+| `/trips` | 扩展页 · P14 按日期分组的行程规划（时间、交通、备注、排序、复制导出） | `lib/features/trip/trip_page.dart` |
 | `/favorites` | 扩展页 · 我的收藏列表 | `lib/features/saved/saved_places_page.dart` |
 | `/translation-favorites` | 扩展页 · 翻译收藏列表 | `lib/features/translate/translation_favorites_page.dart` |
 
-已实现的能力：三语切换、深浅/跟随系统主题切换（设置页与我的页均可操作并持久化）、城市与点位收藏、P5 加入/移出行程、收藏与行程列表查看/删除/重新进入详情、翻译结果收藏与独立列表、P9 自定义时区城市增删与持久化、P6 短语三语搜索/分类筛选/收藏筛选与本地持久化、P11 城市/短语/收藏/行程统计联动、首页城市搜索（三语名称/副标题索引、空结果与一键清空）、首页实时天气、汇率在线换算、在线翻译与缓存兜底、翻译结果复制、用户协议/隐私政策/开源许可/关于信息、城市包清单/下载/文件缓存/删除/进度与重试、P3 离线点位渲染及点位参数跳转、底部导航四项（首页 / 城市 / 工具 / 我的）、列表与详情跳转闭环。
+已实现的能力：三语切换、深浅/跟随系统主题切换（设置页与我的页均可操作并持久化）、城市与点位收藏、P5 加入/移出行程、P14 行程按日期分组、时间/交通/备注编辑、同日拖拽排序、系统分享或复制为文本并本地持久化、收藏与行程列表查看/删除/重新进入详情、翻译结果收藏与独立列表、P9 自定义时区城市增删与持久化、P6 短语三语搜索/分类筛选/收藏筛选与本地持久化、P11 城市/短语/收藏/行程统计联动、首页城市搜索（三语名称/副标题索引、空结果与一键清空）、首页实时天气、汇率在线换算、在线翻译与缓存兜底、翻译结果复制、用户协议/隐私政策/开源许可/关于信息、城市包清单/下载/文件缓存/删除/进度与重试、P3 离线点位渲染及点位参数跳转、底部导航四项（首页 / 城市 / 工具 / 我的）、列表与详情跳转闭环。
 
 ## 四、目录结构
 
@@ -53,13 +53,16 @@
 wander/
 ├── lib/
 │   ├── main.dart                  # 入口
-│   ├── app.dart                   # 路由表 + 主题 + 语言下发
+│   ├── app.dart                   # 路由表 + 主题/语言/本地化下发
 │   ├── core/
 │   │   ├── tokens.dart            # 设计令牌（颜色 / 间距 / 圆角 / 字级 / 尺寸）
 │   │   ├── theme.dart             # 浅 / 深两套 ColorScheme
 │   │   ├── app_state.dart         # AppSettingsModel + WScope + context.tr 扩展
 │   │   ├── favorites.dart         # 收藏模型 + FavoritesScope
-│   │   ├── trips.dart             # 行程模型 + TripScope
+│   │   ├── trips.dart             # 行程条目、日期/时间/备注/交通/排序、迁移与 TripScope
+│   │   ├── date_format.dart       # 中/英/韩日期与时间格式
+│   │   ├── trip_exporter.dart     # 行程纯文本导出
+│   │   ├── trip_share.dart        # 系统分享面板与剪贴板兜底
 │   │   ├── translation_favorites.dart # 翻译收藏条目、持久化与作用域
 │   │   ├── phrase_favorites.dart  # 短语收藏 ID、持久化与作用域
 │   │   ├── timezone_cities.dart   # 时区城市、偏移计算、持久化与作用域
@@ -130,7 +133,7 @@ flutter test --update-goldens
 - 翻译：`https://api.mymemory.translated.net/get`；输入停顿 500ms 后请求，按“目标语言 + 原文”缓存 1 天，失败时优先读取旧缓存，空输入仍展示内置短语示例。
 - 所有请求统一 10 秒超时；网络层位于 `lib/core/data/network.dart`，页面通过 `ServicesScope.of(context)` 获取仓库。
 - 城市包：先拉取 `packs/index.json` 清单，再按版本化 URL 下载 JSON；原生端保存到应用文档目录的 `wander_packs/`，Web 端保存到 `SharedPreferences`，元数据记录版本、大小、下载时间和存储位置。
-- 城市包当前已打通下载、缓存、删除、重试、P3 状态展示和包内点位渲染：P3 会优先读取已安装 JSON 的 `spots`，点位名称、外文原名、时间、分类、标签、地址和简介均由城市包字段与三语键共同驱动；删除城市包或包内无有效点位时回退内置示例。P5 地址复制、加入/移出行程已接通；行程和收藏均可在独立列表中删除并重新进入对应页面。P5 的地图导航仍进入示意地图，尚未接入真实地图瓦片和路线规划。
+- 城市包当前已打通下载、缓存、删除、重试、P3 状态展示和包内点位渲染：P3 会优先读取已安装 JSON 的 `spots`，点位名称、外文原名、时间、分类、标签、地址和简介均由城市包字段与三语键共同驱动；删除城市包或包内无有效点位时回退内置示例。P5 地址复制、加入/移出行程已接通；P14 支持日期分组、时间/交通/备注编辑、同日排序、系统分享与复制文本，行程和收藏均可在独立列表中删除并重新进入对应页面。P5 的地图导航仍进入示意地图，尚未接入真实地图瓦片和路线规划。
 - 所有请求统一 10 秒超时；网络层位于 `lib/core/data/`，页面通过 `ServicesScope.of(context)` 获取仓库或 `PackController`。
 
-**已知限制**：无真机 / 模拟器验证，未打出 APK；行程目前是地点集合，尚未按日期、时段、备注和交通方式编排；P6 已内置 16 条高频短语并支持搜索、筛选和收藏，但语音朗读尚未接入 TTS，当前点击播放会给出环境提示；P14 日期规划和导出分享、更多短语内容仍待增强；首页搜索范围为内置城市与已下载城市包；地图为格纹示意，未接入真实瓦片。翻译接口存在免费调用额度，频繁请求可能返回限流错误，当前会进入失败/缓存兜底。
+**已知限制**：无真机 / 模拟器验证，未打出 APK；P6 已内置 16 条高频短语并支持搜索、筛选和收藏，但语音朗读尚未接入 TTS，当前点击播放会给出环境提示；更多短语内容、真实地图路线规划、行程跨日拖拽和导出为文件仍待增强；首页搜索范围为内置城市与已下载城市包；地图为格纹示意，未接入真实瓦片。翻译接口存在免费调用额度，频繁请求可能返回限流错误，当前会进入失败/缓存兜底。

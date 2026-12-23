@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/app_state.dart';
 import 'core/data/network.dart';
@@ -26,6 +27,7 @@ import 'features/timezone/timezone_page.dart';
 import 'features/tools/tools_page.dart';
 import 'features/translate/translate_page.dart';
 import 'features/translate/translation_favorites_page.dart';
+import 'features/trip/trip_page.dart';
 
 class WanderApp extends StatefulWidget {
   const WanderApp({super.key});
@@ -103,6 +105,17 @@ class _WanderAppState extends State<WanderApp> {
                       child: MaterialApp(
                         title: 'Wander',
                         debugShowCheckedModeBanner: false,
+                        locale: Locale(_settings.lang),
+                        localizationsDelegates: const [
+                          GlobalMaterialLocalizations.delegate,
+                          GlobalWidgetsLocalizations.delegate,
+                          GlobalCupertinoLocalizations.delegate,
+                        ],
+                        supportedLocales: const [
+                          Locale('zh'),
+                          Locale('en'),
+                          Locale('ko'),
+                        ],
                         theme: WTheme.light(),
                         darkTheme: WTheme.dark(),
                         themeMode: _settings.themeMode,

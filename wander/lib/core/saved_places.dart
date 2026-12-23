@@ -3,6 +3,13 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// 收藏、行程等“地点集合”页面所需的最小数据源。
+abstract interface class SavedPlaceSource {
+  List<SavedPlace> get places;
+
+  Future<void> remove(String id);
+}
+
 /// 收藏或行程中的一个地点。
 ///
 /// 标题、副标题等保存的是三语 i18n 键；运行时再按当前语言翻译。
@@ -24,9 +31,7 @@ class SavedPlace {
       titleKey: json['titleKey']?.toString() ?? 'spot1',
       localKey: json['localKey']?.toString(),
       romaKey: json['romaKey']?.toString(),
-      type: json['type'] == 'city'
-          ? SavedPlaceType.city
-          : SavedPlaceType.spot,
+      type: json['type'] == 'city' ? SavedPlaceType.city : SavedPlaceType.spot,
     );
   }
 
@@ -41,18 +46,10 @@ class SavedPlace {
       );
     }
     if (id == 'spot_demo_tokyo_2') {
-      return SavedPlace(
-        id: id,
-        titleKey: 'spot2',
-        romaKey: 'spot2_roma',
-      );
+      return SavedPlace(id: id, titleKey: 'spot2', romaKey: 'spot2_roma');
     }
     if (id == 'spot_demo_tokyo_3') {
-      return SavedPlace(
-        id: id,
-        titleKey: 'spot3',
-        romaKey: 'spot3_roma',
-      );
+      return SavedPlace(id: id, titleKey: 'spot3', romaKey: 'spot3_roma');
     }
     return SavedPlace(id: id, titleKey: 'spot1', romaKey: 'p5_roma');
   }
@@ -64,20 +61,18 @@ class SavedPlace {
   final SavedPlaceType type;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'titleKey': titleKey,
-        if (localKey != null) 'localKey': localKey,
-        if (romaKey != null) 'romaKey': romaKey,
-        'type': type.name,
-      };
+    'id': id,
+    'titleKey': titleKey,
+    if (localKey != null) 'localKey': localKey,
+    if (romaKey != null) 'romaKey': romaKey,
+    'type': type.name,
+  };
 }
 
 /// 收藏、行程等“地点集合”的通用状态。
-abstract class PlaceCollection extends ChangeNotifier {
-  PlaceCollection({
-    required this.persistenceKey,
-    Set<String>? initialIds,
-  }) {
+abstract class PlaceCollection extends ChangeNotifier
+    implements SavedPlaceSource {
+  PlaceCollection({required this.persistenceKey, Set<String>? initialIds}) {
     for (final id in initialIds ?? const <String>{}) {
       _places[id] = SavedPlace.fallback(id);
     }
@@ -86,8 +81,7 @@ abstract class PlaceCollection extends ChangeNotifier {
   final String persistenceKey;
   final Map<String, SavedPlace> _places = {};
 
-  List<SavedPlace> get places =>
-      List<SavedPlace>.unmodifiable(_places.values);
+  List<SavedPlace> get places => List<SavedPlace>.unmodifiable(_places.values);
 
   Set<String> get ids => _places.keys.toSet();
 
@@ -101,8 +95,7 @@ abstract class PlaceCollection extends ChangeNotifier {
   Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final rawItems =
-          prefs.getStringList(persistenceKey) ?? const <String>[];
+      final rawItems = prefs.getStringList(persistenceKey) ?? const <String>[];
       _places
         ..clear()
         ..addEntries(

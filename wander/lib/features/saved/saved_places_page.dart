@@ -4,11 +4,9 @@ import '../../core/app_state.dart';
 import '../../core/favorites.dart';
 import '../../core/saved_places.dart';
 import '../../core/tokens.dart';
-import '../../core/trips.dart';
-import '../city/city_detail_page.dart';
-import '../spot/spot_detail_page.dart';
+import 'saved_place_navigation.dart';
 
-/// 收藏与行程共用的地点列表。
+/// 收藏列表使用的通用地点列表。行程页因包含日期、备注和排序，单独实现。
 class SavedPlacesPage extends StatelessWidget {
   const SavedPlacesPage({
     super.key,
@@ -22,13 +20,10 @@ class SavedPlacesPage extends StatelessWidget {
   final String titleKey;
   final String emptyTitleKey;
   final String emptyHintKey;
-  final PlaceCollection collection;
+  final SavedPlaceSource collection;
   final String removeMessageKey;
 
-  Future<void> _confirmRemove(
-    BuildContext context,
-    SavedPlace place,
-  ) async {
+  Future<void> _confirmRemove(BuildContext context, SavedPlace place) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -58,23 +53,6 @@ class SavedPlacesPage extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-      ),
-    );
-  }
-
-  void _openPlace(BuildContext context, SavedPlace place) {
-    if (place.type == SavedPlaceType.city) {
-      Navigator.of(context).pushNamed(CityDetailPage.route);
-      return;
-    }
-
-    Navigator.of(context).pushNamed(
-      SpotDetailPage.route,
-      arguments: SpotDetailArguments(
-        spotId: place.id,
-        titleKey: place.titleKey,
-        localKey: place.localKey ?? 'p5_local',
-        romaKey: place.romaKey ?? 'p5_roma',
       ),
     );
   }
@@ -139,7 +117,7 @@ class SavedPlacesPage extends StatelessWidget {
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () => _confirmRemove(context, place),
                     ),
-                    onTap: () => _openPlace(context, place),
+                    onTap: () => openSavedPlace(context, place),
                   ),
                 );
               },
@@ -185,24 +163,6 @@ class _EmptyState extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// P14 · 行程列表。
-class TripPage extends StatelessWidget {
-  const TripPage({super.key});
-
-  static const route = '/trips';
-
-  @override
-  Widget build(BuildContext context) {
-    return SavedPlacesPage(
-      titleKey: 'trip_title',
-      emptyTitleKey: 'trip_empty',
-      emptyHintKey: 'trip_empty_hint',
-      collection: TripScope.of(context),
-      removeMessageKey: 'removed',
     );
   }
 }

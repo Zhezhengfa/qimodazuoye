@@ -43,7 +43,7 @@
 当前课程验收版本为 Android Debug APK，已发布到 GitHub Release；iOS 未纳入本次课程验收，暂未提供安装包。
 
 - **iOS**：暂未提供 App Store 或 TestFlight 安装包。
-- **Android**：扫码下载，或从 [GitHub Releases](https://github.com/Zhezhengfa/qimodazuoye/releases/tag/v1.0.0) 下载 `Wander-v1.0.0-android-debug.apk`。
+- **Android**：扫码下载，或从 [GitHub Releases](https://github.com/Zhezhengfa/qimodazuoye/releases/tag/v1.0.1) 下载 `Wander-v1.0.1-android-debug.apk`。
 
 <p align="center">
   <img src="wander/screenshots/download-qr.png" width="220" alt="Wander Android APK 下载二维码">

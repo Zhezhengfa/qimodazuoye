@@ -14,7 +14,7 @@
 | 项 | 说明 |
 | --- | --- |
 | 框架 | Flutter（stable），Dart，Material 3 |
-| 状态管理 | 自带 `InheritedWidget`（`WScope` 下发语言/主题、`FavoritesScope` 下发收藏、`TripScope` 下发行程），未引入额外状态管理库 |
+| 状态管理 | 自带 `InheritedWidget`（`WScope` 下发语言/主题、`FavoritesScope` 下发收藏、`TripScope` 下发行程），根 `WanderApp` 监听设置模型并重建 `MaterialApp`，确保主题模式即时生效；未引入额外状态管理库 |
 | 本地存储 | `shared_preferences` 持久化收藏/行程条目（含标题与三语键，兼容旧版纯 ID）、翻译收藏条目、短语收藏 ID、自定义时区城市、语言、主题设置、网络响应缓存、城市包元数据和 Web 端城市包正文；原生端城市包正文写入应用文档目录 |
 | 联网能力 | `http` 访问汇率、天气、翻译接口与城市包清单/下载；统一超时、错误模型、过期缓存、下载进度、失败重试和离线兜底 |
 | 城市包 | `path_provider` 管理本地 JSON 文件；P12 进入离线包管理页，支持下载、重新下载、删除、版本/大小/时间展示。P3 优先读取包内 `spots` 渲染列表，未下载、解析失败或无点位时回退内置数据；点击点位携带稳定 ID 进入 P5 |

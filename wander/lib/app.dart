@@ -47,6 +47,7 @@ class _WanderAppState extends State<WanderApp> {
   @override
   void initState() {
     super.initState();
+    _settings.addListener(_handleSettingsChanged);
     _servicesFuture = AppServices.create();
     _settings.load();
     _favorites.load();
@@ -56,8 +57,13 @@ class _WanderAppState extends State<WanderApp> {
     _phraseFavorites.load();
   }
 
+  void _handleSettingsChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    _settings.removeListener(_handleSettingsChanged);
     _settings.dispose();
     _favorites.dispose();
     _trips.dispose();

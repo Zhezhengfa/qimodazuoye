@@ -451,6 +451,28 @@ void main() {
     expect(find.text('16'), findsOneWidget);
   });
 
+  testWidgets('P11 我的 · 快捷切换浅色、深色和跟随系统', (tester) async {
+    final pump = await _pump(tester, const ProfilePage(), 'zh', 1.0);
+
+    await tester.tap(find.text('跟随系统'));
+    await tester.pumpAndSettle();
+    expect(pump.settings.themeMode, ThemeMode.system);
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.system,
+    );
+
+    await tester.tap(find.text('深色'));
+    await tester.pumpAndSettle();
+    expect(pump.settings.themeMode, ThemeMode.dark);
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
+    final scaffoldContext = tester.element(find.byType(Scaffold).first);
+    expect(Theme.of(scaffoldContext).brightness, Brightness.dark);
+  });
+
   testWidgets('P11 我的 · 渲染快照（人工目检用）', (tester) async {
     await _pump(tester, const ProfilePage(), 'zh', 1.0);
     await expectLater(
@@ -749,6 +771,7 @@ Future<PumpResult> _pump(
   Widget page,
   String lang,
   double scale, {
+  ThemeMode? themeMode,
   FavoritesModel? favorites,
   TripModel? trips,
   TranslationFavoritesModel? translations,
@@ -770,7 +793,10 @@ Future<PumpResult> _pump(
   await timezoneModel.load();
   final phraseModel = phrases ?? PhraseFavoritesModel();
   await phraseModel.load();
-  final settingsModel = AppSettingsModel(lang: lang);
+  final settingsModel = AppSettingsModel(
+    lang: lang,
+    themeMode: themeMode ?? ThemeMode.light,
+  );
   final appServices =
       services ??
       AppServices.test(
@@ -791,17 +817,22 @@ Future<PumpResult> _pump(
                 model: phraseModel,
                 child: WScope(
                   model: settingsModel,
-                  child: MaterialApp(
-                    theme: WTheme.light(),
-                    home: page,
-                    routes: {
-                      TripPage.route: (_) => const TripPage(),
-                      FavoritesPage.route: (_) => const FavoritesPage(),
-                      TranslationFavoritesPage.route: (_) =>
-                          const TranslationFavoritesPage(),
-                      TermsPage.route: (_) => const TermsPage(),
-                      PrivacyPage.route: (_) => const PrivacyPage(),
-                    },
+                  child: AnimatedBuilder(
+                    animation: settingsModel,
+                    builder: (context, _) => MaterialApp(
+                      theme: WTheme.light(),
+                      darkTheme: WTheme.dark(),
+                      themeMode: settingsModel.themeMode,
+                      home: page,
+                      routes: {
+                        TripPage.route: (_) => const TripPage(),
+                        FavoritesPage.route: (_) => const FavoritesPage(),
+                        TranslationFavoritesPage.route: (_) =>
+                            const TranslationFavoritesPage(),
+                        TermsPage.route: (_) => const TermsPage(),
+                        PrivacyPage.route: (_) => const PrivacyPage(),
+                      },
+                    ),
                   ),
                 ),
               ),

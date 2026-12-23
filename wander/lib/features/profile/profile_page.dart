@@ -25,7 +25,7 @@ class ProfilePage extends StatelessWidget {
     final trips = TripScope.of(context);
     final translations = TranslationFavoritesScope.of(context);
     final settings = WScope.of(context);
-    final isDark = settings.themeMode == ThemeMode.dark;
+    final themeMode = settings.themeMode;
     final stats = <List<String>>[
       [CityCatalog.count.toString(), 'stat_cities'],
       [favorites.count.toString(), 'stat_fav'],
@@ -143,7 +143,7 @@ class ProfilePage extends StatelessWidget {
                 Expanded(
                   child: _ThemeButton(
                     text: context.tr('theme_light'),
-                    selected: !isDark && settings.themeMode != ThemeMode.system,
+                    selected: themeMode == ThemeMode.light,
                     onTap: () => settings.setTheme(ThemeMode.light),
                   ),
                 ),
@@ -151,8 +151,16 @@ class ProfilePage extends StatelessWidget {
                 Expanded(
                   child: _ThemeButton(
                     text: context.tr('theme_dark'),
-                    selected: isDark,
+                    selected: themeMode == ThemeMode.dark,
                     onTap: () => settings.setTheme(ThemeMode.dark),
+                  ),
+                ),
+                const SizedBox(width: WSpace.x2),
+                Expanded(
+                  child: _ThemeButton(
+                    text: context.tr('s_theme_val'),
+                    selected: themeMode == ThemeMode.system,
+                    onTap: () => settings.setTheme(ThemeMode.system),
                   ),
                 ),
               ],

@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import '../../core/app_state.dart';
 import '../../core/date_format.dart';
 import '../../core/tokens.dart';
+import '../../core/trip_backup.dart';
+import '../../core/trip_backup_files.dart';
 import '../../core/trip_exporter.dart';
 import '../../core/trip_share.dart';
 import '../../core/trips.dart';
@@ -14,9 +16,14 @@ import 'widgets/trip_editor_sheet.dart';
 
 /// P14 · 按日期分组的行程规划页。
 class TripPage extends StatelessWidget {
-  const TripPage({super.key});
+  const TripPage({
+    super.key,
+    this.backupFiles = const TripBackupFiles(),
+  });
 
   static const route = '/trips';
+
+  final TripBackupFiles backupFiles;
 
   Future<void> _confirmRemove(
     BuildContext context,
@@ -131,6 +138,213 @@ class TripPage extends StatelessWidget {
     await _copyText(context, text);
   }
 
+  String _replacePlaceholders(String template, Map<String, String> values) {
+    var result = template;
+    values.forEach((key, value) {
+      result = result.replaceAll('{$key}', value);
+    });
+    return result;
+  }
+
+  Future<void> _exportBackup(
+    BuildContext context,
+    TripModel model,
+  ) async {
+    final entries = model.sortedEntries;
+    if (entries.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.tr('trip_export_empty'))),
+      );
+      return;
+    }
+
+    final content = const TripBackupCodec().encode(entries);
+    try {
+      await backupFiles.shareJson(content);
+    } on Object {
+      if (!context.mounted) return;
+      await Clipboard.setData(ClipboardData(text: content));
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr('trip_backup_share_failed'),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<bool?> _chooseImportMode(
+    BuildContext context, {
+    required int currentCount,
+    required TripBackupParseResult parsed,
+  }) {
+    final summary = _replacePlaceholders(
+      context.tr('trip_import_summary'),
+      {
+        'count': '${parsed.entries.length}',
+        'skipped': '${parsed.skipped}',
+      },
+    );
+
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(context.tr('trip_import_title')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(summary),
+            if (currentCount > 0) ...[
+              const SizedBox(height: WSpace.x2),
+              Text(
+                _replacePlaceholders(
+                  context.tr('trip_import_replace_warning'),
+                  {'current': '$currentCount'},
+                ),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(null),
+            child: Text(context.tr('cancel')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(context.tr('trip_import_merge')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(context.tr('trip_import_replace')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _importBackup(
+    BuildContext context,
+    TripModel model,
+  ) async {
+    String? raw;
+    try {
+      raw = await backupFiles.pickJson();
+    } on Object {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.tr('trip_import_file_error'))),
+      );
+      return;
+    }
+
+    if (raw == null) return;
+
+    final TripBackupParseResult parsed;
+    try {
+      parsed = const TripBackupCodec().decode(raw);
+    } on Object {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.tr('trip_import_invalid'))),
+      );
+      return;
+    }
+
+    if (!context.mounted) return;
+    final replace = await _chooseImportMode(
+      context,
+      currentCount: model.count,
+      parsed: parsed,
+    );
+    if (replace == null || !context.mounted) return;
+
+    final summary = await model.importEntries(
+      parsed.entries,
+      replace: replace,
+    );
+    if (!context.mounted) return;
+
+    final message = _replacePlaceholders(
+      context.tr('trip_import_success'),
+      {
+        'imported': '${summary.imported}',
+        'added': '${summary.added}',
+        'updated': '${summary.updated}',
+      },
+    );
+    final skippedMessage = parsed.skipped > 0
+        ? ' ${_replacePlaceholders(
+            context.tr('trip_import_skipped'),
+            {'skipped': '${parsed.skipped}'},
+          )}'
+        : '';
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '$message$skippedMessage',
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBackupMenu(BuildContext context, TripModel model) {
+    return PopupMenuButton<String>(
+      tooltip: context.tr('trip_backup_menu'),
+      icon: const Icon(Icons.more_vert_outlined),
+      onSelected: (value) {
+        switch (value) {
+          case 'export':
+            _exportBackup(context, model);
+          case 'import':
+            _importBackup(context, model);
+        }
+      },
+      itemBuilder: (menuContext) => [
+        PopupMenuItem<String>(
+          value: 'export',
+          child: Row(
+            children: [
+              const Icon(Icons.file_download_outlined),
+              const SizedBox(width: WSpace.x2),
+              Expanded(
+                child: Text(
+                  menuContext.tr('trip_backup_export'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'import',
+          child: Row(
+            children: [
+              const Icon(Icons.file_upload_outlined),
+              const SizedBox(width: WSpace.x2),
+              Expanded(
+                child: Text(
+                  menuContext.tr('trip_backup_import'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -147,6 +361,11 @@ class TripPage extends StatelessWidget {
               tooltip: context.tr('route_open_trip'),
               icon: const Icon(Icons.route_outlined),
               onPressed: () => Navigator.of(context).pushNamed(MapPage.route),
+            ),
+            IconButton(
+              tooltip: context.tr('trip_backup_import'),
+              icon: const Icon(Icons.file_upload_outlined),
+              onPressed: () => _importBackup(context, model),
             ),
           ],
         ),
@@ -181,6 +400,7 @@ class TripPage extends StatelessWidget {
             icon: const Icon(Icons.copy_outlined),
             onPressed: () => _copy(context, model, lang),
           ),
+          _buildBackupMenu(context, model),
         ],
       ),
       body: ListView.builder(

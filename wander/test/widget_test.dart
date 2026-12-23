@@ -18,6 +18,7 @@ import 'package:wander/core/phrase_favorites.dart';
 import 'package:wander/core/theme.dart';
 import 'package:wander/core/timezone_cities.dart';
 import 'package:wander/core/trips.dart';
+import 'package:wander/core/trip_backup_files.dart';
 import 'package:wander/core/translation_favorites.dart';
 import 'package:wander/features/city/city_detail_page.dart';
 import 'package:wander/features/home/home_page.dart';
@@ -335,6 +336,79 @@ void main() {
     expect(clipboardText, contains('09:30'));
     expect(clipboardText, contains('改到 10 点集合'));
     expect(clipboardText, contains('打车'));
+  });
+
+  testWidgets('P14 JSON 备份可选择文件并合并导入', (tester) async {
+    final trips = TripModel(
+      initialEntries: [
+        TripEntry(
+          place: const SavedPlace(id: 'existing_spot', titleKey: 'spot1'),
+          date: DateTime(2026, 12, 23),
+        ),
+      ],
+    );
+    const backupJson = '''
+{
+  "app": "Wander",
+  "version": 1,
+  "entries": [
+    {
+      "place": {"id": "imported_spot", "titleKey": "spot2"},
+      "date": "2026-12-25T10:00:00.000",
+      "note": "备份导入备注"
+    }
+  ]
+}
+''';
+    await _pump(
+      tester,
+      TripPage(backupFiles: _FakeTripBackupFiles(backupJson)),
+      'zh',
+      1.0,
+      trips: trips,
+    );
+
+    await tester.tap(find.byTooltip('备份与导入'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('导入 JSON 备份'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('导入行程备份'), findsOneWidget);
+    await tester.tap(find.text('合并导入'));
+    await tester.pumpAndSettle();
+
+    expect(trips.count, 2);
+    expect(trips.ids, containsAll(['existing_spot', 'imported_spot']));
+    expect(find.text('备份导入备注'), findsOneWidget);
+    expect(find.textContaining('已导入 1 条行程'), findsOneWidget);
+  });
+
+  testWidgets('P14 导入损坏 JSON 时显示错误且不改变行程', (tester) async {
+    final trips = TripModel(
+      initialEntries: [
+        TripEntry(
+          place: const SavedPlace(id: 'existing_spot', titleKey: 'spot1'),
+        ),
+      ],
+    );
+    await _pump(
+      tester,
+      TripPage(backupFiles: _FakeTripBackupFiles('{not-valid-json')),
+      'zh',
+      1.0,
+      trips: trips,
+    );
+
+    await tester.tap(find.byTooltip('备份与导入'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('导入 JSON 备份'));
+    await tester.pumpAndSettle();
+
+    expect(trips.count, 1);
+    expect(
+      find.text('无法识别该文件，请选择 Wander 导出的 JSON 备份。'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('P14 行程按日期分组并支持同日排序', (tester) async {
@@ -972,6 +1046,15 @@ typedef PumpResult = ({
   PhraseFavoritesModel phrases,
   AppSettingsModel settings,
 });
+
+class _FakeTripBackupFiles extends TripBackupFiles {
+  const _FakeTripBackupFiles(this.content);
+
+  final String content;
+
+  @override
+  Future<String?> pickJson() async => content;
+}
 
 class _InMemoryPackFiles implements PackFileBackend {
   final Map<String, List<int>> _files = {};

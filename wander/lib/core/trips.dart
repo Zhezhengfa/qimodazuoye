@@ -112,6 +112,23 @@ class TripEntry {
   };
 }
 
+/// 导入行程后的新增、更新和跳过数量。
+class TripImportSummary {
+  const TripImportSummary({
+    required this.imported,
+    required this.added,
+    required this.updated,
+    required this.skipped,
+    required this.replaced,
+  });
+
+  final int imported;
+  final int added;
+  final int updated;
+  final int skipped;
+  final bool replaced;
+}
+
 /// 行程模型：在旧版“地点 ID 集合”上扩展日期、时间、备注、交通和排序。
 class TripModel extends ChangeNotifier implements SavedPlaceSource {
   TripModel({Set<String>? initialIds, List<TripEntry>? initialEntries}) {
@@ -229,6 +246,42 @@ class TripModel extends ChangeNotifier implements SavedPlaceSource {
     _normalizeOrders();
     notifyListeners();
     await _persist();
+  }
+
+  /// 导入备份：默认按地点 ID 合并；[replace] 为真时先清空现有行程。
+  Future<TripImportSummary> importEntries(
+    List<TripEntry> incoming, {
+    bool replace = false,
+  }) async {
+    if (incoming.isEmpty) {
+      throw ArgumentError('importEntries 至少需要一条行程');
+    }
+
+    if (replace) _entries.clear();
+
+    var added = 0;
+    var updated = 0;
+    for (final entry in incoming) {
+      final exists = _entries.containsKey(entry.place.id);
+      if (exists) {
+        updated++;
+      } else {
+        added++;
+      }
+      _entries[entry.place.id] = entry;
+    }
+
+    _normalizeOrders();
+    notifyListeners();
+    await _persist();
+
+    return TripImportSummary(
+      imported: incoming.length,
+      added: added,
+      updated: updated,
+      skipped: 0,
+      replaced: replace,
+    );
   }
 
   Future<void> updateEntry(TripEntry entry) async {

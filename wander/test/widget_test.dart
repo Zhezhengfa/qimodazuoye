@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -20,6 +21,7 @@ import 'package:wander/core/theme.dart';
 import 'package:wander/core/timezone_cities.dart';
 import 'package:wander/core/trips.dart';
 import 'package:wander/core/trip_backup_files.dart';
+import 'package:wander/core/trip_image_share.dart';
 import 'package:wander/core/translation_favorites.dart';
 import 'package:wander/features/city/city_detail_page.dart';
 import 'package:wander/features/home/home_page.dart';
@@ -32,6 +34,7 @@ import 'package:wander/features/tools/tools_page.dart';
 import 'package:wander/features/currency/currency_page.dart';
 import 'package:wander/features/timezone/timezone_page.dart';
 import 'package:wander/features/trip/trip_page.dart';
+import 'package:wander/features/trip/trip_image_page.dart';
 import 'package:wander/features/translate/translate_page.dart';
 import 'package:wander/features/translate/translation_favorites_page.dart';
 import 'package:wander/features/profile/profile_page.dart';
@@ -410,6 +413,58 @@ void main() {
       find.text('无法识别该文件，请选择 Wander 导出的 JSON 备份。'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('P14 可进入行程长图预览', (tester) async {
+    final trips = TripModel(
+      initialEntries: [
+        TripEntry(
+          place: const SavedPlace(id: 'image_spot', titleKey: 'spot1'),
+          date: DateTime(2026, 12, 25),
+          hour: 10,
+          minute: 30,
+          note: '集合点：酒店前台',
+        ),
+      ],
+    );
+    await _pump(tester, const TripPage(), 'zh', 1.0, trips: trips);
+
+    await tester.tap(find.byTooltip('备份与导入'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('导出行程图片'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TripImagePreviewPage), findsOneWidget);
+    expect(find.text('行程长图'), findsOneWidget);
+    expect(find.text('集合点：酒店前台'), findsOneWidget);
+  });
+
+  testWidgets('P14 长图分享调用捕获与系统分享', (tester) async {
+    final imageService = _FakeTripImageShare();
+    await _pump(
+      tester,
+      TripImagePreviewPage(
+        entries: [
+          TripEntry(
+            place: const SavedPlace(id: 'image_share', titleKey: 'spot1'),
+            date: DateTime(2026, 12, 25),
+          ),
+        ],
+        lang: 'zh',
+        imageService: imageService,
+      ),
+      'zh',
+      1.0,
+    );
+
+    await tester.tap(find.byIcon(Icons.ios_share_outlined));
+    await tester.pumpAndSettle();
+
+    expect(imageService.captureCount, 1);
+    expect(imageService.shareCount, 1);
+    expect(imageService.sharedBytes, Uint8List.fromList([1, 2, 3]));
+    expect(imageService.sharedFileName, startsWith('wander-trip-'));
+    expect(find.byType(SnackBar), findsNothing);
   });
 
   testWidgets('P14 行程按日期分组并支持同日排序', (tester) async {
@@ -1127,6 +1182,33 @@ class _FakeTripBackupFiles extends TripBackupFiles {
 
   @override
   Future<String?> pickJson() async => content;
+}
+
+class _FakeTripImageShare extends TripImageShareService {
+  int captureCount = 0;
+  int shareCount = 0;
+  Uint8List? sharedBytes;
+  String? sharedFileName;
+
+  @override
+  Future<Uint8List?> capture(
+    GlobalKey boundaryKey, {
+    double pixelRatio = 3,
+  }) async {
+    captureCount++;
+    return Uint8List.fromList([1, 2, 3]);
+  }
+
+  @override
+  Future<bool> sharePng(
+    Uint8List bytes, {
+    required String fileName,
+  }) async {
+    shareCount++;
+    sharedBytes = bytes;
+    sharedFileName = fileName;
+    return true;
+  }
 }
 
 class _InMemoryPackFiles implements PackFileBackend {

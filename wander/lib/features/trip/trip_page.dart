@@ -11,6 +11,7 @@ import '../../core/trip_share.dart';
 import '../../core/trips.dart';
 import '../map/map_page.dart';
 import '../saved/saved_place_navigation.dart';
+import 'trip_image_page.dart';
 import 'widgets/trip_card.dart';
 import 'widgets/trip_editor_sheet.dart';
 
@@ -177,6 +178,29 @@ class TripPage extends StatelessWidget {
     }
   }
 
+  Future<void> _exportImage(
+    BuildContext context,
+    TripModel model,
+    String lang,
+  ) async {
+    final entries = model.sortedEntries;
+    if (entries.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.tr('trip_export_empty'))),
+      );
+      return;
+    }
+
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TripImagePreviewPage(
+          entries: entries,
+          lang: lang,
+        ),
+      ),
+    );
+  }
+
   Future<bool?> _chooseImportMode(
     BuildContext context, {
     required int currentCount,
@@ -296,12 +320,18 @@ class TripPage extends StatelessWidget {
     );
   }
 
-  Widget _buildBackupMenu(BuildContext context, TripModel model) {
+  Widget _buildBackupMenu(
+    BuildContext context,
+    TripModel model,
+    String lang,
+  ) {
     return PopupMenuButton<String>(
       tooltip: context.tr('trip_backup_menu'),
       icon: const Icon(Icons.more_vert_outlined),
       onSelected: (value) {
         switch (value) {
+          case 'image':
+            _exportImage(context, model, lang);
           case 'export':
             _exportBackup(context, model);
           case 'import':
@@ -309,6 +339,22 @@ class TripPage extends StatelessWidget {
         }
       },
       itemBuilder: (menuContext) => [
+        PopupMenuItem<String>(
+          value: 'image',
+          child: Row(
+            children: [
+              const Icon(Icons.image_outlined),
+              const SizedBox(width: WSpace.x2),
+              Expanded(
+                child: Text(
+                  menuContext.tr('trip_image_export'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
         PopupMenuItem<String>(
           value: 'export',
           child: Row(
@@ -400,7 +446,7 @@ class TripPage extends StatelessWidget {
             icon: const Icon(Icons.copy_outlined),
             onPressed: () => _copy(context, model, lang),
           ),
-          _buildBackupMenu(context, model),
+          _buildBackupMenu(context, model, lang),
         ],
       ),
       body: ListView.builder(

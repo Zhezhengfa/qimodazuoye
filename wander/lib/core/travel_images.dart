@@ -12,6 +12,12 @@ class TravelImages {
   static const spotSensoJi = 'assets/images/spots/senso_ji.jpg';
   static const spotTsukiji = 'assets/images/spots/tsukiji.jpg';
   static const spotShibuya = 'assets/images/spots/shibuya.jpg';
+  static const spotFushimi = 'assets/images/spots/fushimi.jpg';
+  static const spotKinkaku = 'assets/images/spots/kinkaku.jpg';
+  static const spotNishiki = 'assets/images/spots/nishiki.jpg';
+  static const spotEiffel = 'assets/images/spots/eiffel.jpg';
+  static const spotLouvre = 'assets/images/spots/louvre.jpg';
+  static const spotCafeFlore = 'assets/images/spots/cafe_flore.jpg';
 
   static const Map<String, String> _cityAssets = {
     'my_city': cityTokyo,
@@ -31,6 +37,20 @@ class TravelImages {
     'tokyo_spot_1': spotSensoJi,
     'tokyo_spot_2': spotTsukiji,
     'tokyo_spot_3': spotShibuya,
+
+    'spot_kyoto_fushimi': spotFushimi,
+    'kyoto_fushimi': spotFushimi,
+    'spot_kyoto_kinkaku': spotKinkaku,
+    'kyoto_kinkaku': spotKinkaku,
+    'spot_kyoto_nishiki': spotNishiki,
+    'kyoto_nishiki': spotNishiki,
+
+    'spot_paris_eiffel': spotEiffel,
+    'paris_eiffel': spotEiffel,
+    'spot_paris_louvre': spotLouvre,
+    'paris_louvre': spotLouvre,
+    'spot_paris_cafe': spotCafeFlore,
+    'paris_cafe': spotCafeFlore,
   };
 
   static String? cityForNameKey(String? key) {

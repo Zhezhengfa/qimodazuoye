@@ -110,10 +110,12 @@ class _PhraseCardPageState extends State<PhraseCardPage> {
     if (!mounted) return;
 
     if (!success) {
+      final messageKey =
+          _tts.failureKey ?? PhraseTtsService.genericFailureKey;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            context.tr('phrase_audio_failed'),
+            context.tr(messageKey),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),

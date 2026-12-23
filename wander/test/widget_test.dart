@@ -896,6 +896,23 @@ void main() {
     );
   });
 
+  testWidgets('P6 缺少日语语音包时提示安装或启用语音', (tester) async {
+    await _pump(
+      tester,
+      PhraseCardPage(
+        ttsService: _FakePhraseTts(fail: true, unavailable: true),
+      ),
+      'zh',
+      1.0,
+    );
+
+    await tester.tap(find.byIcon(Icons.play_arrow).first);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('日语语音'), findsOneWidget);
+    expect(find.textContaining('朗读失败'), findsNothing);
+  });
+
   testWidgets('P6 短语卡 · 渲染快照（人工目检用）', (tester) async {
     await _pump(tester, const PhraseCardPage(), 'zh', 1.0);
     await expectLater(
@@ -1274,13 +1291,19 @@ typedef PumpResult = ({
 });
 
 class _FakePhraseTts extends PhraseTtsService {
-  _FakePhraseTts({this.fail = false});
+  _FakePhraseTts({this.fail = false, this.unavailable = false});
 
   final bool fail;
+  final bool unavailable;
   String? lastText;
   String? lastLanguage;
   double? lastRate;
   int stopCount = 0;
+
+  @override
+  String? get failureKey => unavailable
+      ? PhraseTtsService.unavailableFailureKey
+      : null;
 
   @override
   Future<bool> speak({

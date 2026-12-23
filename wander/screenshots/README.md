@@ -9,7 +9,11 @@
 | `android_01_onboarding.png` | 引导页 | 展示中文标题、语言选择和开始按钮。 |
 | `android_02_home.png` | 首页 | 展示搜索框、东京城市卡、城市包卡片和底部导航。 |
 | `android_03_city.png` | 城市详情 | 展示东京头图、信息标签、快捷入口、分类 Tab 和景点列表。 |
+| `android_03b_kyoto_city.png` | 京都详情 | 展示京都头图、伏见稻荷/金阁寺/锦市场各自的景点缩略图。 |
+| `android_03c_paris_city.png` | 巴黎详情 | 展示巴黎头图、埃菲尔铁塔/卢浮宫/花神咖啡馆各自的景点缩略图。 |
 | `android_04_spot.png` | 景点详情 | 展示浅草寺头图、标签、介绍、地址和底部操作。 |
+| `android_04b_kyoto_spot.png` | 京都景点详情 | 建议截取伏见稻荷大社或金阁寺，证明详情图和城市图不同。 |
+| `android_04c_paris_spot.png` | 巴黎景点详情 | 建议截取埃菲尔铁塔或卢浮宫，证明详情图和城市图不同。 |
 | `android_05_trip.png` | 行程规划 | 展示按日期分组的行程卡片；如有时间、交通、备注更好。 |
 | `android_06_profile.png` | 个人中心 | 展示本地档案、四项统计、菜单和语言/主题入口。 |
 
@@ -20,6 +24,7 @@
 | `android_07_search.png` | 搜索结果 | 输入 `东京`、`Tokyo` 或 `とうきょう`，展示跨语言搜索。 |
 | `android_08_map_route.png` | 地图路线 | 从景点或行程进入，展示路线、距离、用时和交通方式。 |
 | `android_09_phrase.png` | 短语卡 | 展示分类、日语原文、中文释义和朗读按钮。 |
+| `android_09b_phrase_tts.png` | 朗读反馈 | 若设备没有日语语音包，截取点击朗读后的 SnackBar 提示；正常朗读可截取播放中的停止按钮状态。 |
 | `android_10_tools.png` | 工具中心 | 展示汇率、时区、翻译等入口。 |
 | `android_11_currency.png` | 汇率页 | 最好保留一次成功换算结果；失败兜底也可另拍。 |
 | `android_12_timezone.png` | 时区页 | 展示多个城市对照；如新增城市或删除城市，可展示交互结果。 |

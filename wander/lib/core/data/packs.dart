@@ -50,26 +50,44 @@ class CityPackSpot {
   const CityPackSpot({
     required this.id,
     required this.nameKey,
+    required this.localKey,
+    required this.romaKey,
     required this.hoursKey,
     required this.categoryKey,
     required this.tagKey,
+    required this.addressKey,
+    required this.descriptionKeys,
   });
 
   factory CityPackSpot.fromJson(Map<String, dynamic> json) {
+    final descriptions = (json['descriptionKeys'] as List<dynamic>? ?? const [])
+        .map((item) => item.toString())
+        .where((key) => key.isNotEmpty)
+        .toList();
     return CityPackSpot(
       id: json['id']?.toString() ?? '',
       nameKey: json['nameKey']?.toString() ?? 'spot1',
+      localKey: json['localKey']?.toString() ?? 'p5_local',
+      romaKey: json['romaKey']?.toString() ?? 'p5_roma',
       hoursKey: json['hoursKey']?.toString() ?? 'spot1_hours',
       categoryKey: json['categoryKey']?.toString() ?? 'spot1_cat',
       tagKey: json['tagKey']?.toString() ?? 'tag_must',
+      addressKey: json['addressKey']?.toString() ?? 'p5_addr',
+      descriptionKeys: descriptions.isEmpty
+          ? const ['p5_desc1', 'p5_desc2', 'p5_desc3']
+          : descriptions,
     );
   }
 
   final String id;
   final String nameKey;
+  final String localKey;
+  final String romaKey;
   final String hoursKey;
   final String categoryKey;
   final String tagKey;
+  final String addressKey;
+  final List<String> descriptionKeys;
 }
 
 class CityPackContent {

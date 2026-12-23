@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -215,6 +216,38 @@ void main() {
       prefs.getStringList(FavoritesModel.storageKey),
       contains('tokyo_dynamic_spot'),
     );
+  });
+
+  testWidgets('P5 使用城市包详情字段并复制地址', (tester) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (MethodCall call) async => null,
+    );
+
+    await _pump(
+      tester,
+      const SpotDetailPage(
+        spotId: 'tokyo_spot_2',
+        titleKey: 'spot2',
+        localKey: 'spot2_local',
+        romaKey: 'spot2_roma',
+        categoryKey: 'spot2_cat',
+        hoursKey: 'spot2_hours',
+        addressKey: 'spot2_addr',
+        descriptionKeys: ['spot2_desc'],
+      ),
+      'zh',
+      1.0,
+    );
+
+    expect(find.text('筑地市场'), findsOneWidget);
+    expect(find.text('筑地场外市场聚集了大量海鲜、玉子烧和早餐店，适合早起体验东京的市场烟火气。'),
+        findsOneWidget);
+    expect(find.text('4-16-2 Tsukiji, Chuo City'), findsOneWidget);
+
+    await tester.tap(find.text('复制'));
+    await tester.pump();
+    expect(find.text('地址已复制'), findsOneWidget);
   });
 
   testWidgets('P4 地图 · 渲染快照（人工目检用）', (tester) async {

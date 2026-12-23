@@ -15,23 +15,35 @@
     {
       "id": "tokyo_spot_1",
       "nameKey": "spot1",
+      "localKey": "p5_local",
+      "romaKey": "p5_roma",
       "hoursKey": "spot1_hours",
       "categoryKey": "spot1_cat",
-      "tagKey": "tag_free"
+      "tagKey": "tag_free",
+      "addressKey": "p5_addr",
+      "descriptionKeys": ["p5_desc1", "p5_desc2", "p5_desc3"]
     },
     {
       "id": "tokyo_spot_2",
       "nameKey": "spot2",
+      "localKey": "spot2_local",
+      "romaKey": "spot2_roma",
       "hoursKey": "spot2_hours",
       "categoryKey": "spot2_cat",
-      "tagKey": "tag_must"
+      "tagKey": "tag_must",
+      "addressKey": "spot2_addr",
+      "descriptionKeys": ["spot2_desc"]
     },
     {
       "id": "tokyo_spot_3",
       "nameKey": "spot3",
+      "localKey": "spot3_local",
+      "romaKey": "spot3_roma",
       "hoursKey": "spot3_hours",
       "categoryKey": "spot3_cat",
-      "tagKey": "tag_must"
+      "tagKey": "tag_must",
+      "addressKey": "spot3_addr",
+      "descriptionKeys": ["spot3_desc"]
     }
   ]
 }

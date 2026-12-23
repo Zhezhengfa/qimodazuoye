@@ -90,6 +90,31 @@ class _WanderAppState extends State<WanderApp> {
                       titleKey: arguments is SpotDetailArguments
                           ? arguments.titleKey
                           : 'spot1',
+                      localKey: arguments is SpotDetailArguments
+                          ? arguments.localKey
+                          : 'p5_local',
+                      romaKey: arguments is SpotDetailArguments
+                          ? arguments.romaKey
+                          : 'p5_roma',
+                      tagKey: arguments is SpotDetailArguments
+                          ? arguments.tagKey
+                          : 'tag_must',
+                      categoryKey: arguments is SpotDetailArguments
+                          ? arguments.categoryKey
+                          : 'spot1_cat',
+                      hoursKey: arguments is SpotDetailArguments
+                          ? arguments.hoursKey
+                          : 'spot1_hours',
+                      addressKey: arguments is SpotDetailArguments
+                          ? arguments.addressKey
+                          : 'p5_addr',
+                      descriptionKeys: arguments is SpotDetailArguments
+                          ? arguments.descriptionKeys
+                          : const [
+                              'p5_desc1',
+                              'p5_desc2',
+                              'p5_desc3',
+                            ],
                     ),
                   );
                 },

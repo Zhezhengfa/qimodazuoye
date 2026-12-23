@@ -1,18 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/app_state.dart';
 import '../../core/favorites.dart';
 import '../../core/tokens.dart';
+import '../map/map_page.dart';
 
 /// 从城市包点位列表进入 P5 时携带的参数。
 class SpotDetailArguments {
   const SpotDetailArguments({
     required this.spotId,
     required this.titleKey,
+    this.localKey = 'p5_local',
+    this.romaKey = 'p5_roma',
+    this.tagKey = 'tag_must',
+    this.categoryKey = 'spot1_cat',
+    this.hoursKey = 'spot1_hours',
+    this.addressKey = 'p5_addr',
+    this.descriptionKeys = const ['p5_desc1', 'p5_desc2', 'p5_desc3'],
   });
 
   final String spotId;
   final String titleKey;
+  final String localKey;
+  final String romaKey;
+  final String tagKey;
+  final String categoryKey;
+  final String hoursKey;
+  final String addressKey;
+  final List<String> descriptionKeys;
 }
 
 /// p5 · 点位详情
@@ -22,6 +38,13 @@ class SpotDetailPage extends StatelessWidget {
     super.key,
     this.spotId = defaultSpotId,
     this.titleKey = 'spot1',
+    this.localKey = 'p5_local',
+    this.romaKey = 'p5_roma',
+    this.tagKey = 'tag_must',
+    this.categoryKey = 'spot1_cat',
+    this.hoursKey = 'spot1_hours',
+    this.addressKey = 'p5_addr',
+    this.descriptionKeys = const ['p5_desc1', 'p5_desc2', 'p5_desc3'],
   });
 
   static const route = '/p5';
@@ -31,6 +54,13 @@ class SpotDetailPage extends StatelessWidget {
 
   final String spotId;
   final String titleKey;
+  final String localKey;
+  final String romaKey;
+  final String tagKey;
+  final String categoryKey;
+  final String hoursKey;
+  final String addressKey;
+  final List<String> descriptionKeys;
 
   static const double _heroHeight = 180;
 
@@ -64,7 +94,7 @@ class SpotDetailPage extends StatelessWidget {
                     ),
                     const SizedBox(height: WSpace.x1),
                     Text(
-                      '${context.tr('p5_local')} · ${context.tr('p5_roma')}',
+                      '${context.tr(localKey)} · ${context.tr(romaKey)}',
                       style: WType.caption.copyWith(color: scheme.outline),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -72,19 +102,18 @@ class SpotDetailPage extends StatelessWidget {
                     const SizedBox(height: WSpace.x3),
                     Row(
                       children: [
-                        Flexible(child: _Tag(text: context.tr('tag_must'))),
+                        Flexible(child: _Tag(text: context.tr(tagKey))),
                         const SizedBox(width: WSpace.x2),
-                        Flexible(child: _Tag(text: context.tr('spot1_cat'))),
+                        Flexible(child: _Tag(text: context.tr(categoryKey))),
                         const SizedBox(width: WSpace.x2),
-                        Flexible(child: _Tag(text: context.tr('spot1_hours'))),
+                        Flexible(child: _Tag(text: context.tr(hoursKey))),
                       ],
                     ),
                     const SizedBox(height: WSpace.x4),
-                    _Paragraph(text: context.tr('p5_desc1')),
-                    const SizedBox(height: WSpace.x2),
-                    _Paragraph(text: context.tr('p5_desc2')),
-                    const SizedBox(height: WSpace.x2),
-                    _Paragraph(text: context.tr('p5_desc3')),
+                    for (var i = 0; i < descriptionKeys.length; i++) ...[
+                      if (i > 0) const SizedBox(height: WSpace.x2),
+                      _Paragraph(text: context.tr(descriptionKeys[i])),
+                    ],
                     const SizedBox(height: WSpace.x5),
                     Text(
                       context.tr('howto'),
@@ -113,14 +142,17 @@ class SpotDetailPage extends StatelessWidget {
                         const SizedBox(width: WSpace.x2),
                         Expanded(
                           child: Text(
-                            context.tr('p5_addr'),
+                            context.tr(addressKey),
                             style: WType.body.copyWith(color: scheme.onSurface),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         const SizedBox(width: WSpace.x2),
-                        _CopyChip(scheme: scheme),
+                        _CopyChip(
+                          scheme: scheme,
+                          address: context.tr(addressKey),
+                        ),
                       ],
                     ),
                   ],
@@ -130,8 +162,10 @@ class SpotDetailPage extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar:
-          _BottomBar(scheme: scheme, spotId: spotId),
+      bottomNavigationBar: _BottomBar(
+        scheme: scheme,
+        spotId: spotId,
+      ),
     );
   }
 }
@@ -260,14 +294,43 @@ class _Paragraph extends StatelessWidget {
 }
 
 class _CopyChip extends StatelessWidget {
-  const _CopyChip({required this.scheme});
+  const _CopyChip({
+    required this.scheme,
+    required this.address,
+  });
 
   final ColorScheme scheme;
+  final String address;
 
   @override
   Widget build(BuildContext context) {
     return TextButton(
-      onPressed: () {},
+      onPressed: () async {
+        final messenger = ScaffoldMessenger.of(context);
+        final tr = context.tr;
+        try {
+          await Clipboard.setData(ClipboardData(text: address));
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                tr('copied'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          );
+        } on Object {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                tr('copy_failed'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          );
+        }
+      },
       style: TextButton.styleFrom(
         minimumSize: Size.zero,
         padding: const EdgeInsets.symmetric(
@@ -343,7 +406,8 @@ class _BottomBar extends StatelessWidget {
               const SizedBox(width: WSpace.x2),
               Expanded(
                 child: FilledButton(
-                  onPressed: () {},
+                  onPressed: () => Navigator.of(context)
+                      .pushNamed(MapPage.route),
                   child: Text(
                     context.tr('nav'),
                     maxLines: 1,

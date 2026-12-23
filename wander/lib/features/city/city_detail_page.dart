@@ -87,9 +87,13 @@ class _CityDetailPageState extends State<CityDetailPage> {
             (spot) => _SpotViewModel(
               id: spot.id,
               titleKey: spot.nameKey,
+              localKey: spot.localKey,
+              romaKey: spot.romaKey,
               hoursKey: spot.hoursKey,
               categoryKey: spot.categoryKey,
               tagKey: spot.tagKey,
+              addressKey: spot.addressKey,
+              descriptionKeys: spot.descriptionKeys,
             ),
           )
           .toList();
@@ -99,23 +103,35 @@ class _CityDetailPageState extends State<CityDetailPage> {
       _SpotViewModel(
         id: SpotDetailPage.defaultSpotId,
         titleKey: 'spot1',
+        localKey: 'p5_local',
+        romaKey: 'p5_roma',
         hoursKey: 'spot1_hours',
         categoryKey: 'spot1_cat',
         tagKey: 'tag_free',
+        addressKey: 'p5_addr',
+        descriptionKeys: ['p5_desc1', 'p5_desc2', 'p5_desc3'],
       ),
       _SpotViewModel(
         id: 'spot_demo_tokyo_2',
         titleKey: 'spot2',
+        localKey: 'spot2_local',
+        romaKey: 'spot2_roma',
         hoursKey: 'spot2_hours',
         categoryKey: 'spot2_cat',
         tagKey: 'tag_must',
+        addressKey: 'spot2_addr',
+        descriptionKeys: ['spot2_desc'],
       ),
       _SpotViewModel(
         id: 'spot_demo_tokyo_3',
         titleKey: 'spot3',
+        localKey: 'spot3_local',
+        romaKey: 'spot3_roma',
         hoursKey: 'spot3_hours',
         categoryKey: 'spot3_cat',
         tagKey: 'tag_must',
+        addressKey: 'spot3_addr',
+        descriptionKeys: ['spot3_desc'],
       ),
     ];
   }
@@ -126,6 +142,13 @@ class _CityDetailPageState extends State<CityDetailPage> {
       arguments: SpotDetailArguments(
         spotId: spot.id,
         titleKey: spot.titleKey,
+        localKey: spot.localKey,
+        romaKey: spot.romaKey,
+        hoursKey: spot.hoursKey,
+        categoryKey: spot.categoryKey,
+        tagKey: spot.tagKey,
+        addressKey: spot.addressKey,
+        descriptionKeys: spot.descriptionKeys,
       ),
     );
   }
@@ -210,14 +233,22 @@ class _SpotViewModel {
   const _SpotViewModel({
     required this.id,
     required this.titleKey,
+    required this.localKey,
+    required this.romaKey,
     required this.hoursKey,
     required this.categoryKey,
     required this.tagKey,
+    required this.addressKey,
+    required this.descriptionKeys,
   });
 
   final String id;
   final String titleKey;
+  final String localKey;
+  final String romaKey;
   final String hoursKey;
   final String categoryKey;
   final String tagKey;
+  final String addressKey;
+  final List<String> descriptionKeys;
 }

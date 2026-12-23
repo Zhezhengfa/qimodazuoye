@@ -4,7 +4,7 @@
 class AppStrings {
   AppStrings._();
 
-  static const List<String> supported = ["en", "ko", "zh"];
+  static const List<String> supported = ["zh", "ko", "en"];
 
   static const Map<String, Map<String, String>> _data = {
     "zh": {
@@ -107,6 +107,16 @@ class AppStrings {
       "howto": "怎么去",
       "p5_addr": "2-3-1 Asakusa, Taito City",
       "add_trip": "加入行程",
+      "copied": "地址已复制",
+      "copy_failed": "复制失败，请长按地址手动复制",
+      "spot2_local": "つきじ外市場",
+      "spot2_roma": "Tsukiji Outer Market",
+      "spot2_desc": "筑地场外市场聚集了大量海鲜、玉子烧和早餐店，适合早起体验东京的市场烟火气。",
+      "spot2_addr": "4-16-2 Tsukiji, Chuo City",
+      "spot3_local": "渋谷スクランブル交差点",
+      "spot3_roma": "Shibuya Scramble Crossing",
+      "spot3_desc": "涩谷 scramble 十字路口是东京最具代表性的城市景观之一，绿灯时多个方向的人流同时穿过。",
+      "spot3_addr": "2-1 Dogenzaka, Shibuya City",
       "p6_title": "短语卡",
       "g_food": "点餐",
       "g_ask": "问路",
@@ -323,6 +333,16 @@ class AppStrings {
       "howto": "How to get there",
       "p5_addr": "2-3-1 Asakusa, Taito City",
       "add_trip": "Add to trip",
+      "copied": "Address copied",
+      "copy_failed": "Copy failed. Long-press the address to copy it manually.",
+      "spot2_local": "Tsukiji Outer Market",
+      "spot2_roma": "Tsukiji Outer Market",
+      "spot2_desc": "The outer market is packed with seafood, tamagoyaki and breakfast stalls, perfect for an early Tokyo morning.",
+      "spot2_addr": "4-16-2 Tsukiji, Chuo City",
+      "spot3_local": "Shibuya Scramble Crossing",
+      "spot3_roma": "Shibuya Scramble Crossing",
+      "spot3_desc": "Shibuya Scramble Crossing is one of Tokyo's most iconic sights, with crowds crossing from every direction when the signal turns green.",
+      "spot3_addr": "2-1 Dogenzaka, Shibuya City",
       "p6_title": "Phrases",
       "g_food": "Food",
       "g_ask": "Directions",
@@ -539,6 +559,16 @@ class AppStrings {
       "howto": "가는 방법",
       "p5_addr": "2-3-1 Asakusa, Taito City",
       "add_trip": "일정에 추가",
+      "copied": "주소가 복사되었습니다",
+      "copy_failed": "복사에 실패했습니다. 주소를 길게 눌러 수동으로 복사하세요.",
+      "spot2_local": "츠키지 외시장",
+      "spot2_roma": "Tsukiji Outer Market",
+      "spot2_desc": "츠키지 외시장에는 해산물, 타마고야키, 아침 식사 가게가 모여 있어 이른 아침 도쿄의 시장 분위기를 경험하기 좋습니다.",
+      "spot2_addr": "4-16-2 Tsukiji, Chuo City",
+      "spot3_local": "시부야 스크램블 교차로",
+      "spot3_roma": "Shibuya Scramble Crossing",
+      "spot3_desc": "시부야 스크램블 교차로는 도쿄를 대표하는 풍경으로, 녹색 신호가 켜지면 여러 방향의 보행자가 동시에 건넙니다.",
+      "spot3_addr": "2-1 Dogenzaka, Shibuya City",
       "p6_title": "구문 카드",
       "g_food": "주문",
       "g_ask": "길찾기",

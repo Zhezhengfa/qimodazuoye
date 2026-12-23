@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_state.dart';
 import '../../core/i18n.dart';
 import '../../core/phrase_favorites.dart';
+import '../../core/phrase_tts.dart';
 import '../../core/tokens.dart';
 import '../../core/travel_catalog.dart';
 import 'widgets/phrase_widgets.dart';
@@ -10,9 +11,11 @@ import 'widgets/phrase_widgets.dart';
 /// p6 · 短语卡
 /// 对应原型 prototype/wander.html 的 <!-- PAGE:P6:START --> 段。
 class PhraseCardPage extends StatefulWidget {
-  const PhraseCardPage({super.key});
+  const PhraseCardPage({super.key, this.ttsService});
 
   static const route = '/p6';
+
+  final PhraseTtsService? ttsService;
 
   @override
   State<PhraseCardPage> createState() => _PhraseCardPageState();
@@ -21,6 +24,9 @@ class PhraseCardPage extends StatefulWidget {
 class _PhraseCardPageState extends State<PhraseCardPage> {
   static final List<String> _groups = PhraseCatalog.groups;
   static const _speeds = ['sp_slow', 'sp_normal', 'sp_fast'];
+  static const _speechRates = [0.7, 1.0, 1.25];
+
+  late final PhraseTtsService _tts;
 
   final TextEditingController _searchController = TextEditingController();
   int _group = 0;
@@ -29,8 +35,15 @@ class _PhraseCardPageState extends State<PhraseCardPage> {
   bool _favoritesOnly = false;
 
   @override
+  void initState() {
+    super.initState();
+    _tts = widget.ttsService ?? PhraseTtsService();
+  }
+
+  @override
   void dispose() {
     _searchController.dispose();
+    _tts.dispose();
     super.dispose();
   }
 
@@ -82,16 +95,31 @@ class _PhraseCardPageState extends State<PhraseCardPage> {
     );
   }
 
-  void _playPhrase() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          context.tr('phrase_audio_unavailable'),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
+  Future<void> _playPhrase(PhraseEntry phrase, String text) async {
+    final activeId = _tts.speakingId.value;
+    if (activeId == phrase.id) {
+      await _tts.stop();
+      return;
+    }
+
+    final success = await _tts.speak(
+      text: text,
+      id: phrase.id,
+      rate: _speechRates[_speed],
     );
+    if (!mounted) return;
+
+    if (!success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr('phrase_audio_failed'),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -183,21 +211,31 @@ class _PhraseCardPageState extends State<PhraseCardPage> {
                         Divider(height: 1, color: scheme.outline),
                     itemBuilder: (context, index) {
                       final phrase = visible[index];
-                      return PhraseRow(
-                        key: ValueKey('phrase-row-${phrase.id}'),
-                        local: context.tr(phrase.localKey),
-                        romanization: context.tr(phrase.romaKey),
-                        meaning: context.tr(phrase.meaningKey),
-                        divider: index < visible.length - 1,
-                        isFavorite: favorites.contains(phrase.id),
-                        playTooltip: context.tr('phrase_play'),
-                        favoriteTooltip: context.tr(
-                          favorites.contains(phrase.id)
-                              ? 'phrase_unfavorite'
-                              : 'phrase_favorite',
-                        ),
-                        onPlay: _playPhrase,
-                        onFavorite: () => _toggleFavorite(favorites, phrase),
+                      final localText = context.tr(phrase.localKey);
+                      return ValueListenableBuilder<String?>(
+                        valueListenable: _tts.speakingId,
+                        builder: (context, speakingId, _) {
+                          final isPlaying = speakingId == phrase.id;
+                          return PhraseRow(
+                            key: ValueKey('phrase-row-${phrase.id}'),
+                            local: localText,
+                            romanization: context.tr(phrase.romaKey),
+                            meaning: context.tr(phrase.meaningKey),
+                            divider: index < visible.length - 1,
+                            isFavorite: favorites.contains(phrase.id),
+                            isPlaying: isPlaying,
+                            playTooltip: context.tr('phrase_play'),
+                            stopTooltip: context.tr('phrase_stop'),
+                            favoriteTooltip: context.tr(
+                              favorites.contains(phrase.id)
+                                  ? 'phrase_unfavorite'
+                                  : 'phrase_favorite',
+                            ),
+                            onPlay: () => _playPhrase(phrase, localText),
+                            onFavorite: () =>
+                                _toggleFavorite(favorites, phrase),
+                          );
+                        },
                       );
                     },
                   ),

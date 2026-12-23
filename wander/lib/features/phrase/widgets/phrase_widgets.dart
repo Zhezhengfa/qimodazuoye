@@ -11,7 +11,9 @@ class PhraseRow extends StatelessWidget {
     required this.meaning,
     required this.divider,
     required this.isFavorite,
+    required this.isPlaying,
     required this.playTooltip,
+    required this.stopTooltip,
     required this.favoriteTooltip,
     required this.onPlay,
     required this.onFavorite,
@@ -22,7 +24,9 @@ class PhraseRow extends StatelessWidget {
   final String meaning;
   final bool divider;
   final bool isFavorite;
+  final bool isPlaying;
   final String playTooltip;
+  final String stopTooltip;
   final String favoriteTooltip;
   final VoidCallback onPlay;
   final VoidCallback onFavorite;
@@ -77,9 +81,11 @@ class PhraseRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _CompactAction(
-                icon: Icons.play_arrow,
+                icon: isPlaying
+                    ? Icons.pause_circle_outline
+                    : Icons.play_arrow,
                 onTap: onPlay,
-                tooltip: playTooltip,
+                tooltip: isPlaying ? stopTooltip : playTooltip,
               ),
               _CompactAction(
                 icon: isFavorite ? Icons.star : Icons.star_border,

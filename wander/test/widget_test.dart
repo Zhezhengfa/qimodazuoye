@@ -15,6 +15,7 @@ import 'package:wander/core/data/packs.dart';
 import 'package:wander/core/favorites.dart';
 import 'package:wander/core/saved_places.dart';
 import 'package:wander/core/phrase_favorites.dart';
+import 'package:wander/core/phrase_tts.dart';
 import 'package:wander/core/theme.dart';
 import 'package:wander/core/timezone_cities.dart';
 import 'package:wander/core/trips.dart';
@@ -670,6 +671,47 @@ void main() {
     );
   });
 
+  testWidgets('P6 点击播放日语原文并可停止朗读', (tester) async {
+    final tts = _FakePhraseTts();
+    await _pump(
+      tester,
+      PhraseCardPage(ttsService: tts),
+      'zh',
+      1.0,
+    );
+
+    expect(find.byIcon(Icons.play_arrow), findsWidgets);
+    await tester.tap(find.byIcon(Icons.play_arrow).first);
+    await tester.pumpAndSettle();
+
+    expect(tts.lastText, 'これをください');
+    expect(tts.lastLanguage, PhraseTtsService.phraseLanguage);
+    expect(tts.lastRate, 1.0);
+    expect(find.byIcon(Icons.pause_circle_outline), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.pause_circle_outline));
+    await tester.pumpAndSettle();
+    expect(tts.stopCount, 1);
+    expect(find.byIcon(Icons.play_arrow), findsWidgets);
+  });
+
+  testWidgets('P6 语音引擎失败时显示可理解的提示', (tester) async {
+    await _pump(
+      tester,
+      PhraseCardPage(ttsService: _FakePhraseTts(fail: true)),
+      'zh',
+      1.0,
+    );
+
+    await tester.tap(find.byIcon(Icons.play_arrow).first);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('朗读失败'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('P6 短语卡 · 渲染快照（人工目检用）', (tester) async {
     await _pump(tester, const PhraseCardPage(), 'zh', 1.0);
     await expectLater(
@@ -1046,6 +1088,37 @@ typedef PumpResult = ({
   PhraseFavoritesModel phrases,
   AppSettingsModel settings,
 });
+
+class _FakePhraseTts extends PhraseTtsService {
+  _FakePhraseTts({this.fail = false});
+
+  final bool fail;
+  String? lastText;
+  String? lastLanguage;
+  double? lastRate;
+  int stopCount = 0;
+
+  @override
+  Future<bool> speak({
+    required String text,
+    String language = PhraseTtsService.phraseLanguage,
+    double rate = 1,
+    String? id,
+  }) async {
+    if (fail) return false;
+    lastText = text;
+    lastLanguage = language;
+    lastRate = rate;
+    speakingId.value = id;
+    return true;
+  }
+
+  @override
+  Future<void> stop() async {
+    stopCount++;
+    speakingId.value = null;
+  }
+}
 
 class _FakeTripBackupFiles extends TripBackupFiles {
   const _FakeTripBackupFiles(this.content);

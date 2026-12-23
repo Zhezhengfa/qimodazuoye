@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/app_state.dart';
 import '../../core/data/network.dart';
@@ -95,6 +96,42 @@ class _TranslatePageState extends State<TranslatePage> {
     }
   }
 
+  String _resultText(String query) {
+    if (query.isEmpty) return AppStrings.of(_target, 'tr_result');
+    return _onlineResult ?? '';
+  }
+
+  bool _canCopy(String query) =>
+      !_loading && !_hasError && _resultText(query).trim().isNotEmpty;
+
+  Future<void> _copyResult(String query) async {
+    if (!_canCopy(query)) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final text = _resultText(query);
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr('copy_success'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      );
+    } on Object {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr('copy_failed'),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      );
+    }
+  }
+
   void _fill(String text) => _controller.text = text;
 
   Widget _buildResult(BuildContext context) {
@@ -130,9 +167,7 @@ class _TranslatePageState extends State<TranslatePage> {
       );
     }
 
-    final text = query.isEmpty
-        ? AppStrings.of(_target, 'tr_result')
-        : (_onlineResult ?? '');
+    final text = _resultText(query);
     return Text(
       text,
       style: WType.title.copyWith(color: scheme.onSurface),
@@ -145,6 +180,7 @@ class _TranslatePageState extends State<TranslatePage> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final count = _controller.text.characters.length;
+    final query = _controller.text.trim();
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -232,9 +268,14 @@ class _TranslatePageState extends State<TranslatePage> {
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
                         IconButton(
-                          onPressed: () {},
-                          icon: Icon(Icons.copy_outlined,
-                              size: WSpace.x5, color: scheme.outline),
+                          onPressed: _canCopy(query)
+                              ? () => _copyResult(query)
+                              : null,
+                          icon: Icon(
+                            Icons.copy_outlined,
+                            size: WSpace.x5,
+                            color: scheme.outline,
+                          ),
                         ),
                         IconButton(
                           onPressed: () {},

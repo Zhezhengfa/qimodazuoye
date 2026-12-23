@@ -17,6 +17,7 @@ import 'features/phrase/phrase_card_page.dart';
 import 'features/profile/profile_page.dart';
 import 'features/saved/saved_places_page.dart';
 import 'features/settings/settings_page.dart';
+import 'features/settings/legal_pages.dart';
 import 'features/spot/spot_detail_page.dart';
 import 'features/timezone/timezone_page.dart';
 import 'features/tools/tools_page.dart';
@@ -141,6 +142,8 @@ class _WanderAppState extends State<WanderApp> {
                   FavoritesPage.route: (_) => const FavoritesPage(),
                   TripPage.route: (_) => const TripPage(),
                   SettingsPage.route: (_) => const SettingsPage(),
+                  TermsPage.route: (_) => const TermsPage(),
+                  PrivacyPage.route: (_) => const PrivacyPage(),
                   OfflinePacksPage.route: (_) =>
                       const OfflinePacksPage(),
                 },

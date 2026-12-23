@@ -6,6 +6,7 @@ import '../../core/data/packs.dart';
 import '../../core/i18n.dart';
 import '../../core/tokens.dart';
 import '../packs/offline_packs_page.dart';
+import 'legal_pages.dart';
 
 /// p12 · 设置与关于
 /// 对应原型 prototype/wander.html 的 <!-- PAGE:P12:START --> 段。
@@ -97,28 +98,37 @@ class SettingsPage extends StatelessWidget {
                     title: context.tr('a_version'),
                     value: context.tr('version_val'),
                     divider: true,
-                    onTap: () {},
+                    onTap: () => showAboutDialog(
+                      context: context,
+                      applicationName: 'Wander',
+                      applicationVersion: context.tr('version_val'),
+                      applicationLegalese: context.tr('about_legalese'),
+                    ),
                   ),
                   _SettingRow(
                     title: context.tr('a_license'),
                     icon: Icons.chevron_right,
                     divider: true,
-                    // TODO: 接入开源许可页。
-                    onTap: () {},
+                    onTap: () => showLicensePage(
+                      context: context,
+                      applicationName: 'Wander',
+                      applicationVersion: context.tr('version_val'),
+                      applicationLegalese: context.tr('about_legalese'),
+                    ),
                   ),
                   _SettingRow(
                     title: context.tr('a_terms'),
                     icon: Icons.chevron_right,
                     divider: true,
-                    // TODO: 接入用户协议页。
-                    onTap: () {},
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(TermsPage.route),
                   ),
                   _SettingRow(
                     title: context.tr('a_privacy'),
                     icon: Icons.chevron_right,
                     divider: false,
-                    // TODO: 接入隐私政策页。
-                    onTap: () {},
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(PrivacyPage.route),
                   ),
                 ],
               ),

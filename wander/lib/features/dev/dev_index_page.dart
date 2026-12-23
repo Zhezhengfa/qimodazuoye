@@ -13,6 +13,7 @@ import '../phrase/phrase_card_page.dart';
 import '../profile/profile_page.dart';
 import '../saved/saved_places_page.dart';
 import '../settings/settings_page.dart';
+import '../settings/legal_pages.dart';
 import '../spot/spot_detail_page.dart';
 import '../timezone/timezone_page.dart';
 import '../tools/tools_page.dart';
@@ -37,6 +38,8 @@ class DevIndexPage extends StatelessWidget {
     (TranslatePage.route, 'p10'),
     (ProfilePage.route, 'p11'),
     (SettingsPage.route, 'p12'),
+    (TermsPage.route, 'a_terms'),
+    (PrivacyPage.route, 'a_privacy'),
     (OfflinePacksPage.route, 'packs_title'),
     (TripPage.route, 'trip_title'),
     (FavoritesPage.route, 'favorites_title'),

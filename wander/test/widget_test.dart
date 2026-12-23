@@ -29,6 +29,7 @@ import 'package:wander/features/translate/translate_page.dart';
 import 'package:wander/features/profile/profile_page.dart';
 import 'package:wander/features/saved/saved_places_page.dart';
 import 'package:wander/features/settings/settings_page.dart';
+import 'package:wander/features/settings/legal_pages.dart';
 
 /// 逐屏布局冒烟测试。每实现一屏，往 pages 里加一条。
 /// 覆盖三种语言 × 两种字号，专门抓「英文标签变长后溢出」这类问题。
@@ -477,6 +478,37 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Hello'), findsOneWidget);
+
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (MethodCall call) async => null,
+    );
+    final copyButton = tester.widget<IconButton>(
+      find.ancestor(
+        of: find.byIcon(Icons.copy_outlined),
+        matching: find.byType(IconButton),
+      ),
+    );
+    expect(copyButton.onPressed, isNotNull);
+    await tester.tap(find.byIcon(Icons.copy_outlined));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('复制成功'), findsOneWidget);
+  });
+
+  testWidgets('P12 用户协议和隐私政策可进入并显示正文', (tester) async {
+    await _pump(tester, const SettingsPage(), 'zh', 1.0);
+
+    await tester.tap(find.text('用户协议'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TermsPage), findsOneWidget);
+    expect(find.textContaining('课程期末作业'), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('隐私政策'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PrivacyPage), findsOneWidget);
+    expect(find.textContaining('不需要注册账号'), findsOneWidget);
   });
 
   testWidgets('P2 天气接口成功后更新首页温度', (tester) async {
@@ -673,6 +705,8 @@ Future<PumpResult> _pump(
             routes: {
               TripPage.route: (_) => const TripPage(),
               FavoritesPage.route: (_) => const FavoritesPage(),
+              TermsPage.route: (_) => const TermsPage(),
+              PrivacyPage.route: (_) => const PrivacyPage(),
             },
           ),
           ),

@@ -635,7 +635,7 @@ const DICT = {
     drawer_spot:"浅草寺",walk:"步行 9 分",nav:"导航过去",
     p5_title:"浅草寺",p5_local:"せんそうじ",p5_roma:"Sensō-ji",
     p5_desc1:"东京最古老的寺院，供奉观音。",p5_desc2:"穿过雷门与仲见世商店街即可到达。",p5_desc3:"清晨人少，适合慢慢参观。",
-    howto:"怎么去",p5_addr:"2-3-1 Asakusa, Taito City",add_trip:"加入行程",copied:"地址已复制",copy_failed:"复制失败，请长按地址手动复制",
+    howto:"怎么去",p5_addr:"2-3-1 Asakusa, Taito City",add_trip:"加入行程",copied:"地址已复制",copy_success:"复制成功",copy_failed:"复制失败，请长按地址手动复制",
     spot2_local:"つきじ外市場",spot2_roma:"Tsukiji Outer Market",spot2_desc:"筑地场外市场聚集了大量海鲜、玉子烧和早餐店，适合早起体验东京的市场烟火气。",spot2_addr:"4-16-2 Tsukiji, Chuo City",
     spot3_local:"渋谷スクランブル交差点",spot3_roma:"Shibuya Scramble Crossing",spot3_desc:"涩谷 scramble 十字路口是东京最具代表性的城市景观之一，绿灯时多个方向的人流同时穿过。",spot3_addr:"2-1 Dogenzaka, Shibuya City",
     p6_title:"短语卡",g_food:"点餐",g_ask:"问路",g_emergency:"急诊",g_stay:"住宿",
@@ -671,7 +671,14 @@ const DICT = {
     pack_download:"下载",pack_redownload:"重新下载",pack_retry:"重试",pack_delete:"删除",
     pack_delete_title:"删除城市包",pack_delete_confirm:"确定删除该城市包的本地文件和下载记录吗？之后可以重新下载。",
     pack_storage_file:"本地文件",pack_storage_cache:"本地缓存",pack_manifest_error:"城市包清单获取失败，请检查网络后重试。",
-    a_version:"版本",a_license:"开源许可",a_terms:"用户协议",a_privacy:"隐私政策",version_val:"1.0.0"
+    a_version:"版本",a_license:"开源许可",a_terms:"用户协议",a_privacy:"隐私政策",version_val:"1.0.0",
+    about_legalese:"Wander 是移动开发课程学习项目，城市包与示例数据仅用于功能演示。",
+    terms_1:"Wander 是移动开发课程期末作业，提供城市信息、离线包、翻译、汇率等演示功能，不构成真实旅行、医疗、金融或法律建议。",
+    terms_2:"汇率、天气、翻译和城市包数据可能存在延迟、错误、版本更新或接口限额；实际出行前请以官方渠道和实时信息为准。",
+    terms_3:"收藏、行程、语言、主题、城市包和缓存保存在当前设备；卸载应用或清除应用数据会删除这些本地记录。",
+    privacy_1:"应用不需要注册账号，也不收集姓名、身份证、精确位置等可识别个人身份的信息。",
+    privacy_2:"收藏、行程、设置、城市包和缓存保存在本地；联网时仅向汇率、天气、翻译或城市包服务发送必要的查询文本、城市标识和请求参数。",
+    privacy_3:"第三方服务的隐私实践由其各自政策约束；本应用没有自有业务服务器，不会把收藏或行程上传到应用开发者的服务器。"
   },
   en:{
     explore:"Explore",city:"City",tools:"Tools",me:"Me",
@@ -699,7 +706,7 @@ const DICT = {
     drawer_spot:"Sensō-ji",walk:"9 min walk",nav:"Navigate",
     p5_title:"Sensō-ji",p5_local:"せんそうじ",p5_roma:"Sensō-ji",
     p5_desc1:"Tokyo's oldest temple, dedicated to Kannon.",p5_desc2:"Reach it through Kaminarimon gate and Nakamise street.",p5_desc3:"Quiet in the early morning, ideal for a slow visit.",
-    howto:"How to get there",p5_addr:"2-3-1 Asakusa, Taito City",add_trip:"Add to trip",copied:"Address copied",copy_failed:"Copy failed. Long-press the address to copy it manually.",
+    howto:"How to get there",p5_addr:"2-3-1 Asakusa, Taito City",add_trip:"Add to trip",copied:"Address copied",copy_success:"Copied",copy_failed:"Copy failed. Long-press the address to copy it manually.",
     spot2_local:"Tsukiji Outer Market",spot2_roma:"Tsukiji Outer Market",spot2_desc:"The outer market is packed with seafood, tamagoyaki and breakfast stalls, perfect for an early Tokyo morning.",spot2_addr:"4-16-2 Tsukiji, Chuo City",
     spot3_local:"Shibuya Scramble Crossing",spot3_roma:"Shibuya Scramble Crossing",spot3_desc:"Shibuya Scramble Crossing is one of Tokyo's most iconic sights, with crowds crossing from every direction when the signal turns green.",spot3_addr:"2-1 Dogenzaka, Shibuya City",
     p6_title:"Phrases",g_food:"Food",g_ask:"Directions",g_emergency:"Emergency",g_stay:"Stay",
@@ -735,7 +742,14 @@ const DICT = {
     pack_download:"Download",pack_redownload:"Download again",pack_retry:"Retry",pack_delete:"Delete",
     pack_delete_title:"Delete city pack",pack_delete_confirm:"Delete the local files and download record for this city pack? You can download it again later.",
     pack_storage_file:"Local file",pack_storage_cache:"Local cache",pack_manifest_error:"Failed to load the city pack manifest. Check your network and try again.",
-    a_version:"Version",a_license:"Open source licenses",a_terms:"Terms",a_privacy:"Privacy policy",version_val:"1.0.0"
+    a_version:"Version",a_license:"Open source licenses",a_terms:"Terms",a_privacy:"Privacy policy",version_val:"1.0.0",
+    about_legalese:"Wander is a mobile development course project. City packs and sample data are for demonstration only.",
+    terms_1:"Wander is a final project for a mobile development course. It provides city information, offline packs, translation and exchange-rate features for demonstration only and does not constitute travel, medical, financial or legal advice.",
+    terms_2:"Exchange rates, weather, translations and city-pack data may be delayed, inaccurate, outdated or limited by API quotas. Verify information through official channels before real travel decisions.",
+    terms_3:"Favorites, trips, language, theme, city packs and caches are stored on this device. Uninstalling the app or clearing app data removes these local records.",
+    privacy_1:"The app does not require an account and does not collect names, ID numbers, precise location or other personally identifiable information.",
+    privacy_2:"Favorites, trips, settings, city packs and caches are stored locally. Network requests send only the query text, city identifiers and parameters required by the exchange-rate, weather, translation or pack services.",
+    privacy_3:"Third-party services are governed by their own privacy policies. The app has no business backend and does not upload favorites or trips to a developer-controlled server."
   },
   ko:{
     explore:"탐색",city:"도시",tools:"도구",me:"나의",
@@ -763,7 +777,7 @@ const DICT = {
     drawer_spot:"센소지",walk:"도보 9분",nav:"길찾기",
     p5_title:"센소지",p5_local:"せんそうじ",p5_roma:"Sensō-ji",
     p5_desc1:"도쿄에서 가장 오래된 사찰로, 관음상을 모십니다.",p5_desc2:"가미나리몬과 나카미세 거리를 지나면 도착합니다.",p5_desc3:"이른 아침에는 사람이 적어 천천히 둘러보기 좋습니다.",
-    howto:"가는 방법",p5_addr:"2-3-1 Asakusa, Taito City",add_trip:"일정에 추가",copied:"주소가 복사되었습니다",copy_failed:"복사에 실패했습니다. 주소를 길게 눌러 수동으로 복사하세요.",
+    howto:"가는 방법",p5_addr:"2-3-1 Asakusa, Taito City",add_trip:"일정에 추가",copied:"주소가 복사되었습니다",copy_success:"복사되었습니다",copy_failed:"복사에 실패했습니다. 주소를 길게 눌러 수동으로 복사하세요.",
     spot2_local:"츠키지 외시장",spot2_roma:"Tsukiji Outer Market",spot2_desc:"츠키지 외시장에는 해산물, 타마고야키, 아침 식사 가게가 모여 있어 이른 아침 도쿄의 시장 분위기를 경험하기 좋습니다.",spot2_addr:"4-16-2 Tsukiji, Chuo City",
     spot3_local:"시부야 스크램블 교차로",spot3_roma:"Shibuya Scramble Crossing",spot3_desc:"시부야 스크램블 교차로는 도쿄를 대표하는 풍경으로, 녹색 신호가 켜지면 여러 방향의 보행자가 동시에 건넙니다.",spot3_addr:"2-1 Dogenzaka, Shibuya City",
     p6_title:"구문 카드",g_food:"주문",g_ask:"길찾기",g_emergency:"응급",g_stay:"숙박",
@@ -799,7 +813,14 @@ const DICT = {
     pack_download:"다운로드",pack_redownload:"다시 다운로드",pack_retry:"다시 시도",pack_delete:"삭제",
     pack_delete_title:"도시 팩 삭제",pack_delete_confirm:"이 도시 팩의 로컬 파일과 다운로드 기록을 삭제할까요? 나중에 다시 다운로드할 수 있습니다.",
     pack_storage_file:"로컬 파일",pack_storage_cache:"로컬 캐시",pack_manifest_error:"도시 팩 목록을 불러오지 못했습니다. 네트워크를 확인한 후 다시 시도해 주세요.",
-    a_version:"버전",a_license:"오픈소스 라이선스",a_terms:"이용 약관",a_privacy:"개인정보 처리방침",version_val:"1.0.0"
+    a_version:"버전",a_license:"오픈소스 라이선스",a_terms:"이용 약관",a_privacy:"개인정보 처리방침",version_val:"1.0.0",
+    about_legalese:"Wander는 모바일 개발 과목 프로젝트이며, 도시 팩과 예시 데이터는 기능 데모용입니다.",
+    terms_1:"Wander는 모바일 개발 과목 기말 과제로, 도시 정보, 오프라인 팩, 번역, 환율 등 데모 기능을 제공하며 실제 여행, 의료, 금융 또는 법적 조언을 구성하지 않습니다.",
+    terms_2:"환율, 날씨, 번역 및 도시 팩 데이터는 지연, 오류, 버전 갱신 또는 API 할당량 제한이 있을 수 있습니다. 실제 여행 결정 전 공식 채널의 최신 정보를 확인하세요.",
+    terms_3:"즐겨찾기, 일정, 언어, 테마, 도시 팩 및 캐시는 현재 기기에 저장됩니다. 앱을 제거하거나 앱 데이터를 지우면 이러한 로컬 기록이 삭제됩니다.",
+    privacy_1:"앱은 계정 등록이 필요하지 않으며 이름, 신분증 번호, 정확한 위치 등 개인을 식별할 수 있는 정보를 수집하지 않습니다.",
+    privacy_2:"즐겨찾기, 일정, 설정, 도시 팩 및 캐시는 로컬에 저장됩니다. 네트워크 요청 시 환율, 날씨, 번역 또는 팩 서비스에 필요한 검색 텍스트, 도시 식별자 및 매개변수만 전송됩니다.",
+    privacy_3:"타사 서비스의 개인정보 처리 방침은 해당 정책에 따릅니다. 앱에는 자체 비즈니스 서버가 없으며 즐겨찾기나 일정을 개발자 서버로 업로드하지 않습니다."
   }
 };
 const NAV_TABS = [

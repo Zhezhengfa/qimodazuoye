@@ -93,6 +93,38 @@ class TripPage extends StatelessWidget {
     );
   }
 
+  Future<void> _moveDate(
+    BuildContext context,
+    TripModel model,
+    TripEntry entry,
+  ) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: entry.date ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+      helpText: context.tr('trip_move_date'),
+    );
+    if (picked == null || !context.mounted) return;
+
+    final moved = await model.moveEntryDate(entry.place.id, picked);
+    if (!moved || !context.mounted) return;
+
+    final dateLabel = WDateFmt.dateLabel(WScope.of(context).lang, picked);
+    final message = context
+        .tr('trip_moved')
+        .replaceAll('{date}', dateLabel);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+  }
+
   String? _prepareExportText(
     BuildContext context,
     TripModel model,
@@ -505,6 +537,7 @@ class TripPage extends StatelessWidget {
                       index: itemIndex,
                       onOpen: () => openSavedPlace(context, entry.place),
                       onEdit: () => _editEntry(context, model, entry),
+                      onMoveDate: () => _moveDate(context, model, entry),
                       onDelete: () => _confirmRemove(context, model, entry),
                     ),
                   );

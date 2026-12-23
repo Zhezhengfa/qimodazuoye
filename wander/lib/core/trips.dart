@@ -285,10 +285,38 @@ class TripModel extends ChangeNotifier implements SavedPlaceSource {
   }
 
   Future<void> updateEntry(TripEntry entry) async {
-    if (!_entries.containsKey(entry.place.id)) return;
-    _entries[entry.place.id] = entry;
+    final old = _entries[entry.place.id];
+    if (old == null) return;
+
+    var updated = entry;
+    if (!_sameDate(old.date, entry.date)) {
+      var maxOrder = -1;
+      for (final candidate in sortedEntries) {
+        if (_sameDate(candidate.date, entry.date)) {
+          maxOrder = candidate.order > maxOrder
+              ? candidate.order
+              : maxOrder;
+        }
+      }
+      updated = updated.copyWith(order: maxOrder + 1);
+    }
+
+    _entries[entry.place.id] = updated;
+    _normalizeDateGroup(old.date);
+    _normalizeDateGroup(entry.date);
     notifyListeners();
     await _persist();
+  }
+
+  /// 将一条行程移动到另一个自然日；时间、备注和交通方式保持不变。
+  Future<bool> moveEntryDate(String id, DateTime date) async {
+    final old = _entries[id];
+    if (old == null || _sameDate(old.date, date)) return false;
+
+    await updateEntry(
+      old.copyWith(date: DateTime(date.year, date.month, date.day)),
+    );
+    return true;
   }
 
   Future<void> remove(String id) async {
@@ -325,6 +353,19 @@ class TripModel extends ChangeNotifier implements SavedPlaceSource {
   bool _sameDate(DateTime? a, DateTime? b) {
     if (a == null || b == null) return a == b;
     return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+
+  void _normalizeDateGroup(DateTime? date) {
+    final group = sortedEntries
+        .where((entry) => _sameDate(entry.date, date))
+        .toList();
+    for (var i = 0; i < group.length; i++) {
+      final id = group[i].place.id;
+      final current = _entries[id]!;
+      if (current.order != i) {
+        _entries[id] = current.copyWith(order: i);
+      }
+    }
   }
 
   void _normalizeOrders() {

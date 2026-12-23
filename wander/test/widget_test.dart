@@ -342,6 +342,33 @@ void main() {
     expect(clipboardText, contains('打车'));
   });
 
+  testWidgets('P14 可通过日期标签跨日移动行程', (tester) async {
+    final trips = TripModel(
+      initialEntries: [
+        TripEntry(
+          place: const SavedPlace(id: 'move_spot', titleKey: 'spot1'),
+          date: DateTime(2026, 12, 23),
+        ),
+      ],
+    );
+    await _pump(tester, const TripPage(), 'zh', 1.0, trips: trips);
+
+    await tester.tap(find.byTooltip('移动到其他日期'));
+    await tester.pumpAndSettle();
+    expect(find.text('移动到其他日期'), findsOneWidget);
+
+    await tester.tap(find.text('24'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('确定').last);
+    await tester.pumpAndSettle();
+
+    expect(
+      trips.entries.single.date,
+      DateTime(2026, 12, 24),
+    );
+    expect(find.textContaining('已移动到'), findsOneWidget);
+  });
+
   testWidgets('P14 JSON 备份可选择文件并合并导入', (tester) async {
     final trips = TripModel(
       initialEntries: [

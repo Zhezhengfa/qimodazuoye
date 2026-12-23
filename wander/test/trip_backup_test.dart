@@ -143,4 +143,60 @@ void main() {
       expect(model.ids, {'new'});
     });
   });
+  group('TripModel 跨日移动', () {
+    test('移动到新日期后保留时间并追加到目标分组', () async {
+      final day1 = DateTime(2026, 12, 23);
+      final day2 = DateTime(2026, 12, 24);
+      final a = TripEntry(
+        place: const SavedPlace(id: 'a', titleKey: 'spot1'),
+        date: day1,
+        hour: 9,
+        minute: 30,
+        order: 0,
+      );
+      final b = TripEntry(
+        place: const SavedPlace(id: 'b', titleKey: 'spot2'),
+        date: day1,
+        order: 1,
+      );
+      final c = TripEntry(
+        place: const SavedPlace(id: 'c', titleKey: 'spot3'),
+        date: day2,
+        order: 0,
+      );
+      final model = TripModel(initialEntries: [a, b, c]);
+
+      final moved = await model.moveEntryDate('a', day2);
+      expect(moved, isTrue);
+
+      final aAfter = model.entries.firstWhere((entry) => entry.place.id == 'a');
+      expect(aAfter.date, day2);
+      expect(aAfter.hour, 9);
+      expect(aAfter.minute, 30);
+
+      final day2Ids = model.sortedEntries
+          .where((entry) => entry.dateKey == '2026-12-24')
+          .map((entry) => entry.place.id)
+          .toList();
+      expect(day2Ids, ['c', 'a']);
+      expect(
+        model.entries.firstWhere((e) => e.place.id == 'b').order,
+        0,
+      );
+    });
+
+    test('移动到相同日期时不改变行程', () async {
+      final date = DateTime(2026, 12, 23);
+      final model = TripModel(
+        initialEntries: [
+          TripEntry(
+            place: const SavedPlace(id: 'a', titleKey: 'spot1'),
+            date: date,
+          ),
+        ],
+      );
+
+      expect(await model.moveEntryDate('a', date), isFalse);
+    });
+  });
 }

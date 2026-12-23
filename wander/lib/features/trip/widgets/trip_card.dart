@@ -14,6 +14,7 @@ class TripCard extends StatelessWidget {
     required this.index,
     required this.onOpen,
     required this.onEdit,
+    required this.onMoveDate,
     required this.onDelete,
   });
 
@@ -21,6 +22,7 @@ class TripCard extends StatelessWidget {
   final int index;
   final VoidCallback onOpen;
   final VoidCallback onEdit;
+  final VoidCallback onMoveDate;
   final VoidCallback onDelete;
 
   @override
@@ -87,6 +89,12 @@ class TripCard extends StatelessWidget {
                       spacing: WSpace.x2,
                       runSpacing: WSpace.x1,
                       children: [
+                        _MetaChip(
+                          icon: Icons.calendar_today_outlined,
+                          text: WDateFmt.shortDateLabel(lang, entry.date),
+                          tooltip: context.tr('trip_move_date'),
+                          onTap: onMoveDate,
+                        ),
                         if (time.isNotEmpty)
                           _MetaChip(icon: Icons.access_time, text: time),
                         _MetaChip(
@@ -151,15 +159,22 @@ class TripCard extends StatelessWidget {
 }
 
 class _MetaChip extends StatelessWidget {
-  const _MetaChip({required this.icon, required this.text});
+  const _MetaChip({
+    required this.icon,
+    required this.text,
+    this.tooltip,
+    this.onTap,
+  });
 
   final IconData icon;
   final String text;
+  final String? tooltip;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Row(
+    final content = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: WSpace.x3, color: scheme.outline),
@@ -173,6 +188,20 @@ class _MetaChip extends StatelessWidget {
           ),
         ),
       ],
+    );
+
+    if (onTap == null) return content;
+
+    return Tooltip(
+      message: tooltip ?? text,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(WRadius.r1),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: WSpace.x1),
+          child: content,
+        ),
+      ),
     );
   }
 }

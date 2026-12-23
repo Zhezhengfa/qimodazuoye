@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
+import '../../core/i18n.dart';
+import '../../core/phrase_favorites.dart';
 import '../../core/tokens.dart';
 import '../../core/travel_catalog.dart';
+import 'widgets/phrase_widgets.dart';
 
 /// p6 · 短语卡
 /// 对应原型 prototype/wander.html 的 <!-- PAGE:P6:START --> 段。
@@ -19,20 +22,118 @@ class _PhraseCardPageState extends State<PhraseCardPage> {
   static final List<String> _groups = PhraseCatalog.groups;
   static const _speeds = ['sp_slow', 'sp_normal', 'sp_fast'];
 
+  final TextEditingController _searchController = TextEditingController();
   int _group = 0;
   int _speed = 1;
+  bool _searching = false;
+  bool _favoritesOnly = false;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _toggleSearch() {
+    setState(() {
+      _searching = !_searching;
+      if (!_searching) _searchController.clear();
+    });
+  }
+
+  bool _matches(PhraseEntry phrase, String query) {
+    if (query.isEmpty) return true;
+    for (final lang in AppStrings.supported) {
+      final values = [
+        AppStrings.of(lang, phrase.localKey),
+        AppStrings.of(lang, phrase.romaKey),
+        AppStrings.of(lang, phrase.meaningKey),
+      ];
+      if (values.any((value) => value.toLowerCase().contains(query))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  List<PhraseEntry> _visiblePhrases(PhraseFavoritesModel favorites) {
+    final query = _searchController.text.trim().toLowerCase();
+    return PhraseCatalog.phrases.where((phrase) {
+      if (!_favoritesOnly && phrase.groupIndex != _group) return false;
+      if (_favoritesOnly && !favorites.contains(phrase.id)) return false;
+      return _matches(phrase, query);
+    }).toList();
+  }
+
+  Future<void> _toggleFavorite(
+    PhraseFavoritesModel favorites,
+    PhraseEntry phrase,
+  ) async {
+    final added = await favorites.toggle(phrase.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          context.tr(added ? 'phrase_saved' : 'phrase_removed'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+  }
+
+  void _playPhrase() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          context.tr('phrase_audio_unavailable'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final favorites = PhraseFavoritesScope.of(context);
+    final visible = _visiblePhrases(favorites);
+    final isSearching = _searching;
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: Text(context.tr('p6_title')),
-        actions: [IconButton(onPressed: () {}, icon: const Icon(Icons.search))],
+        title: isSearching
+            ? TextField(
+                controller: _searchController,
+                autofocus: true,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: context.tr('phrase_search_hint'),
+                  border: InputBorder.none,
+                  hintStyle: WType.body.copyWith(color: scheme.outline),
+                ),
+                style: WType.body.copyWith(color: scheme.onSurface),
+              )
+            : Text(context.tr('p6_title')),
+        actions: [
+          IconButton(
+            key: const ValueKey('phrase-favorite-filter'),
+            tooltip: context.tr('phrase_fav_filter'),
+            color: _favoritesOnly ? scheme.primary : null,
+            icon: Icon(_favoritesOnly ? Icons.star : Icons.star_border),
+            onPressed: () => setState(() => _favoritesOnly = !_favoritesOnly),
+          ),
+          IconButton(
+            tooltip: context.tr('search_hint'),
+            icon: Icon(isSearching ? Icons.close : Icons.search),
+            onPressed: _toggleSearch,
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -49,10 +150,13 @@ class _PhraseCardPageState extends State<PhraseCardPage> {
                 children: [
                   for (var i = 0; i < _groups.length; i++) ...[
                     if (i > 0) const SizedBox(width: WSpace.x2),
-                    _Tag(
+                    PhraseFilterTag(
                       text: context.tr(_groups[i]),
-                      selected: i == _group,
-                      onTap: () => setState(() => _group = i),
+                      selected: !_favoritesOnly && i == _group,
+                      onTap: () => setState(() {
+                        _group = i;
+                        _favoritesOnly = false;
+                      }),
                     ),
                   ],
                 ],
@@ -60,25 +164,43 @@ class _PhraseCardPageState extends State<PhraseCardPage> {
             ),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                WSize.pagePadding,
-                WSpace.x3,
-                WSize.pagePadding,
-                WSpace.x3,
-              ),
-              child: Column(
-                children: [
-                  for (var i = 0; i < PhraseCatalog.phrases.length; i++)
-                    _PhraseRow(
-                      local: context.tr(PhraseCatalog.phrases[i].localKey),
-                      roma: context.tr(PhraseCatalog.phrases[i].romaKey),
-                      zh: context.tr(PhraseCatalog.phrases[i].meaningKey),
-                      divider: i < PhraseCatalog.phrases.length - 1,
+            child: visible.isEmpty
+                ? PhraseEmptyState(
+                    icon: _favoritesOnly ? Icons.star_border : Icons.search_off,
+                    message: _favoritesOnly
+                        ? context.tr('phrase_fav_empty')
+                        : context.tr('phrase_search_empty'),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(
+                      WSize.pagePadding,
+                      WSpace.x3,
+                      WSize.pagePadding,
+                      WSpace.x3,
                     ),
-                ],
-              ),
-            ),
+                    itemCount: visible.length,
+                    separatorBuilder: (_, __) =>
+                        Divider(height: 1, color: scheme.outline),
+                    itemBuilder: (context, index) {
+                      final phrase = visible[index];
+                      return PhraseRow(
+                        key: ValueKey('phrase-row-${phrase.id}'),
+                        local: context.tr(phrase.localKey),
+                        romanization: context.tr(phrase.romaKey),
+                        meaning: context.tr(phrase.meaningKey),
+                        divider: index < visible.length - 1,
+                        isFavorite: favorites.contains(phrase.id),
+                        playTooltip: context.tr('phrase_play'),
+                        favoriteTooltip: context.tr(
+                          favorites.contains(phrase.id)
+                              ? 'phrase_unfavorite'
+                              : 'phrase_favorite',
+                        ),
+                        onPlay: _playPhrase,
+                        onFavorite: () => _toggleFavorite(favorites, phrase),
+                      );
+                    },
+                  ),
           ),
         ],
       ),
@@ -110,130 +232,16 @@ class _PhraseCardPageState extends State<PhraseCardPage> {
                 for (var i = 0; i < _speeds.length; i++) ...[
                   if (i > 0) const SizedBox(width: WSpace.x2),
                   Expanded(
-                    child: _Tag(
+                    child: PhraseFilterTag(
                       text: context.tr(_speeds[i]),
                       selected: i == _speed,
-                      onTap: () => setState(() => _speed = i),
                       centered: true,
+                      onTap: () => setState(() => _speed = i),
                     ),
                   ),
                 ],
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PhraseRow extends StatelessWidget {
-  const _PhraseRow({
-    required this.local,
-    required this.roma,
-    required this.zh,
-    required this.divider,
-  });
-
-  final String local;
-  final String roma;
-  final String zh;
-  final bool divider;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      constraints: const BoxConstraints(minHeight: WSize.listItem),
-      padding: const EdgeInsets.symmetric(vertical: WSpace.x3),
-      decoration: BoxDecoration(
-        border: divider
-            ? Border(bottom: BorderSide(color: scheme.outline))
-            : null,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  local,
-                  style: WType.title.copyWith(
-                    color: scheme.onSurface,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: WSpace.x1),
-                Text(
-                  roma,
-                  style: WType.caption.copyWith(color: scheme.outline),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: WSpace.x1),
-                Text(
-                  zh,
-                  style: WType.caption.copyWith(color: scheme.onSurface),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: WSpace.x3),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.play_arrow, size: WSpace.x5, color: scheme.primary),
-              const SizedBox(height: WSpace.x2),
-              Icon(Icons.star_border, size: WSpace.x4, color: scheme.primary),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Tag extends StatelessWidget {
-  const _Tag({
-    required this.text,
-    required this.selected,
-    required this.onTap,
-    this.centered = false,
-  });
-
-  final String text;
-  final bool selected;
-  final VoidCallback onTap;
-  final bool centered;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: selected ? scheme.primary : scheme.surfaceContainerHighest,
-      shape: StadiumBorder(side: BorderSide(color: scheme.outline)),
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: WSpace.x3,
-            vertical: WSpace.x1,
-          ),
-          child: Text(
-            text,
-            textAlign: centered ? TextAlign.center : TextAlign.start,
-            style: WType.caption.copyWith(
-              color: selected ? scheme.onPrimary : scheme.onSurface,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ),
       ),

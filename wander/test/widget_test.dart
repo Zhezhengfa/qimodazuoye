@@ -13,6 +13,7 @@ import 'package:wander/core/data/pack_file_backend.dart';
 import 'package:wander/core/data/packs.dart';
 import 'package:wander/core/favorites.dart';
 import 'package:wander/core/saved_places.dart';
+import 'package:wander/core/phrase_favorites.dart';
 import 'package:wander/core/theme.dart';
 import 'package:wander/core/timezone_cities.dart';
 import 'package:wander/core/trips.dart';
@@ -338,6 +339,45 @@ void main() {
     );
   });
 
+  testWidgets('P6 短语 · 搜索、分类、收藏筛选与持久化', (tester) async {
+    final pump = await _pump(tester, const PhraseCardPage(), 'zh', 1.0);
+
+    expect(find.text('请给我这个'), findsOneWidget);
+    expect(find.text('请结账'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.search));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '结账');
+    await tester.pumpAndSettle();
+    expect(find.text('请结账'), findsOneWidget);
+    expect(find.text('请给我这个'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('问路'));
+    await tester.pumpAndSettle();
+    expect(find.text('请问车站在哪里？'), findsOneWidget);
+    expect(find.text('请给我这个'), findsNothing);
+
+    final firstRow = find.byKey(const ValueKey('phrase-row-ph5'));
+    await tester.tap(
+      find.descendant(of: firstRow, matching: find.byIcon(Icons.star_border)),
+    );
+    await tester.pumpAndSettle();
+    expect(pump.phrases.contains('ph5'), isTrue);
+
+    await tester.tap(find.byKey(const ValueKey('phrase-favorite-filter')));
+    await tester.pumpAndSettle();
+    expect(find.text('请问车站在哪里？'), findsOneWidget);
+    expect(find.text('从这里到东京站要多久？'), findsNothing);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+      prefs.getStringList(PhraseFavoritesModel.defaultStorageKey),
+      contains('ph5'),
+    );
+  });
+
   testWidgets('P6 短语卡 · 渲染快照（人工目检用）', (tester) async {
     await _pump(tester, const PhraseCardPage(), 'zh', 1.0);
     await expectLater(
@@ -407,7 +447,8 @@ void main() {
 
   testWidgets('P11 我的 · 城市与短语统计来自真实目录', (tester) async {
     await _pump(tester, const ProfilePage(), 'zh', 1.0);
-    expect(find.text('3'), findsNWidgets(2));
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('16'), findsOneWidget);
   });
 
   testWidgets('P11 我的 · 渲染快照（人工目检用）', (tester) async {
@@ -684,6 +725,7 @@ typedef PumpResult = ({
   TripModel trips,
   TranslationFavoritesModel translations,
   TimezoneCitiesModel timezones,
+  PhraseFavoritesModel phrases,
   AppSettingsModel settings,
 });
 
@@ -711,6 +753,7 @@ Future<PumpResult> _pump(
   TripModel? trips,
   TranslationFavoritesModel? translations,
   TimezoneCitiesModel? timezones,
+  PhraseFavoritesModel? phrases,
   http.Client? client,
   AppServices? services,
 }) async {
@@ -725,6 +768,8 @@ Future<PumpResult> _pump(
   final translationModel = translations ?? TranslationFavoritesModel();
   final timezoneModel = timezones ?? TimezoneCitiesModel();
   await timezoneModel.load();
+  final phraseModel = phrases ?? PhraseFavoritesModel();
+  await phraseModel.load();
   final settingsModel = AppSettingsModel(lang: lang);
   final appServices =
       services ??
@@ -742,19 +787,22 @@ Future<PumpResult> _pump(
             model: favoriteModel,
             child: TimezoneCitiesScope(
               model: timezoneModel,
-              child: WScope(
-                model: settingsModel,
-                child: MaterialApp(
-                  theme: WTheme.light(),
-                  home: page,
-                  routes: {
-                    TripPage.route: (_) => const TripPage(),
-                    FavoritesPage.route: (_) => const FavoritesPage(),
-                    TranslationFavoritesPage.route: (_) =>
-                        const TranslationFavoritesPage(),
-                    TermsPage.route: (_) => const TermsPage(),
-                    PrivacyPage.route: (_) => const PrivacyPage(),
-                  },
+              child: PhraseFavoritesScope(
+                model: phraseModel,
+                child: WScope(
+                  model: settingsModel,
+                  child: MaterialApp(
+                    theme: WTheme.light(),
+                    home: page,
+                    routes: {
+                      TripPage.route: (_) => const TripPage(),
+                      FavoritesPage.route: (_) => const FavoritesPage(),
+                      TranslationFavoritesPage.route: (_) =>
+                          const TranslationFavoritesPage(),
+                      TermsPage.route: (_) => const TermsPage(),
+                      PrivacyPage.route: (_) => const PrivacyPage(),
+                    },
+                  ),
                 ),
               ),
             ),
@@ -769,6 +817,7 @@ Future<PumpResult> _pump(
     trips: tripModel,
     translations: translationModel,
     timezones: timezoneModel,
+    phrases: phraseModel,
     settings: settingsModel,
   );
 }

@@ -57,6 +57,8 @@ class CityPackSpot {
     required this.tagKey,
     required this.addressKey,
     required this.descriptionKeys,
+    this.latitude,
+    this.longitude,
   });
 
   factory CityPackSpot.fromJson(Map<String, dynamic> json) {
@@ -76,6 +78,8 @@ class CityPackSpot {
       descriptionKeys: descriptions.isEmpty
           ? const ['p5_desc1', 'p5_desc2', 'p5_desc3']
           : descriptions,
+      latitude: (json['lat'] ?? json['latitude']) as num?,
+      longitude: (json['lng'] ?? json['longitude']) as num?,
     );
   }
 
@@ -88,6 +92,8 @@ class CityPackSpot {
   final String tagKey;
   final String addressKey;
   final List<String> descriptionKeys;
+  final num? latitude;
+  final num? longitude;
 }
 
 class CityPackContent {

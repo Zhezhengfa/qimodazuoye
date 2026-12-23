@@ -25,8 +25,9 @@ $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine('class AppStrings {')
 [void]$sb.AppendLine('  AppStrings._();')
 [void]$sb.AppendLine('')
-[void]$sb.AppendLine('  static const List<String> supported = [' +
-  (($blocks.Keys | ForEach-Object { '"' + $_ + '"' }) -join ', ') + '];')
+$supportedLanguages = @('zh', 'en', 'ko') | ForEach-Object { '"' + $_ + '"' }
+$supportedText = $supportedLanguages -join ', '
+[void]$sb.AppendLine("  static const List<String> supported = [$supportedText];")
 [void]$sb.AppendLine('')
 [void]$sb.AppendLine('  static const Map<String, Map<String, String>> _data = {')
 foreach ($k in @('zh','en','ko')) {

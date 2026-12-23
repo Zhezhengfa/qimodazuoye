@@ -21,6 +21,8 @@
       "categoryKey": "spot1_cat",
       "tagKey": "tag_free",
       "addressKey": "p5_addr",
+      "lat": 35.7148,
+      "lng": 139.7967,
       "descriptionKeys": ["p5_desc1", "p5_desc2", "p5_desc3"]
     },
     {
@@ -32,6 +34,8 @@
       "categoryKey": "spot2_cat",
       "tagKey": "tag_must",
       "addressKey": "spot2_addr",
+      "lat": 35.6654,
+      "lng": 139.7707,
       "descriptionKeys": ["spot2_desc"]
     },
     {
@@ -43,6 +47,8 @@
       "categoryKey": "spot3_cat",
       "tagKey": "tag_must",
       "addressKey": "spot3_addr",
+      "lat": 35.6595,
+      "lng": 139.7004,
       "descriptionKeys": ["spot3_desc"]
     }
   ]

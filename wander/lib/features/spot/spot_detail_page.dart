@@ -20,6 +20,8 @@ class SpotDetailArguments {
     this.hoursKey = 'spot1_hours',
     this.addressKey = 'p5_addr',
     this.descriptionKeys = const ['p5_desc1', 'p5_desc2', 'p5_desc3'],
+    this.latitude,
+    this.longitude,
   });
 
   final String spotId;
@@ -31,6 +33,8 @@ class SpotDetailArguments {
   final String hoursKey;
   final String addressKey;
   final List<String> descriptionKeys;
+  final num? latitude;
+  final num? longitude;
 }
 
 /// p5 · 点位详情
@@ -47,6 +51,8 @@ class SpotDetailPage extends StatelessWidget {
     this.hoursKey = 'spot1_hours',
     this.addressKey = 'p5_addr',
     this.descriptionKeys = const ['p5_desc1', 'p5_desc2', 'p5_desc3'],
+    this.latitude,
+    this.longitude,
   });
 
   static const route = '/p5';
@@ -63,6 +69,8 @@ class SpotDetailPage extends StatelessWidget {
   final String hoursKey;
   final String addressKey;
   final List<String> descriptionKeys;
+  final num? latitude;
+  final num? longitude;
 
   static const double _heroHeight = 180;
 
@@ -73,6 +81,8 @@ class SpotDetailPage extends StatelessWidget {
       titleKey: titleKey,
       localKey: localKey,
       romaKey: romaKey,
+      latitude: latitude,
+      longitude: longitude,
     );
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
@@ -447,8 +457,10 @@ class _BottomBar extends StatelessWidget {
               const SizedBox(width: WSpace.x2),
               Expanded(
                 child: FilledButton(
-                  onPressed: () => Navigator.of(context)
-                      .pushNamed(MapPage.route),
+                  onPressed: () => Navigator.of(context).pushNamed(
+                    MapPage.route,
+                    arguments: MapArguments.fromPlace(place),
+                  ),
                   child: Text(
                     context.tr('nav'),
                     maxLines: 1,

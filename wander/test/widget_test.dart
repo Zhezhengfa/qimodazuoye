@@ -432,6 +432,73 @@ void main() {
     );
   });
 
+  testWidgets('P4 按行程顺序展示估算距离、用时并切换交通方式', (tester) async {
+    final trips = TripModel(
+      initialEntries: [
+        TripEntry(
+          place: const SavedPlace(
+            id: 'spot_demo_tokyo_1',
+            titleKey: 'spot1',
+            romaKey: 'p5_roma',
+          ),
+          date: DateTime(2026, 12, 23),
+        ),
+        TripEntry(
+          place: const SavedPlace(
+            id: 'spot_demo_tokyo_2',
+            titleKey: 'spot2',
+            romaKey: 'spot2_roma',
+          ),
+          date: DateTime(2026, 12, 23),
+        ),
+      ],
+    );
+
+    await _pump(tester, const MapPage(), 'zh', 1.0, trips: trips);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MapPage), findsOneWidget);
+    expect(find.textContaining('公里'), findsAtLeastNWidgets(1));
+    expect(find.text('地铁'), findsOneWidget);
+
+    await tester.tap(find.text('地铁'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('分钟'), findsAtLeastNWidgets(1));
+  });
+
+  testWidgets('P14 可进入 P4 行程地图', (tester) async {
+    final trips = TripModel(
+      initialEntries: [
+        TripEntry(
+          place: const SavedPlace(id: 'spot_demo_tokyo_1', titleKey: 'spot1'),
+          date: DateTime(2026, 12, 23),
+        ),
+        TripEntry(
+          place: const SavedPlace(id: 'spot_demo_tokyo_2', titleKey: 'spot2'),
+          date: DateTime(2026, 12, 23),
+        ),
+      ],
+    );
+
+    await _pump(tester, const TripPage(), 'zh', 1.0, trips: trips);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.route_outlined).first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MapPage), findsOneWidget);
+  });
+
+  testWidgets('P5 导航按钮携带当前点位进入 P4', (tester) async {
+    await _pump(tester, const SpotDetailPage(), 'zh', 1.0);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('导航过去'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MapPage), findsOneWidget);
+  });
+
   testWidgets('P11 收藏列表展示已保存地点', (tester) async {
     final favorites = FavoritesModel(
       initialIds: {SpotDetailPage.defaultSpotId},
@@ -992,6 +1059,7 @@ Future<PumpResult> _pump(
                       home: page,
                       routes: {
                         TripPage.route: (_) => const TripPage(),
+                        MapPage.route: (_) => const MapPage(),
                         FavoritesPage.route: (_) => const FavoritesPage(),
                         TranslationFavoritesPage.route: (_) =>
                             const TranslationFavoritesPage(),

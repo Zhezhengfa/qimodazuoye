@@ -94,6 +94,8 @@ class _CityDetailPageState extends State<CityDetailPage> {
               tagKey: spot.tagKey,
               addressKey: spot.addressKey,
               descriptionKeys: spot.descriptionKeys,
+              latitude: spot.latitude,
+              longitude: spot.longitude,
             ),
           )
           .toList();
@@ -149,6 +151,8 @@ class _CityDetailPageState extends State<CityDetailPage> {
         tagKey: spot.tagKey,
         addressKey: spot.addressKey,
         descriptionKeys: spot.descriptionKeys,
+        latitude: spot.latitude,
+        longitude: spot.longitude,
       ),
     );
   }
@@ -240,6 +244,8 @@ class _SpotViewModel {
     required this.tagKey,
     required this.addressKey,
     required this.descriptionKeys,
+    this.latitude,
+    this.longitude,
   });
 
   final String id;
@@ -251,4 +257,6 @@ class _SpotViewModel {
   final String tagKey;
   final String addressKey;
   final List<String> descriptionKeys;
+  final num? latitude;
+  final num? longitude;
 }

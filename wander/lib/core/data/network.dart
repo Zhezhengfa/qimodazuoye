@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'packs.dart';
 import 'pack_file_backend.dart';
+import 'route_repository.dart';
 
 /// 统一的 HTTP 客户端：超时、非 2xx 状态与网络异常都转成 [ApiException]。
 class ApiClient {
@@ -300,9 +301,11 @@ class AppServices {
     required this.api,
     required this.cache,
     PackController? packs,
+    RouteRepository? routes,
   })  : currency = CurrencyRepository(api, cache),
         weather = WeatherRepository(api, cache),
         translation = TranslateRepository(api, cache),
+        routes = routes ?? RouteRepository(api, cache),
         packs = packs ??
             PackController(PackRepository(api, cache));
 
@@ -333,6 +336,7 @@ class AppServices {
   final CurrencyRepository currency;
   final WeatherRepository weather;
   final TranslateRepository translation;
+  final RouteRepository routes;
   final PackController packs;
 
   void dispose() {

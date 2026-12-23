@@ -157,6 +157,12 @@ class _WanderAppState extends State<WanderApp> {
                               descriptionKeys: arguments is SpotDetailArguments
                                   ? arguments.descriptionKeys
                                   : const ['p5_desc1', 'p5_desc2', 'p5_desc3'],
+                              latitude: arguments is SpotDetailArguments
+                                  ? arguments.latitude
+                                  : null,
+                              longitude: arguments is SpotDetailArguments
+                                  ? arguments.longitude
+                                  : null,
                             ),
                           );
                         },

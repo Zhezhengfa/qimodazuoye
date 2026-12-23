@@ -1,14 +1,228 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
+import '../../core/data/network.dart';
+import '../../core/geo.dart';
+import '../../core/saved_places.dart';
 import '../../core/tokens.dart';
+import '../../core/trips.dart';
+import '../saved/saved_place_navigation.dart';
+import '../trip/trip_page.dart';
+import 'map_arguments.dart';
+export 'map_arguments.dart';
+import 'widgets/route_map_view.dart';
 
-/// p4 · 地图（离线手绘图 + 点位 + 底部点位抽屉）
-/// 对应原型 prototype/wander.html 的 <!-- PAGE:P4:START --> 段。
-class MapPage extends StatelessWidget {
-  const MapPage({super.key});
+/// P4 · 路线地图。
+/// 有行程时按行程顺序规划；从 P5 进入时把当前点位作为终点或追加停靠点。
+class MapPage extends StatefulWidget {
+  const MapPage({super.key, this.arguments});
 
   static const route = '/p4';
+
+  final MapArguments? arguments;
+
+  @override
+  State<MapPage> createState() => _MapPageState();
+}
+
+class _MapPageState extends State<MapPage> {
+  static const _demoIds = ['tokyo_spot_1', 'tokyo_spot_2', 'tokyo_spot_3'];
+  static const _demoTitles = ['spot1', 'spot2', 'spot3'];
+
+  late AppServices _services;
+  late TripModel _trips;
+  MapArguments? _routeArguments;
+  String _modeKey = RouteMode.walk.key;
+  List<MapStop> _stops = const [];
+  RoutePlan? _plan;
+  String? _errorKey;
+  int _missingCount = 0;
+  bool _isDemo = true;
+  bool _loading = false;
+  bool _initialized = false;
+  int _requestId = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
+
+    _services = ServicesScope.of(context);
+    _trips = TripScope.of(context);
+    _trips.addListener(_onTripsChanged);
+
+    final routeArgs = ModalRoute.of(context)?.settings.arguments;
+    if (routeArgs is MapArguments) _routeArguments = routeArgs;
+    _routeArguments ??= widget.arguments;
+
+    _rebuildAndLoad();
+  }
+
+  @override
+  void dispose() {
+    _trips.removeListener(_onTripsChanged);
+    super.dispose();
+  }
+
+  void _onTripsChanged() => _rebuildAndLoad();
+
+  Future<void> _rebuildAndLoad({bool forceNetwork = false}) async {
+    final data = _buildStops();
+    setState(() {
+      _stops = data.stops;
+      _missingCount = data.missingCount;
+      _isDemo = data.isDemo;
+      _errorKey = null;
+    });
+
+    final requestId = ++_requestId;
+    if (data.points.length < 2) {
+      setState(() {
+        _plan = null;
+        _loading = false;
+        _errorKey = 'route_no_points';
+      });
+      return;
+    }
+
+    setState(() {
+      _loading = true;
+      _errorKey = null;
+    });
+
+    try {
+      final plan = await _services.routes.plan(
+        data.points,
+        modeKey: _modeKey,
+        forceNetwork: forceNetwork,
+      );
+      if (!mounted || requestId != _requestId) return;
+      setState(() {
+        _plan = plan;
+        _loading = false;
+      });
+    } on RouteException catch (error) {
+      if (!mounted || requestId != _requestId) return;
+      setState(() {
+        _plan = null;
+        _loading = false;
+        _errorKey = error.message;
+      });
+    } on Object {
+      if (!mounted || requestId != _requestId) return;
+      setState(() {
+        _plan = null;
+        _loading = false;
+        _errorKey = 'route_error';
+      });
+    }
+  }
+
+  _ResolvedStops _buildStops() {
+    final entries = _trips.sortedEntries;
+    final raw = <MapStop>[];
+    var missing = 0;
+
+    for (final entry in entries) {
+      final place = entry.place;
+      final point = _coordinate(place);
+      if (point == null) missing++;
+      raw.add(
+        MapStop(
+          id: place.id,
+          titleKey: place.titleKey,
+          localKey: place.localKey,
+          romaKey: place.romaKey,
+          point: point,
+        ),
+      );
+    }
+
+    final target = _routeArguments;
+    if (target != null) {
+      final index = raw.indexWhere((stop) => stop.id == target.targetId);
+      if (index >= 0) {
+        final current = raw[index];
+        raw[index] = current.copyWith(point: current.point ?? target.point);
+      } else {
+        if (target.point == null) missing++;
+        raw.add(
+          MapStop(
+            id: target.targetId ?? 'target',
+            titleKey: target.titleKey ?? 'spot1',
+            localKey: target.localKey,
+            romaKey: target.romaKey,
+            point: target.point,
+          ),
+        );
+      }
+    }
+
+    var located = raw.where((stop) => stop.point != null).toList();
+    var isDemo = entries.isEmpty && target == null;
+
+    if (entries.isEmpty && target != null && target.point != null) {
+      located = [
+        MapStop(
+          id: 'demo_origin',
+          titleKey: 'route_origin_demo',
+          point: GeoCatalog.tokyoStation,
+        ),
+        ...located,
+      ];
+      isDemo = true;
+    }
+
+    if (located.isEmpty) {
+      for (var i = 0; i < _demoIds.length; i++) {
+        located.add(
+          MapStop(
+            id: _demoIds[i],
+            titleKey: _demoTitles[i],
+            point: GeoCatalog.forId(_demoIds[i]),
+          ),
+        );
+      }
+      isDemo = true;
+    }
+
+    return _ResolvedStops(
+      stops: located,
+      points: located.map((stop) => stop.point!).toList(),
+      missingCount: missing,
+      isDemo: isDemo,
+    );
+  }
+
+  GeoPoint? _coordinate(SavedPlace place) {
+    if (place.latitude != null && place.longitude != null) {
+      return GeoPoint(place.latitude!.toDouble(), place.longitude!.toDouble());
+    }
+    return GeoCatalog.forId(place.id);
+  }
+
+  void _changeMode(String key) {
+    if (key == _modeKey) return;
+    setState(() => _modeKey = key);
+    _rebuildAndLoad();
+  }
+
+  void _openLeg(int index) {
+    if (index >= _stops.length) return;
+    final stop = _stops[index];
+    openSavedPlace(
+      context,
+      SavedPlace(
+        id: stop.id,
+        titleKey: stop.titleKey,
+        localKey: stop.localKey,
+        romaKey: stop.romaKey,
+        latitude: stop.point?.latitude,
+        longitude: stop.point?.longitude,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,30 +234,46 @@ class MapPage extends StatelessWidget {
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text(context.tr('map_title')),
+        actions: [
+          IconButton(
+            tooltip: context.tr('route_open_trip'),
+            icon: const Icon(Icons.list_alt),
+            onPressed: () => Navigator.of(context).pushNamed(TripPage.route),
+          ),
+        ],
       ),
       body: SafeArea(
         top: false,
         child: Stack(
           children: [
             Positioned.fill(
-              child: CustomPaint(
-                painter: _GridPainter(color: scheme.outline),
+              child: RouteMapCanvas(stops: _stops, plan: _plan),
+            ),
+            Positioned(
+              top: WSpace.x3,
+              left: WSpace.x3,
+              child: _MapChip(
+                label: _stops.isEmpty
+                    ? context.tr('offline_map')
+                    : context.tr('route_demo'),
               ),
             ),
-            const _MapShapes(),
-            const Positioned(top: WSpace.x3, left: WSpace.x3, child: _OfflineChip()),
-            const Positioned(
-              right: WSpace.x3,
-              bottom: WSpace.x6 * 7,
-              child: _ZoomControls(),
-            ),
-            Positioned.fill(
-              child: DraggableScrollableSheet(
-                initialChildSize: 0.3,
-                minChildSize: 0.3,
-                maxChildSize: 0.7,
-                builder: (context, controller) =>
-                    _SpotDrawer(scrollController: controller),
+            DraggableScrollableSheet(
+              initialChildSize: 0.42,
+              minChildSize: 0.34,
+              maxChildSize: 0.82,
+              builder: (context, controller) => RouteSummarySheet(
+                controller: controller,
+                stops: _stops,
+                plan: _plan,
+                loading: _loading,
+                error: _errorKey,
+                missingCount: _missingCount,
+                isDemo: _isDemo,
+                modeKey: _modeKey,
+                onModeChanged: _changeMode,
+                onRetry: () => _rebuildAndLoad(forceNetwork: true),
+                onOpenLeg: _openLeg,
               ),
             ),
           ],
@@ -53,271 +283,40 @@ class MapPage extends StatelessWidget {
   }
 }
 
-class _GridPainter extends CustomPainter {
-  const _GridPainter({required this.color});
+class _ResolvedStops {
+  const _ResolvedStops({
+    required this.stops,
+    required this.points,
+    required this.missingCount,
+    required this.isDemo,
+  });
 
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1;
-    for (double x = 0; x <= size.width; x += WSpace.x6) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-    }
-    for (double y = 0; y <= size.height; y += WSpace.x6) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_GridPainter old) => old.color != color;
+  final List<MapStop> stops;
+  final List<GeoPoint> points;
+  final int missingCount;
+  final bool isDemo;
 }
 
-class _MapShapes extends StatelessWidget {
-  const _MapShapes();
+class _MapChip extends StatelessWidget {
+  const _MapChip({required this.label});
 
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final w = box.maxWidth;
-        final h = box.maxHeight;
-        return Stack(
-          children: [
-            Positioned(
-              left: w * 0.12,
-              top: h * 0.16,
-              width: w * 0.24,
-              height: h * 0.17,
-              child: Transform.rotate(
-                angle: -0.07,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: scheme.surface,
-                    border: Border.all(color: scheme.outline),
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              right: w * 0.18,
-              top: h * 0.28,
-              width: WSpace.x6 * 2,
-              height: WSpace.x6 * 2,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: scheme.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: scheme.outline),
-                ),
-              ),
-            ),
-            _pin(scheme, left: w * 0.28, top: h * 0.38, size: WSpace.x4 + 2),
-            _pin(scheme, left: w * 0.62, top: h * 0.30, size: WSpace.x4),
-            _pin(scheme, left: w * 0.46, top: h * 0.58, size: WSpace.x4),
-            _pin(scheme, right: w * 0.24, top: h * 0.52, size: WSpace.x4),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _pin(ColorScheme scheme,
-      {double? left, double? right, required double top, required double size}) {
-    return Positioned(
-      left: left,
-      right: right,
-      top: top,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: scheme.primary,
-          shape: BoxShape.circle,
-          border: Border.all(color: scheme.onPrimary, width: 2),
-        ),
-      ),
-    );
-  }
-}
-
-class _OfflineChip extends StatelessWidget {
-  const _OfflineChip();
+  final String label;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(
-          horizontal: WSpace.x3, vertical: WSpace.x1),
+        horizontal: WSpace.x3,
+        vertical: WSpace.x1,
+      ),
       decoration: BoxDecoration(
-        color: scheme.surface,
+        color: scheme.surface.withValues(alpha: 0.92),
         border: Border.all(color: scheme.outline),
         borderRadius: BorderRadius.circular(WRadius.pill),
       ),
       child: Text(
-        context.tr('offline_map'),
-        style: WType.caption.copyWith(color: scheme.onSurface),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-    );
-  }
-}
-
-class _ZoomControls extends StatelessWidget {
-  const _ZoomControls();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    Widget button(String label) => Container(
-          width: WSize.button,
-          height: WSize.button,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: scheme.surface,
-            border: Border.all(color: scheme.outline),
-            borderRadius: BorderRadius.circular(WRadius.r3),
-          ),
-          child: Text(label, style: WType.title.copyWith(color: scheme.onSurface)),
-        );
-    return Column(
-      children: [
-        button('+'),
-        const SizedBox(height: WSpace.x1),
-        button('−'),
-      ],
-    );
-  }
-}
-
-class _SpotDrawer extends StatelessWidget {
-  const _SpotDrawer({required this.scrollController});
-
-  final ScrollController scrollController;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        border: Border(top: BorderSide(color: scheme.outline)),
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(WRadius.r4),
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: ListView(
-        controller: scrollController,
-        padding: const EdgeInsets.fromLTRB(
-            WSize.pagePadding, WSpace.x3, WSize.pagePadding, WSpace.x6),
-        children: [
-          Center(
-            child: Container(
-              width: WSpace.x6,
-              height: WSpace.x1,
-              decoration: BoxDecoration(
-                color: scheme.outline,
-                borderRadius: BorderRadius.circular(WRadius.pill),
-              ),
-            ),
-          ),
-          const SizedBox(height: WSpace.x3),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: WSize.tab,
-                height: WSize.tab,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(WRadius.r2),
-                ),
-                child: Text(
-                  context.tr('img'),
-                  style: WType.caption.copyWith(color: scheme.onSurface),
-                ),
-              ),
-              const SizedBox(width: WSpace.x3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.tr('drawer_spot'),
-                      style: WType.title.copyWith(color: scheme.onSurface),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: WSpace.x2),
-                    Row(
-                      children: [
-                        Flexible(child: _Chip(text: context.tr('walk'))),
-                        const SizedBox(width: WSpace.x2),
-                        Flexible(child: _Chip(text: context.tr('tag_free'))),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: WSpace.x3),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () {},
-                  child: Text(
-                    context.tr('fav'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-              const SizedBox(width: WSpace.x2),
-              Expanded(
-                flex: 2,
-                child: FilledButton(
-                  onPressed: () => Navigator.of(context).pushNamed('/p5'),
-                  child: Text(
-                    context.tr('nav'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-          horizontal: WSpace.x2, vertical: WSpace.x1),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(WRadius.pill),
-      ),
-      child: Text(
-        text,
+        label,
         style: WType.caption.copyWith(color: scheme.onSurface),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,

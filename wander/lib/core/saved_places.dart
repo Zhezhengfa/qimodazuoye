@@ -23,6 +23,8 @@ class SavedPlace {
     this.localKey,
     this.romaKey,
     this.type = SavedPlaceType.spot,
+    this.latitude,
+    this.longitude,
   });
 
   factory SavedPlace.fromJson(Map<String, dynamic> json) {
@@ -32,6 +34,8 @@ class SavedPlace {
       localKey: json['localKey']?.toString(),
       romaKey: json['romaKey']?.toString(),
       type: json['type'] == 'city' ? SavedPlaceType.city : SavedPlaceType.spot,
+      latitude: (json['lat'] ?? json['latitude']) as num?,
+      longitude: (json['lng'] ?? json['longitude']) as num?,
     );
   }
 
@@ -59,6 +63,8 @@ class SavedPlace {
   final String? localKey;
   final String? romaKey;
   final SavedPlaceType type;
+  final num? latitude;
+  final num? longitude;
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -66,6 +72,8 @@ class SavedPlace {
     if (localKey != null) 'localKey': localKey,
     if (romaKey != null) 'romaKey': romaKey,
     'type': type.name,
+    if (latitude != null) 'lat': latitude,
+    if (longitude != null) 'lng': longitude,
   };
 }
 

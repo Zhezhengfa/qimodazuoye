@@ -7,6 +7,7 @@ import '../../core/tokens.dart';
 import '../../core/trip_exporter.dart';
 import '../../core/trip_share.dart';
 import '../../core/trips.dart';
+import '../map/map_page.dart';
 import '../saved/saved_place_navigation.dart';
 import 'widgets/trip_card.dart';
 import 'widgets/trip_editor_sheet.dart';
@@ -139,7 +140,16 @@ class TripPage extends StatelessWidget {
 
     if (entries.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: Text(context.tr('trip_title'))),
+        appBar: AppBar(
+          title: Text(context.tr('trip_title')),
+          actions: [
+            IconButton(
+              tooltip: context.tr('route_open_trip'),
+              icon: const Icon(Icons.route_outlined),
+              onPressed: () => Navigator.of(context).pushNamed(MapPage.route),
+            ),
+          ],
+        ),
         body: _TripEmptyState(
           title: context.tr('trip_empty'),
           hint: context.tr('trip_empty_hint'),
@@ -156,6 +166,11 @@ class TripPage extends StatelessWidget {
       appBar: AppBar(
         title: Text(context.tr('trip_title')),
         actions: [
+          IconButton(
+            tooltip: context.tr('route_open_trip'),
+            icon: const Icon(Icons.route_outlined),
+            onPressed: () => Navigator.of(context).pushNamed(MapPage.route),
+          ),
           IconButton(
             tooltip: context.tr('trip_share'),
             icon: const Icon(Icons.ios_share_outlined),

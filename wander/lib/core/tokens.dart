@@ -29,6 +29,10 @@ class WSpace {
   static const double x4 = 16;
   static const double x5 = 24;
   static const double x6 = 32;
+  static const double x7 = 40;
+  static const double x8 = 48;
+  static const double x9 = 56;
+  static const double x10 = 64;
 }
 
 class WRadius {

@@ -18,6 +18,8 @@ void openSavedPlace(BuildContext context, SavedPlace place) {
       titleKey: place.titleKey,
       localKey: place.localKey ?? 'p5_local',
       romaKey: place.romaKey ?? 'p5_roma',
+      latitude: place.latitude,
+      longitude: place.longitude,
     ),
   );
 }

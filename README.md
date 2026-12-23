@@ -24,19 +24,31 @@
 | --- | --- | --- |
 | ![埃菲尔铁塔](wander/assets/images/spots/eiffel.jpg) | ![卢浮宫](wander/assets/images/spots/louvre.jpg) | ![花神咖啡馆](wander/assets/images/spots/cafe_flore.jpg) |
 
-完整截图清单、文件名和建议操作见 [真机截图目录](wander/screenshots/README.md)。除首屏 6 张核心页面外，建议再补搜索、地图路线、短语、汇率、时区、翻译和设置页，以证明主要功能闭环。
+完整截图清单、文件名和建议操作见 [真机截图目录](wander/screenshots/README.md)。首批已归档引导、首页、三城列表、景点详情、地图、朗读反馈、个人中心、工具、汇率和三语翻译截图。行程规划、有效搜索结果、时区、设置与关于，以及京都/巴黎的独立景点详情仍建议补拍；设置页建议安装 v1.0.2 后再截取，避免版本号仍显示旧版。
 
-补图后可使用下面的网格：
+### 核心页面
 
-```markdown
-| 引导页 | 首页 | 城市详情 |
+| 引导页 | 首页 | 东京城市详情 |
 | --- | --- | --- |
-| ![引导页](wander/screenshots/android_01_onboarding.png) | ![首页](wander/screenshots/android_02_home.png) | ![城市详情](wander/screenshots/android_03_city.png) |
+| ![引导页](wander/screenshots/android_01_onboarding.png) | ![首页](wander/screenshots/android_02_home.png) | ![东京城市详情](wander/screenshots/android_03_city.png) |
 
-| 景点详情 | 行程规划 | 个人中心 |
+| 京都城市详情 | 巴黎城市详情 | 浅草寺详情 |
 | --- | --- | --- |
-| ![景点详情](wander/screenshots/android_04_spot.png) | ![行程规划](wander/screenshots/android_05_trip.png) | ![个人中心](wander/screenshots/android_06_profile.png) |
-```
+| ![京都城市详情](wander/screenshots/android_03b_kyoto_city.png) | ![巴黎城市详情](wander/screenshots/android_03c_paris_city.png) | ![浅草寺详情](wander/screenshots/android_04_spot.png) |
+
+| 地图路线 | 短语朗读反馈 | 个人中心 |
+| --- | --- | --- |
+| ![地图路线](wander/screenshots/android_08_map_route.png) | ![短语朗读反馈](wander/screenshots/android_09b_phrase_tts.png) | ![个人中心](wander/screenshots/android_06_profile.png) |
+
+### 工具与翻译
+
+| 工具中心 | 汇率换算 |
+| --- | --- |
+| ![工具中心](wander/screenshots/android_10_tools.png) | ![汇率换算](wander/screenshots/android_11_currency.png) |
+
+| 英语翻译 | 韩语翻译 |
+| --- | --- |
+| ![英语翻译](wander/screenshots/android_13_translate.png) | ![韩语翻译](wander/screenshots/android_13b_translate_korean.png) |
 
 ## 下载安装
 

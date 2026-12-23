@@ -32,19 +32,18 @@
 
 ## 下载安装
 
-当前课程验收版本为 Android Debug APK，仓库暂未发布正式 GitHub Release，也未提供 iOS 安装包。
+当前课程验收版本为 Android Debug APK，已发布到 GitHub Release；iOS 未纳入本次课程验收，暂未提供安装包。
 
-- **Android**：可直接下载 `wander/build/app/outputs/flutter-apk/app-debug.apk`，或按下面的命令重新构建。
-- **iOS**：本次课程验收未配置签名和发布流程，暂不提供安装包。
-- **扫码安装**：将 APK 上传到 GitHub Releases 或任意可直接下载的 HTTPS 地址后，把下载链接生成二维码并保存为 `wander/screenshots/download-qr.png`，即可使用下面的展示形式：
+- **iOS**：暂未提供 App Store 或 TestFlight 安装包。
+- **Android**：扫码下载，或从 [GitHub Releases](https://github.com/Zhezhengfa/qimodazuoye/releases/tag/v1.0.0) 下载 `Wander-v1.0.0-android-debug.apk`。
 
-```markdown
-<img src="wander/screenshots/download-qr.png" width="220" alt="Android APK 下载二维码">
-```
+<p align="center">
+  <img src="wander/screenshots/download-qr.png" width="220" alt="Wander Android APK 下载二维码">
+</p>
 
-扫码后若微信或系统浏览器拦截下载，请点击右上角菜单选择“在浏览器打开”；安装时允许当前浏览器或文件管理器安装未知来源应用。
+扫码后若微信或系统浏览器拦截下载，请点击右上角菜单选择“在浏览器打开”；下载完成后点击 APK 安装，并允许当前浏览器或文件管理器安装未知来源应用。
 
-构建命令：
+也可以在本地重新构建：
 
 ```bash
 cd wander
@@ -52,7 +51,7 @@ flutter pub get
 flutter build apk --debug
 ```
 
-构建产物位于：
+本地构建产物位于：
 
 ```text
 wander/build/app/outputs/flutter-apk/app-debug.apk

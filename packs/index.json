@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-23T09:00:00+09:00",
+  "packs": [
+    {
+      "id": "tokyo",
+      "cityKey": "city_name",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-23T09:00:00+09:00",
+      "sizeBytes": 998,
+      "url": "tokyo-20261223.json"
+    }
+  ]
+}

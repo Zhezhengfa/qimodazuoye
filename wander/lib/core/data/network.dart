@@ -5,6 +5,9 @@ import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'packs.dart';
+import 'pack_file_backend.dart';
+
 /// 统一的 HTTP 客户端：超时、非 2xx 状态与网络异常都转成 [ApiException]。
 class ApiClient {
   ApiClient({http.Client? client, this.timeout = const Duration(seconds: 10)})
@@ -27,6 +30,10 @@ class ApiClient {
     } on http.ClientException catch (error) {
       throw ApiException(error.message);
     }
+  }
+
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    return _client.send(request).timeout(timeout);
   }
 
   void close() => _client.close();
@@ -292,14 +299,26 @@ class AppServices {
   AppServices({
     required this.api,
     required this.cache,
+    PackController? packs,
   })  : currency = CurrencyRepository(api, cache),
         weather = WeatherRepository(api, cache),
-        translation = TranslateRepository(api, cache);
+        translation = TranslateRepository(api, cache),
+        packs = packs ??
+            PackController(PackRepository(api, cache));
 
-  factory AppServices.test({http.Client? client}) {
+  factory AppServices.test({
+    http.Client? client,
+    PackFileBackend? packFiles,
+  }) {
     final api = ApiClient(client: client);
     final cache = ResponseCache();
-    return AppServices(api: api, cache: cache);
+    return AppServices(
+      api: api,
+      cache: cache,
+      packs: PackController(
+        PackRepository(api, cache, files: packFiles),
+      ),
+    );
   }
 
   static Future<AppServices> create() async {
@@ -314,6 +333,12 @@ class AppServices {
   final CurrencyRepository currency;
   final WeatherRepository weather;
   final TranslateRepository translation;
+  final PackController packs;
+
+  void dispose() {
+    api.close();
+    packs.dispose();
+  }
 }
 
 class ServicesScope extends InheritedWidget {

@@ -15,8 +15,9 @@
 | --- | --- |
 | 框架 | Flutter（stable），Dart，Material 3 |
 | 状态管理 | 自带 `InheritedWidget`（`WScope` 下发语言/主题、`FavoritesScope` 下发收藏），未引入额外状态管理库 |
-| 本地存储 | `shared_preferences` 持久化收藏点位、语言、主题设置和网络响应缓存，重启后恢复 |
-| 联网能力 | `http` 访问汇率、天气、翻译接口；统一超时、错误模型、过期缓存与离线兜底，失败时可重试 |
+| 本地存储 | `shared_preferences` 持久化收藏点位、语言、主题设置、网络响应缓存和城市包元数据；原生端城市包正文写入应用文档目录，Web 端写入本地缓存 |
+| 联网能力 | `http` 访问汇率、天气、翻译接口与城市包清单/下载；统一超时、错误模型、过期缓存、下载进度、失败重试和离线兜底 |
+| 城市包 | `path_provider` 管理本地 JSON 文件；P12 进入离线包管理页，支持下载、重新下载、删除、版本/大小/时间展示，P3 信息条同步下载状态 |
 | 国际化 | `core/i18n.dart` 内置中 / 英 / 韩三语词典，页面统一 `context.tr(key)` 取文案 |
 | 主题 | `core/theme.dart` 浅 / 深两套 `ColorScheme`；颜色 / 间距 / 圆角 / 字级全部取自 `core/tokens.dart` |
 | 测试 | `flutter_test` 组件测试 + golden 快照（`test/goldens/`）人工目检 |
@@ -38,8 +39,9 @@
 | `/p10` | 翻译 · 防抖请求、缓存、失败重试与本地示例兜底 | `lib/features/translate/translate_page.dart` |
 | `/p11` | 我的 · 资料 / 统计 / 菜单 | `lib/features/profile/profile_page.dart` |
 | `/p12` | 设置与关于 | `lib/features/settings/settings_page.dart` |
+| `/packs` | 扩展页 · 离线城市包管理 | `lib/features/packs/offline_packs_page.dart` |
 
-已实现的能力：三语切换、深浅/跟随系统主题切换（设置页与我的页均可操作并持久化）、点位收藏（星标联动、本地持久化、个人中心数量统计）、首页城市搜索（三语名称/副标题索引、空结果与一键清空）、首页实时天气、汇率在线换算、在线翻译与缓存兜底、底部导航四项（首页 / 城市 / 工具 / 我的）、列表与详情跳转闭环。
+已实现的能力：三语切换、深浅/跟随系统主题切换（设置页与我的页均可操作并持久化）、点位收藏（星标联动、本地持久化、个人中心数量统计）、首页城市搜索（三语名称/副标题索引、空结果与一键清空）、首页实时天气、汇率在线换算、在线翻译与缓存兜底、城市包清单/下载/文件缓存/删除/进度与重试、底部导航四项（首页 / 城市 / 工具 / 我的）、列表与详情跳转闭环。
 
 ## 四、目录结构
 
@@ -53,7 +55,9 @@ wander/
 │   │   ├── theme.dart             # 浅 / 深两套 ColorScheme
 │   │   ├── app_state.dart         # AppSettingsModel + WScope + context.tr 扩展
 │   │   ├── favorites.dart         # 收藏集合 + SharedPreferences 持久化 + FavoritesScope
-│   │   ├── data/network.dart      # HTTP 客户端、缓存、汇率/天气/翻译仓库与 ServicesScope
+│   │   ├── data/network.dart      # HTTP 客户端、汇率/天气/翻译仓库与服务注入
+│   │   ├── data/packs.dart        # 城市包清单、下载进度、元数据与状态管理
+│   │   ├── data/pack_file_*.dart  # 原生文件存储与 Web 本地缓存的平台实现
 │   │   └── i18n.dart              # 中 / 英 / 韩三语词典
 │   ├── ui/
 │   │   ├── w_bottom_nav.dart      # 公共底部导航
@@ -88,7 +92,7 @@ flutter pub get
 # 运行（可选 -d chrome / -d windows / -d <android 设备>）
 flutter run
 
-# 跑全部组件测试与快照
+# 跑全部组件测试、仓库测试与快照（当前 76 个测试用例）
 flutter test
 
 # 更新 golden 快照（布局改动后）
@@ -115,6 +119,8 @@ flutter test --update-goldens
 - 天气：`https://api.open-meteo.com/v1/forecast`；当前只展示东京实时温度，失败时保留首页原有天气文案。
 - 翻译：`https://api.mymemory.translated.net/get`；输入停顿 500ms 后请求，按“目标语言 + 原文”缓存 1 天，失败时优先读取旧缓存，空输入仍展示内置短语示例。
 - 所有请求统一 10 秒超时；网络层位于 `lib/core/data/network.dart`，页面通过 `ServicesScope.of(context)` 获取仓库。
-- 城市包下载、`path_provider` 文件缓存、离线包管理页仍未实现；规划地址为 `https://cdn.jsdelivr.net/gh/<owner>/<repo>@main/packs/index.json`。
+- 城市包：先拉取 `packs/index.json` 清单，再按版本化 URL 下载 JSON；原生端保存到应用文档目录的 `wander_packs/`，Web 端保存到 `SharedPreferences`，元数据记录版本、大小、下载时间和存储位置。
+- 城市包当前已打通下载、缓存、删除、重试和 P3 状态展示；包内点位尚未驱动 P3 列表，P3 仍使用内置三语示例数据。后续可让详情页读取已下载 JSON 的 `spots` 数组完成真实离线渲染。
+- 所有请求统一 10 秒超时；网络层位于 `lib/core/data/`，页面通过 `ServicesScope.of(context)` 获取仓库或 `PackController`。
 
 **已知限制**：无真机 / 模拟器验证，未打出 APK；除收藏、语言、主题、汇率、天气和翻译外的统计、短语、行程等仍为本地示例数据，首页搜索范围为内置城市包；地图为格纹示意，未接入真实瓦片。翻译接口存在免费调用额度，频繁请求可能返回限流错误，当前会进入失败/缓存兜底。

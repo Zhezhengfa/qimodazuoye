@@ -8,12 +8,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wander/app.dart';
 import 'package:wander/core/app_state.dart';
 import 'package:wander/core/data/network.dart';
+import 'package:wander/core/data/pack_file_backend.dart';
+import 'package:wander/core/data/packs.dart';
 import 'package:wander/core/favorites.dart';
 import 'package:wander/core/theme.dart';
 import 'package:wander/features/city/city_detail_page.dart';
 import 'package:wander/features/home/home_page.dart';
 import 'package:wander/features/map/map_page.dart';
 import 'package:wander/features/onboarding/onboarding_page.dart';
+import 'package:wander/features/packs/offline_packs_page.dart';
 import 'package:wander/features/phrase/phrase_card_page.dart';
 import 'package:wander/features/spot/spot_detail_page.dart';
 import 'package:wander/features/tools/tools_page.dart';
@@ -39,6 +42,7 @@ void main() {
     'P10 翻译': TranslatePage(),
     'P11 我的': ProfilePage(),
     'P12 设置与关于': SettingsPage(),
+    'P13 离线包': OfflinePacksPage(),
   };
 
   final langs = ['zh', 'en', 'ko'];
@@ -316,6 +320,93 @@ void main() {
     expect(find.text('31°C'), findsOneWidget);
   });
 
+  testWidgets('P13 城市包可下载、显示进度结果并可重新下载', (tester) async {
+    final indexBody = jsonEncode({
+      'packs': [
+        {
+          'id': 'tokyo',
+          'cityKey': 'city_name',
+          'version': '1.0.0',
+          'updatedAt': '2026-12-23T09:00:00+09:00',
+          'sizeBytes': 18,
+          'url': 'tokyo.json',
+        },
+      ],
+    });
+    final packBody = jsonEncode({'id': 'tokyo', 'version': '1.0.0'});
+    final client = MockClient((request) async {
+      if (request.url.path.endsWith('/index.json')) {
+        return http.Response(indexBody, 200);
+      }
+      return http.Response(packBody, 200);
+    });
+    final services = AppServices.test(
+      client: client,
+      packFiles: _InMemoryPackFiles(),
+    );
+
+    await _pump(
+      tester,
+      const OfflinePacksPage(),
+      'zh',
+      1.0,
+      services: services,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(FilledButton, '下载'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, '下载'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(services.packs.state('tokyo').status, PackStatus.installed);
+    expect(find.text('已安装'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, '重新下载'), findsOneWidget);
+  });
+
+  testWidgets('P3 已下载城市包后信息标签显示实际大小', (tester) async {
+    final indexBody = jsonEncode({
+      'packs': [
+        {
+          'id': 'tokyo',
+          'cityKey': 'city_name',
+          'version': '1.0.0',
+          'updatedAt': '2026-12-23T09:00:00+09:00',
+          'sizeBytes': 18,
+          'url': 'tokyo.json',
+        },
+      ],
+    });
+    final packBody = jsonEncode({'id': 'tokyo', 'version': '1.0.0'});
+    final client = MockClient((request) async {
+      if (request.url.path.endsWith('/index.json')) {
+        return http.Response(indexBody, 200);
+      }
+      return http.Response(packBody, 200);
+    });
+    final services = AppServices.test(
+      client: client,
+      packFiles: _InMemoryPackFiles(),
+    );
+    await _pump(
+      tester,
+      const CityDetailPage(),
+      'zh',
+      1.0,
+      services: services,
+    );
+
+    await tester.runAsync(() async {
+      await services.packs.loadManifest();
+      await services.packs.download('tokyo');
+    });
+    await tester.pumpAndSettle();
+
+    expect(find.text('0.0 KB'), findsOneWidget);
+  });
+
   testWidgets('全局路由表可构建', (tester) async {
     tester.view.physicalSize = const Size(1125, 2436);
     tester.view.devicePixelRatio = 3.0;
@@ -328,6 +419,21 @@ void main() {
 }
 
 typedef PumpResult = ({FavoritesModel favorites, AppSettingsModel settings});
+
+class _InMemoryPackFiles implements PackFileBackend {
+  final Map<String, List<int>> _files = {};
+
+  @override
+  Future<void> delete(String id) async => _files.remove(id);
+
+  @override
+  Future<List<int>?> read(String id) async => _files[id];
+
+  @override
+  Future<void> write(String id, List<int> bytes) async {
+    _files[id] = List<int>.from(bytes);
+  }
+}
 
 Future<PumpResult> _pump(
   WidgetTester tester,

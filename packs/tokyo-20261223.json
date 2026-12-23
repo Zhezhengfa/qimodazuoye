@@ -1,0 +1,37 @@
+{
+  "id": "tokyo",
+  "cityKey": "city_name",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-23T09:00:00+09:00",
+  "summary": {
+    "zh": "东京离线演示包：包含基础城市信息、三个示例点位与下载元数据。",
+    "en": "Tokyo offline demo pack with basic city metadata and three sample spots.",
+    "ko": "도쿄 오프라인 데모 팩: 기본 도시 정보와 예시 장소 3개를 포함합니다."
+  },
+  "language": "ja",
+  "timezone": "Asia/Tokyo",
+  "currency": "JPY",
+  "spots": [
+    {
+      "id": "tokyo_spot_1",
+      "nameKey": "spot1",
+      "hoursKey": "spot1_hours",
+      "categoryKey": "spot1_cat",
+      "tagKey": "tag_free"
+    },
+    {
+      "id": "tokyo_spot_2",
+      "nameKey": "spot2",
+      "hoursKey": "spot2_hours",
+      "categoryKey": "spot2_cat",
+      "tagKey": "tag_must"
+    },
+    {
+      "id": "tokyo_spot_3",
+      "nameKey": "spot3",
+      "hoursKey": "spot3_hours",
+      "categoryKey": "spot3_cat",
+      "tagKey": "tag_must"
+    }
+  ]
+}

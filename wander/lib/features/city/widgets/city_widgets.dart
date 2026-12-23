@@ -64,11 +64,11 @@ class _HeroImage extends StatelessWidget {
   }
 }
 
-/// 信息条：4 个 chip，横向可滚动防溢出。
+/// 信息条：前 3 个城市信息为静态标签，最后一个展示离线包下载状态。
 class _InfoChipsRow extends StatelessWidget {
   const _InfoChipsRow();
 
-  static const _keys = ['c_lang', 'c_tz', 'c_cur', 'c_pack'];
+  static const _keys = ['c_lang', 'c_tz', 'c_cur'];
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +80,8 @@ class _InfoChipsRow extends StatelessWidget {
             if (i > 0) const SizedBox(width: WSpace.x2),
             _InfoChip(label: context.tr(_keys[i])),
           ],
+          const SizedBox(width: WSpace.x2),
+          const _PackStatusChip(),
         ],
       ),
     );
@@ -105,6 +107,68 @@ class _InfoChip extends StatelessWidget {
       ),
       child: Text(label,
           style: WType.caption.copyWith(color: scheme.onSurface)),
+    );
+  }
+}
+
+class _PackStatusChip extends StatefulWidget {
+  const _PackStatusChip();
+
+  @override
+  State<_PackStatusChip> createState() => _PackStatusChipState();
+}
+
+class _PackStatusChipState extends State<_PackStatusChip> {
+  PackController? _controller;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = ServicesScope.of(context).packs;
+    if (controller != _controller) {
+      _controller?.removeListener(_onChanged);
+      _controller = controller;
+      controller.addListener(_onChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.removeListener(_onChanged);
+    super.dispose();
+  }
+
+  void _onChanged() {
+    if (mounted) setState(() {});
+  }
+
+  String _formatSize(int bytes) {
+    if (bytes >= 1024 * 1024) {
+      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    }
+    return '${(bytes / 1024).toStringAsFixed(1)} KB';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state =
+        _controller?.state(OfflinePacksPage.tokyoPackId) ??
+            const PackState();
+    final label = switch (state.status) {
+      PackStatus.downloading => state.progress == null
+          ? context.tr('pack_downloading')
+          : '${(state.progress! * 100).round()}%',
+      PackStatus.installed =>
+        _formatSize(state.metadata?.sizeBytes ?? 0),
+      PackStatus.failed => context.tr('pack_retry'),
+      PackStatus.idle => context.tr('c_pack'),
+    };
+
+    return GestureDetector(
+      onTap: () => Navigator.of(context).pushNamed(
+        OfflinePacksPage.route,
+      ),
+      child: _InfoChip(label: label),
     );
   }
 }

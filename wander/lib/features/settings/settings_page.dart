@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
+import '../../core/data/network.dart';
+import '../../core/data/packs.dart';
 import '../../core/i18n.dart';
 import '../../core/tokens.dart';
+import '../packs/offline_packs_page.dart';
 
 /// p12 · 设置与关于
 /// 对应原型 prototype/wander.html 的 <!-- PAGE:P12:START --> 段。
@@ -68,11 +71,11 @@ class SettingsPage extends StatelessWidget {
                   ),
                   _SettingRow(
                     title: context.tr('s_pack'),
-                    value: context.tr('s_pack_val'),
+                    valueWidget: const _PackSettingValue(),
                     icon: Icons.expand_more,
                     divider: false,
-                    // TODO: 接入离线包管理。
-                    onTap: () {},
+                    onTap: () => Navigator.of(context)
+                        .pushNamed(OfflinePacksPage.route),
                   ),
                 ],
               ),
@@ -235,11 +238,13 @@ class _SettingRow extends StatelessWidget {
     required this.divider,
     required this.onTap,
     this.value,
+    this.valueWidget,
     this.icon,
   });
 
   final String title;
   final String? value;
+  final Widget? valueWidget;
   final IconData? icon;
   final bool divider;
   final VoidCallback onTap;
@@ -267,7 +272,10 @@ class _SettingRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            if (value != null) ...[
+            if (valueWidget != null) ...[
+              const SizedBox(width: WSpace.x2),
+              Flexible(child: valueWidget!),
+            ] else if (value != null) ...[
               const SizedBox(width: WSpace.x2),
               Flexible(
                 child: Text(
@@ -286,6 +294,59 @@ class _SettingRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _PackSettingValue extends StatefulWidget {
+  const _PackSettingValue();
+
+  @override
+  State<_PackSettingValue> createState() => _PackSettingValueState();
+}
+
+class _PackSettingValueState extends State<_PackSettingValue> {
+  late PackController _packs;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _packs = ServicesScope.of(context).packs;
+  }
+
+  String _formatSize(int bytes) {
+    if (bytes >= 1024 * 1024) {
+      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    }
+    return '${(bytes / 1024).toStringAsFixed(1)} KB';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return AnimatedBuilder(
+      animation: _packs,
+      builder: (context, _) {
+        final state = _packs.state(OfflinePacksPage.tokyoPackId);
+        final text = switch (state.status) {
+          PackStatus.downloading => state.progress == null
+              ? context.tr('pack_downloading')
+              : '${(state.progress! * 100).round()}%',
+          PackStatus.installed =>
+            'v${state.metadata?.version ?? '1.0.0'} · '
+                '${_formatSize(state.metadata?.sizeBytes ?? 0)}',
+          PackStatus.failed => context.tr('pack_retry'),
+          PackStatus.idle => context.tr('s_pack_val'),
+        };
+
+        return Text(
+          text,
+          textAlign: TextAlign.end,
+          style: WType.body.copyWith(color: scheme.outline),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        );
+      },
     );
   }
 }

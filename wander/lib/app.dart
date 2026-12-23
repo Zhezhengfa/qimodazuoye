@@ -11,6 +11,7 @@ import 'features/dev/dev_index_page.dart';
 import 'features/home/home_page.dart';
 import 'features/map/map_page.dart';
 import 'features/onboarding/onboarding_page.dart';
+import 'features/packs/offline_packs_page.dart';
 import 'features/phrase/phrase_card_page.dart';
 import 'features/profile/profile_page.dart';
 import 'features/settings/settings_page.dart';
@@ -43,6 +44,7 @@ class _WanderAppState extends State<WanderApp> {
   void dispose() {
     _settings.dispose();
     _favorites.dispose();
+    _servicesFuture.then((services) => services.dispose());
     super.dispose();
   }
 
@@ -90,6 +92,8 @@ class _WanderAppState extends State<WanderApp> {
                   TranslatePage.route: (_) => const TranslatePage(),
                   ProfilePage.route: (_) => const ProfilePage(),
                   SettingsPage.route: (_) => const SettingsPage(),
+                  OfflinePacksPage.route: (_) =>
+                      const OfflinePacksPage(),
                 },
               ),
             ),

@@ -8,6 +8,7 @@ import '../currency/currency_page.dart';
 import '../home/home_page.dart';
 import '../map/map_page.dart';
 import '../onboarding/onboarding_page.dart';
+import '../packs/offline_packs_page.dart';
 import '../phrase/phrase_card_page.dart';
 import '../profile/profile_page.dart';
 import '../settings/settings_page.dart';
@@ -35,6 +36,7 @@ class DevIndexPage extends StatelessWidget {
     (TranslatePage.route, 'p10'),
     (ProfilePage.route, 'p11'),
     (SettingsPage.route, 'p12'),
+    (OfflinePacksPage.route, 'packs_title'),
   ];
 
   @override
